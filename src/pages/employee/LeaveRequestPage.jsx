@@ -673,7 +673,6 @@ export default function LeaveRequestPage() {
         <div style={{
           display: "flex", gap: 8, alignItems: "stretch", padding: 8,
           background: "#FFFFFF", border: `1px solid ${T.border}`, borderRadius: 18,
-          boxShadow: T.shadow,
         }}>
           <span style={{ display: "flex", alignItems: "center", paddingLeft: 6, flex: "none", color: T.textMuted }}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
