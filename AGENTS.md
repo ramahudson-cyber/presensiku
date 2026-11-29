@@ -1,5 +1,14 @@
 # Konfigurasi Proyek — Hadir.Kuy
 
+## ⚠️ Gaya Menulis Kode — WAJIB
+- **Selalu pakai skill `ponytail` saat menulis kode** (fix, refactor, fitur baru, review).
+  - Muat dulu lewat Skill tool di awal tugas coding, sebelum menyentuh file.
+  - Prinsip: perubahan **sekecil mungkin yang tetap benar** — "kode terbaik adalah kode yang tidak pernah ditulis".
+  - Jangan menambah fitur, abstraksi, atau file baru yang tidak diminta.
+  - **TIDAK BOLEH dikorbankan demi kode pendek:** validasi, keamanan, error handling, aksesibilitas, dan guard absensi (jendela 15 menit, toleransi telat 0 menit, 2 record shift malam, perpanjangan lembur).
+- Sebelum push perubahan logika, jalankan `ponytail-review` pada diff.
+- User bisa atur intensitas: `ponytail lite | full | ultra` (default `full`, jangan `ultra` untuk file absensi).
+
 ## Shift Kerja
 4 shift dengan jadwal per hari:
 
@@ -37,6 +46,8 @@
 - Toleransi telat: TIDAK ADA — telat dihitung mulai menit pertama setelah start_time (latest_check_in = start_time, dipaksa trigger)
 - Jendela waktu absen masuk: hanya terbuka mulai 15 menit sebelum start_time (dipaksa guard server; tombol di client terkunci + countdown)
 - Terlambat berapa pun tetap bisa absen selama belum lewat jam selesai shift (blokir 1 jam sudah dihapus)
+- Absen masuk lembur di hari tanpa jadwal shift: telat dihitung vs jam mulai lembur terawal hari itu (slot approved terawal), status bisa "Terlambat", potongan tier `payroll_config.late_tiers` berlaku (migration 20261129000000)
+- Telat melebihi batas tier terakhir ikut nominal tier terakhir (tanpa celah bebas potongan)
 - Pegawai absen tanpa pilih shift (jadwal otomatis terbaca)
 - Admin input jadwal per bulan (manual atau upload Excel)
 - Perubahan shift: admin edit manual di aplikasi

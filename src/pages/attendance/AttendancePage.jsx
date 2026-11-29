@@ -792,8 +792,9 @@ export default function AttendancePage() {
 	      }
 
       const pgDayOfWeek = (witaDate.getUTCDay() + 6) % 7;
-      // Tanpa jadwal (lembur hari libur) tidak ada definisi shift untuk dicek,
-      // jadi tidak ada keterlambatan. Server juga memaksa nilai yang sama.
+      // Tanpa jadwal (lembur hari libur): tidak ada definisi shift untuk dicek,
+      // telat dihitung server dari jam mulai lembur terawal. Nilai lokal di
+      // bawah hanya default — dialog hasil memakai baris yang dikembalikan server.
       const shiftSchedule = shiftCode ? await getShiftSchedule(shiftCode, pgDayOfWeek) : null;
 
       const witaHour = witaDate.getUTCHours();
@@ -852,8 +853,9 @@ export default function AttendancePage() {
         selfie_out_url: null,
         attendance_status: status,
         shift_code: shiftCode,
-        // Jalur lembur tanpa jadwal: schedule_match=false, dan server memaksa
-        // is_late=false + status hadir untuk baris tanpa shift_code.
+        // Jalur lembur tanpa jadwal: schedule_match=false. Nilai is_late/status
+        // di atas hanya default — server menimpanya dengan telat vs jam mulai
+        // lembur terawal (migration 20261129000000).
         schedule_match: !!schedule,
         is_late: isLate,
         late_minutes: lateMinutes,
