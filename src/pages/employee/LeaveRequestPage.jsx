@@ -710,7 +710,10 @@ export default function LeaveRequestPage() {
         </div>
 
         {/* chips filter status */}
-        <div style={{ display: "flex", gap: 6, overflowX: "auto", scrollbarWidth: "none", marginTop: 14 }}>
+        {/* no-scrollbar: inline scrollbarWidth hanya untuk Firefox — di
+            Chrome/WebView garis scrollbar global 4px tetap muncul dan
+            tampak seperti pill terpotong. */}
+        <div className="no-scrollbar" style={{ display: "flex", gap: 6, overflowX: "auto", scrollbarWidth: "none", marginTop: 14 }}>
           {[
             { key: "all", label: "Semua" },
             { key: "approved", label: "Disetujui" },
