@@ -709,11 +709,13 @@ export default function LeaveRequestPage() {
           </div>
         </div>
 
-        {/* chips filter status */}
-        {/* no-scrollbar: inline scrollbarWidth hanya untuk Firefox — di
-            Chrome/WebView garis scrollbar global 4px tetap muncul dan
-            tampak seperti pill terpotong. */}
-        <div className="no-scrollbar" style={{ display: "flex", gap: 6, overflowX: "auto", scrollbarWidth: "none", marginTop: 14 }}>
+        {/* chips filter status — full-bleed (margin -16, padding 16) seperti
+            rail di Riwayat Koreksi: chip di tepi tidak terpotong saat digulir.
+            no-scrollbar menangani scrollbar (WebView mengabaikan width saja). */}
+        <div className="no-scrollbar" style={{
+          display: "flex", gap: 6, overflowX: "auto", marginTop: 14,
+          marginInline: -16, paddingInline: 16, scrollPaddingLeft: 16,
+        }}>
           {[
             { key: "all", label: "Semua" },
             { key: "approved", label: "Disetujui" },

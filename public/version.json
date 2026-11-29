@@ -1,10 +1,10 @@
 {
   "version": "1.8.4",
   "versionCode": 31,
-  "webVersionCode": 93,
+  "webVersionCode": 94,
   "apkUrl": "https://github.com/ramahudson-cyber/presensiku/releases/download/v1.8.4/app-release.apk",
   "apkUrlFallback": "https://github.com/ramahudson-cyber/presensiku/releases/latest/download/app-release.apk",
-  "changelog": "Riwayat Izin & Sakit: garis scrollbar tipis di tepi chip filter dihilangkan.",
+  "changelog": "Chip filter di Riwayat Izin & Sakit kini bisa digulir penuh tanpa garis pembatas.",
   "requiresNativeUpdate": true,
   "forceUpdate": false
 }
