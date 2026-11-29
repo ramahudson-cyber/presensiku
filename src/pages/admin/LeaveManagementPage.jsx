@@ -4,6 +4,7 @@ import { toast } from "react-toastify";
 import usePullToRefresh from "../../hooks/usePullToRefresh";
 import PullToRefreshIndicator from "../../components/PullToRefreshIndicator";
 import Skeleton from "../../components/Skeleton";
+import BottomSheet from "../../components/BottomSheet";
 
 /* ═══ Premium badge config — light tokens ═══ */
 const STATUS = {
@@ -21,6 +22,7 @@ const IconX = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" 
 const IconCalendar = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 2v4M16 2v4M4 10h16"/></svg>;
 const IconCheckCircle = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a9 9 0 1 0-9 9"/><path d="M9 12l2 2 4-4"/></svg>;
 const IconWarning = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>;
+const IconPaperclip = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21.4 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>;
 
 /* ═══ Editor-style date label ═══ */
 const monthLabel = new Date().toLocaleDateString("id-ID", { month: "long", year: "numeric" });
@@ -29,13 +31,16 @@ function fmtDate(d) {
   return d ? new Date(d).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "—";
 }
 
-function LeaveItemCard({ item, profile, onApprove, onRejectClick, processing }) {
+function LeaveItemCard({ item, profile, onApprove, onRejectClick, processing, onOpenAttachment }) {
   const s = STATUS[item.status] || STATUS.pending;
   const initial = (profile?.full_name || profile?.username || "P")[0].toUpperCase();
   const days = countLeaveDays(item.start_date, item.end_date);
   const name = profile?.full_name || profile?.username || "Pegawai";
   const type = item.leave_type || "izin";
   const reason = item.reason || "Tidak ada keterangan";
+  // Lampiran hanya dimuat saat diminta (bukan diunduh saat daftar dibuka) —
+  // foto bukti bisa 100-200 KB dan daftar bisa berisi ratusan baris.
+  const hasAttachment = Boolean(item.attachment_url);
 
   return (
     <div
@@ -126,6 +131,29 @@ function LeaveItemCard({ item, profile, onApprove, onRejectClick, processing }) 
         </p>
       </div>
 
+      {/* Lampiran surat dokter. Tombol, bukan thumbnail: daftar admin bisa
+          berisi ratusan baris dan foto 100-200 KB, jadi gambar hanya dimuat
+          setelah diklik (hemat egress). */}
+      {hasAttachment && (
+        <div style={{ marginTop: 12 }}>
+          <button
+            type="button"
+            onClick={() => onOpenAttachment(item)}
+            style={{
+              display: "inline-flex", alignItems: "center", gap: 8,
+              padding: "9px 16px", borderRadius: 9999, cursor: "pointer",
+              fontFamily: "inherit", fontSize: 12.5, fontWeight: 700,
+              color: "#1d4ed8", background: "rgba(47,139,248,0.08)",
+              border: "1px solid rgba(47,139,248,0.24)",
+              transition: "background .2s",
+            }}
+          >
+            <IconPaperclip />
+            Lihat surat dokter
+          </button>
+        </div>
+      )}
+
       {item.status === "rejected" && item.rejection_reason && (
         <div style={{ marginTop: 18, paddingLeft: 18, borderLeft: "2px solid rgba(225,29,72,0.35)", fontSize: 13.5, lineHeight: 1.6, color: "#be123c", maxWidth: "80ch" }}>
           <span style={{ fontWeight: 700, color: "#e11d48" }}><IconWarning /></span> <b style={{ color: "#64748b", letterSpacing: "0.1em", fontSize: 11 }}>Penolakan:</b> {item.rejection_reason}
@@ -179,6 +207,8 @@ export default function LeaveManagementPage() {
   const [rejectionReason, setRejectionReason] = useState("");
   const [processing, setProcessing] = useState(false);
   const [successToast, setSuccessToast] = useState("");
+  // Lampiran yang sedang dipratinjau. Foto hanya diunduh saat sheet dibuka.
+  const [attachmentView, setAttachmentView] = useState(null);
 
   const load = async () => {
     try {
@@ -360,6 +390,7 @@ export default function LeaveManagementPage() {
                         onApprove={handleApprove}
                         onRejectClick={(id) => { setRejectModal({ id, name: profile?.full_name || "Pegawai" }); setRejectionReason(""); }}
                         processing={processing}
+                        onOpenAttachment={setAttachmentView}
                       />
                     );
                   })}
@@ -526,6 +557,71 @@ export default function LeaveManagementPage() {
           .leave-stats{grid-template-columns:minmax(0,1fr)!important;}
         }
       `}</style>
+
+      {/* Pratinjau surat dokter. Isi (img) baru dirender saat sheet terbuka,
+          jadi foto tidak diunduh untuk baris yang tidak dibuka admin. */}
+      <BottomSheet
+        open={Boolean(attachmentView)}
+        onClose={() => setAttachmentView(null)}
+        title="Surat dokter"
+        subtitle={attachmentView ? (attachmentView.profile?.full_name || "Pegawai") : ""}
+      >
+        {attachmentView && (
+          <AttachmentPreview
+            url={attachmentView.item.attachment_url}
+            type={attachmentView.item.leave_type}
+          />
+        )}
+      </BottomSheet>
+    </div>
+  );
+}
+
+/**
+ * Pratinjau satu lampiran dengan tiga keadaan: memuat, gagal, dan tampil.
+ * Tanpa ini gambar yang gagal dimuat akan menampilkan kotak kosong tanpa
+ * penjelasan (dan admin tidak tahu apakah file hilang atau jaringan lambat).
+ */
+function AttachmentPreview({ url, type }) {
+  const [state, setState] = useState("loading");
+  const label = type === "sakit" ? "Surat dokter / bukti sakit" : "Bukti izin";
+
+  return (
+    <div style={{ paddingBottom: 8 }}>
+      {state === "loading" && (
+        <div style={{ height: 220, display: "flex", alignItems: "center", justifyContent: "center", color: "#94a3b8", fontSize: 13 }}>
+          Memuat foto…
+        </div>
+      )}
+      {state === "error" && (
+        <div style={{ padding: "28px 16px", textAlign: "center", color: "#be123c", fontSize: 13, lineHeight: 1.6 }}>
+          Foto tidak dapat dimuat. Berkas mungkin sudah dihapus karena melewati masa simpan 365 hari.
+        </div>
+      )}
+      <img
+        src={url}
+        alt={label}
+        onLoad={() => setState("ready")}
+        onError={() => setState("error")}
+        style={{
+          display: state === "error" ? "none" : "block",
+          width: "100%", height: "auto", borderRadius: 12,
+          border: "1px solid #e2e8f0", background: "#f8fafc",
+        }}
+      />
+      {state === "ready" && (
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{
+            display: "inline-block", marginTop: 12, fontSize: 12.5, fontWeight: 700,
+            color: "#1d4ed8", textDecoration: "none",
+          }}
+        >
+          Buka ukuran penuh
+        </a>
+      )}
     </div>
   );
 }

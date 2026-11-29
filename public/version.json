@@ -1,10 +1,10 @@
 {
   "version": "1.8.4",
   "versionCode": 31,
-  "webVersionCode": 105,
+  "webVersionCode": 106,
   "apkUrl": "https://github.com/ramahudson-cyber/presensiku/releases/download/v1.8.4/app-release.apk",
   "apkUrlFallback": "https://github.com/ramahudson-cyber/presensiku/releases/latest/download/app-release.apk",
-  "changelog": "Foto bukti lebih hemat kuota: retensi otomatis, batas ukuran unggah, dan avatar lama dibersihkan.",
+  "changelog": "Admin izin kini bisa melihat surat dokter tanpa membebani kuota.",
   "requiresNativeUpdate": true,
   "forceUpdate": false
 }
