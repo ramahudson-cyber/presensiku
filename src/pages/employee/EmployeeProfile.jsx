@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "../../lib/supabase";
+import { getCurrentVersion } from "../../services/updateService";
 import { toast } from "react-toastify";
 import { ArrowLeft } from "lucide-react";
 import BottomSheet from "../../components/BottomSheet";
@@ -68,7 +69,7 @@ const CardHeader = ({ title, subtitle }) => (
 // ── Info Row ──
 // Layout vertikal: label + keterangan di atas, DATA di bawahnya — nilai
 // panjang (mis. nama lengkap) melipat bebas tanpa menabrak label/terpotong.
-const InfoRow = ({ icon, label, desc, value, active = true }) => (
+const InfoRow = ({ icon, label, value, active = true }) => (
   <div
     className="flex items-start gap-3 rounded-xl px-4 py-3.5 transition-all duration-300 hover:translate-x-1"
     style={{
@@ -182,6 +183,7 @@ export default function EmployeeProfile() {
       className="min-h-screen w-full font-sans absolute top-0 left-0 right-0 pb-24"
       style={{ background: 'linear-gradient(180deg, #EEF1FB 0%, #F4F2FB 34%)', color: T.text }}
     >
+      <div className="md:hidden">
       {/* ── HEADER HERO — biru besar, identitas di dalamnya ──
           hero-card-bg WAJIB: override global light-mode (index.css) memaksa
           .text-white jadi gelap; kelas ini mengembalikan teks putih. */}
@@ -342,6 +344,151 @@ export default function EmployeeProfile() {
           </button>
         </Card>
 
+          </div>
+        </div>
+      </div>
+      </div>
+
+      {/* ── DESKTOP: identitas searis + dua kolom konten ──
+          Bagian ponsel di atas sengaja dibiarkan apa adanya. */}
+      <div className="hidden md:block">
+        <div className="mx-auto max-w-[1400px] px-6 lg:px-10 py-8">
+          <div className="flex items-center gap-3 mb-6">
+            <button
+              type="button"
+              onClick={handleBack}
+              aria-label="Kembali"
+              className="w-10 h-10 rounded-xl bg-white border flex items-center justify-center text-slate-600 hover:bg-[#EEF6FF] active:translate-y-px transition"
+              style={{ borderColor: T.border }}
+            >
+              <ArrowLeft size={18} />
+            </button>
+            <div>
+              <h2 className="text-[22px] font-extrabold tracking-tight" style={{ color: T.text }}>Profil saya</h2>
+              <p className="text-sm" style={{ color: T.textSec }}>Informasi akun dan preferensi aplikasi</p>
+            </div>
+          </div>
+
+          <section
+            className="rounded-3xl bg-white border p-6 lg:p-7 flex flex-wrap items-center gap-6"
+            style={{ borderColor: T.border, boxShadow: T.shadow }}
+            aria-label="Identitas akun"
+          >
+            {avatarUrl ? (
+              <img src={avatarUrl} alt={`Foto profil ${user?.full_name || 'pengguna'}`} width="80" height="80"
+                className="w-20 h-20 rounded-2xl object-cover" />
+            ) : (
+              <div className="w-20 h-20 rounded-2xl grid place-items-center text-[26px] font-extrabold"
+                style={{ background: T.iconBg, color: '#154E9C' }} aria-hidden="true">
+                {initial}
+              </div>
+            )}
+            <div className="min-w-0 flex-1">
+              <div className="text-[22px] font-extrabold tracking-tight truncate" style={{ color: T.text }}>
+                {user?.full_name || '-'}
+              </div>
+              <div className="mt-2 inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold"
+                style={{ background: T.iconBg, color: '#154E9C' }}>
+                {user?.role === 'pegawai' ? 'Pegawai' : user?.role || '-'}
+              </div>
+              <div className="mt-2 text-sm" style={{ color: T.textSec }}>Unit kerja {unitKerja}</div>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate(user?.role === 'pegawai' ? '/employee/profile/edit' : '/admin/profile/edit')}
+              className="rounded-xl px-5 py-3 text-sm font-bold text-white transition hover:brightness-95 active:translate-y-px"
+              style={{ background: '#1F74E0' }}
+            >
+              Edit profil
+            </button>
+          </section>
+
+          <div className="grid gap-5 mt-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+            <section className="rounded-3xl bg-white border p-6" style={{ borderColor: T.border, boxShadow: T.shadow }}>
+              <h3 className="text-base font-extrabold" style={{ color: T.text }}>Informasi akun</h3>
+              <p className="text-sm mt-1" style={{ color: T.textSec }}>Data akun yang digunakan di seluruh aplikasi</p>
+              <div className="mt-4">
+                {[
+                  [icons.user, 'Nama lengkap', user?.full_name || '-'],
+                  [icons.atSign, 'Username', user?.username || user?.email?.split('@')[0] || '-'],
+                  [icons.idCard, 'Jabatan', user?.position || '-'],
+                  [icons.building, 'Unit kerja', unitKerja],
+                ].map(([icon, label, value], index) => (
+                  <div key={label} className="grid grid-cols-[40px_minmax(0,1fr)] gap-3.5 py-3.5"
+                    style={{ borderTop: index === 0 ? 'none' : `1px solid ${T.div}` }}>
+                    <div className="w-10 h-10 rounded-xl grid place-items-center" style={{ background: T.iconBg, color: '#1F74E0' }}>
+                      {icon}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-[13px] font-semibold" style={{ color: T.textSec }}>{label}</div>
+                      <div className="mt-1 text-[15px] font-bold break-words" style={{ color: T.text }}>{value}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <div className="grid gap-5 content-start">
+              <section className="rounded-3xl bg-white border p-6" style={{ borderColor: T.border, boxShadow: T.shadow }}>
+                <h3 className="text-base font-extrabold" style={{ color: T.text }}>Pengaturan</h3>
+                <div className="mt-3">
+                  <button type="button" onClick={() => navigate(user?.role === 'pegawai' ? '/employee/profile/edit' : '/admin/profile/edit')}
+                    className="w-full flex items-center gap-3.5 py-3.5 text-left rounded-xl hover:bg-[rgba(15,23,42,0.02)] active:translate-y-px transition">
+                    <span className="w-10 h-10 rounded-xl grid place-items-center shrink-0" style={{ background: T.iconBg, color: '#1F74E0' }}>{icons.edit}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-bold" style={{ color: T.text }}>Edit profil</span>
+                      <span className="block mt-0.5 text-xs" style={{ color: T.textSec }}>Ubah foto, nama, dan informasi pribadi</span>
+                    </span>
+                    <span style={{ color: T.textMuted }}>{icons.chevron}</span>
+                  </button>
+                  <button type="button" onClick={() => navigate("/employee/notifications")}
+                    className="w-full flex items-center gap-3.5 py-3.5 text-left rounded-xl hover:bg-[rgba(15,23,42,0.02)] active:translate-y-px transition"
+                    style={{ borderTop: `1px solid ${T.div}` }}>
+                    <span className="w-10 h-10 rounded-xl grid place-items-center shrink-0" style={{ background: T.iconBg, color: '#1F74E0' }}>{icons.bell}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-bold" style={{ color: T.text }}>Pengumuman</span>
+                      <span className="block mt-0.5 text-xs" style={{ color: T.textSec }}>Pengumuman dan pemberitahuan</span>
+                    </span>
+                    <span style={{ color: T.textMuted }}>{icons.chevron}</span>
+                  </button>
+                </div>
+              </section>
+
+              <section className="rounded-3xl bg-white border p-6" style={{ borderColor: T.border, boxShadow: T.shadow }}>
+                <h3 className="text-base font-extrabold" style={{ color: T.text }}>Lainnya</h3>
+                <div className="mt-3">
+                  <div className="flex items-center gap-3.5 py-3.5" aria-hidden="true">
+                    <span className="w-10 h-10 rounded-xl grid place-items-center shrink-0" style={{ background: T.iconBg, color: '#1F74E0' }}>{icons.globe}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-bold" style={{ color: T.text }}>Bahasa</span>
+                      <span className="block mt-0.5 text-xs" style={{ color: T.textSec }}>Bahasa tampilan aplikasi: Indonesia</span>
+                    </span>
+                    <span style={{ color: T.textMuted }}>{icons.chevron}</span>
+                  </div>
+                  <button type="button" onClick={() => setSheet('about')}
+                    className="w-full flex items-center gap-3.5 py-3.5 text-left rounded-xl hover:bg-[rgba(15,23,42,0.02)] active:translate-y-px transition"
+                    style={{ borderTop: `1px solid ${T.div}` }}>
+                    <span className="w-10 h-10 rounded-xl grid place-items-center shrink-0" style={{ background: T.iconBg, color: '#1F74E0' }}>{icons.info}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-bold" style={{ color: T.text }}>Tentang aplikasi</span>
+                      <span className="block mt-0.5 text-xs" style={{ color: T.textSec }}>Versi, syarat dan ketentuan</span>
+                    </span>
+                    <span style={{ color: T.textMuted }}>{icons.chevron}</span>
+                  </button>
+                  <button type="button" onClick={() => setSheet('privacy')}
+                    className="w-full flex items-center gap-3.5 py-3.5 text-left rounded-xl hover:bg-[rgba(15,23,42,0.02)] active:translate-y-px transition"
+                    style={{ borderTop: `1px solid ${T.div}` }}>
+                    <span className="w-10 h-10 rounded-xl grid place-items-center shrink-0" style={{ background: T.iconBg, color: '#1F74E0' }}>{icons.shield}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-bold" style={{ color: T.text }}>Kebijakan privasi</span>
+                      <span className="block mt-0.5 text-xs" style={{ color: T.textSec }}>Perlindungan data pribadi</span>
+                    </span>
+                    <span style={{ color: T.textMuted }}>{icons.chevron}</span>
+                  </button>
+                </div>
+              </section>
+              <p className="text-xs" style={{ color: T.textSec }}>{APP.nama} v{getCurrentVersion().version}</p>
+            </div>
           </div>
         </div>
       </div>

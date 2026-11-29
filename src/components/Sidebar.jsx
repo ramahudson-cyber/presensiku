@@ -5,17 +5,17 @@ import { getCurrentVersion } from "../services/updateService";
 import { getSetting } from "../lib/settings";
 import {
   LayoutDashboard, Users, CalendarCheck, CalendarDays,
-  FileText, Megaphone, Settings, LogOut,
+  FileText, Megaphone, Settings,
   History, X, ClipboardList, Building2, Wallet, Bell, MessageSquareWarning, ShieldAlert, Clock, MessageCircle
 } from "lucide-react";
-import { useState, useEffect } from "react";
-import ProfileSheet from "./ProfileSheet";
+import { useState, useEffect, useRef } from "react";
 
 export default function Sidebar({ menuOpen = false, setMenuOpen = () => {} }) {
   const { user, switchedOrg } = useAuth();
   const navigate = useNavigate();
   const [payrollOn, setPayrollOn] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountRef = useRef(null);
   const userRole = user?.role || "pegawai";
 
   // Modul Gaji (opsional per instansi) — menu admin hanya bila aktif
@@ -31,6 +31,22 @@ export default function Sidebar({ menuOpen = false, setMenuOpen = () => {} }) {
     await supabase.auth.signOut();
     navigate("/");
   };
+
+  useEffect(() => {
+    if (!accountOpen) return;
+    const onPointerDown = (event) => {
+      if (accountRef.current && !accountRef.current.contains(event.target)) setAccountOpen(false);
+    };
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setAccountOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [accountOpen]);
 
   const pegawaiMenus = [
     { path: "/employee/notifications", label: "Pengumuman", icon: Bell },
@@ -66,7 +82,6 @@ export default function Sidebar({ menuOpen = false, setMenuOpen = () => {} }) {
     { path: "/admin/announcements", label: "Pengumuman", icon: Megaphone },
     ...(userRole === "super_admin" ? superAdminMenus : []),
     { path: "/admin/settings", label: "Pengaturan", icon: Settings },
-    { path: "/admin/profile", label: "Profil", icon: Users },
   ];
 
   const menus = userRole === "pegawai" ? pegawaiMenus : adminMenus;
@@ -112,10 +127,10 @@ export default function Sidebar({ menuOpen = false, setMenuOpen = () => {} }) {
           </button>
         </div>
 
-        {/* User Info */}
-        <div className="px-5 py-4 border-b border-white/10 bg-white/[0.03]">
+        {/* User Info: avatar membuka menu Profil / Logout */}
+        <div className="relative px-5 py-4 border-b border-white/10 bg-white/[0.03]" ref={accountRef}>
           <div className="flex items-center gap-3">
-            <button type="button" onClick={() => setProfileOpen(true)} aria-label="Menu foto profil"
+            <button type="button" onClick={() => setAccountOpen((open) => !open)} aria-label="Buka menu akun" aria-haspopup="menu" aria-expanded={accountOpen}
               className="shrink-0 cursor-pointer rounded-full outline-none transition-all duration-200 active:scale-95 hover:ring-2 hover:ring-white/30 focus-visible:ring-2 focus-visible:ring-white/40">
               <div className="w-9 h-9 rounded-full bg-gradient-to-br from-electric-violet to-deep-indigo flex items-center justify-center text-xs font-bold shrink-0 text-pure-white overflow-hidden">
                 {user?.avatar_url || user?.user_metadata?.avatar_url ? (
@@ -136,6 +151,26 @@ export default function Sidebar({ menuOpen = false, setMenuOpen = () => {} }) {
               )}
             </div>
           </div>
+          {accountOpen && (
+            <div role="menu" aria-label="Menu akun" className="absolute left-5 right-5 top-full z-50 mt-2 rounded-2xl border border-slate-200 bg-white py-1.5 shadow-xl">
+              <NavLink
+                role="menuitem"
+                to={userRole === "pegawai" ? "/employee/profile" : "/admin/profile"}
+                onClick={() => { setAccountOpen(false); setMenuOpen(false); }}
+                className="block px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Profil
+              </NavLink>
+              <button
+                role="menuitem"
+                type="button"
+                onClick={() => { setAccountOpen(false); handleLogout(); }}
+                className="block w-full px-4 py-2.5 text-left text-sm font-semibold text-rose-600 hover:bg-rose-50"
+              >
+                Logout
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Menu */}
@@ -183,21 +218,11 @@ export default function Sidebar({ menuOpen = false, setMenuOpen = () => {} }) {
           )}
         </nav>
 
-        {/* Logout */}
+        {/* Versi aplikasi */}
         <div className="p-3 border-t border-white/10" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
-          <button
-            onClick={handleLogout}
-            className="flex items-center gap-3 w-full px-3 py-3 text-red-400/80 hover:text-red-400 hover:bg-red-500/10 rounded-xl transition text-sm"
-          >
-            <LogOut size={18} className="shrink-0" />
-            <span>Logout</span>
-          </button>
-            <p className="text-[9px] text-slate-mist/40 text-center mt-2 select-none">v{getCurrentVersion().version}</p>
+          <p className="text-[9px] text-slate-mist/40 text-center select-none">v{getCurrentVersion().version}</p>
         </div>
       </aside>
-
-      {/* Foto profil diklik → sheet profil + keluar */}
-      <ProfileSheet open={profileOpen} onClose={() => setProfileOpen(false)} />
     </>
   );
 }
