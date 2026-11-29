@@ -231,16 +231,21 @@ export default function EmployeeDashboard() {
       scheduleShiftReminders(serverNow, shiftRes.data || null, shiftDefinitions, attRes.data || null);
 
       const s = { hadir: 0, izin: 0, sakit: 0, alpha: 0, terlambat: 0 };
-      // Absensi lembur di hari tanpa jadwal (shift_code NULL) TIDAK dihitung
-      // sebagai hari hadir — kalau dihitung, alpha hari kerja lain bisa
-      // tertutupi sehingga angkanya tampak lebih baik dari kenyataan.
-      // Sama dengan aturan upsert_payroll_line di server.
-      const scheduledDates = new Set((schedRes.data || []).map((x) => x.date));
+      // Hari lembur yang diikuti dihitung hari kerja penuh (keputusan produk
+      // 29 Nov 2026): menambah Hadir/Terlambat di kartu Status Bulan Ini.
+      // Alpha tetap dihitung dari hari kerja TERJADWAL saja — hari lembur
+      // tidak ada di jadwal, jadi dikecualikan lewat otWorkdays agar potongan
+      // alpha tidak berubah (simetris dengan aturan upsert_payroll_line).
+      let otWorkdays = 0;
       monthAttRes.data?.forEach(a => {
-        const countsAsWorkday = a.shift_code === null
-          ? scheduledDates.has(a.date)
-          : true;
-        if (!countsAsWorkday) return;
+        if (a.shift_code === null) {
+          if (a.attendance_status === 'hadir' || a.attendance_status === 'terlambat') {
+            otWorkdays++;
+            if (a.attendance_status === 'terlambat') s.terlambat++;
+            s.hadir++;
+          }
+          return;
+        }
         if (a.attendance_status === 'terlambat') s.terlambat++;
         const st = a.attendance_status === 'terlambat' ? 'hadir' : a.attendance_status;
         if (s[st] !== undefined) s[st]++;
@@ -255,8 +260,10 @@ export default function EmployeeDashboard() {
       const completedSchedules = schedules.filter(isEnded);
       const jadwalCount = schedules.filter((schedule) => schedule.date <= today).length;
 
-      const totalHadir = s.hadir;
-      const alphaCount = Math.max(0, completedSchedules.length - totalHadir - s.izin - s.sakit);
+      // Alpha hanya dari hari kerja terjadwal: hadir lembur (otWorkdays)
+      // tidak boleh mengurangi alpha hari kerja biasa yang bolos.
+      const scheduledHadir = s.hadir - otWorkdays;
+      const alphaCount = Math.max(0, completedSchedules.length - scheduledHadir - s.izin - s.sakit);
 
       setStats({ ...s, alpha: alphaCount, jadwalCount });
       setAnnouncements(annRes.data || []);

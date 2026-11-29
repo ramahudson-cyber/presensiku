@@ -48,6 +48,8 @@
 - Terlambat berapa pun tetap bisa absen selama belum lewat jam selesai shift (blokir 1 jam sudah dihapus)
 - Absen masuk lembur di hari tanpa jadwal shift: telat dihitung vs jam mulai lembur terawal hari itu (slot approved terawal), status bisa "Terlambat", potongan tier `payroll_config.late_tiers` berlaku (migration 20261129000000)
 - Telat melebihi batas tier terakhir ikut nominal tier terakhir (tanpa celah bebas potongan)
+- Uang lembur JUGA dikurangi potongan telat (dobel penalti, disengaja) — migration 20261129010000
+- Hari lembur yang DIIKUTI dihitung hari kerja penuh di statistik kehadiran (Home, Riwayat, slip): workdays + hadir naik bersamaan sehingga alpha & potongan alpha tidak berubah — migration 20261129020000
 - Pegawai absen tanpa pilih shift (jadwal otomatis terbaca)
 - Admin input jadwal per bulan (manual atau upload Excel)
 - Perubahan shift: admin edit manual di aplikasi

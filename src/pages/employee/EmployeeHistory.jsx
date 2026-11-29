@@ -132,23 +132,29 @@ export default function EmployeeHistory() {
   const { pullDistance, isRefreshing } = usePullToRefresh(fetchData);
 
   // ── Hitungan ──
-  // Absensi lembur di hari tanpa jadwal (shift_code NULL) bukan hari kerja:
-  // tidak boleh menambah "hadir", karena alpha hari kerja lain akan tertutupi
-  // dan angka kehadiran tampak lebih baik dari kenyataan. Sejalan dengan
-  // aturan upsert_payroll_line di server.
+  // Hari lembur yang diikuti dihitung hari kerja penuh (keputusan produk
+  // 29 Nov 2026): masuk hitungan hadir/terlambat DAN penyebut hari kerja.
+  // Alpha tetap dari hari kerja TERJADWAL saja — hari lembur tidak ada di
+  // jadwal, jadi dikecualikan dari hitungan alpha (scheduledHadir) supaya
+  // potongan alpha tidak berubah. Simetris dengan upsert_payroll_line.
   const scheduledDateSet = useMemo(
     () => new Set(schedList.map((s) => s.date)),
     [schedList]
   );
-  const countsAsWorkday = (r) => !(r.shift_code === null && !scheduledDateSet.has(r.date));
-  const workdayHistory = history.filter(countsAsWorkday);
+  const isOvertimeRow = (r) => r.shift_code === null && !scheduledDateSet.has(r.date);
+  const isOvertimeWorked = (r) =>
+    isOvertimeRow(r) && (r.attendance_status === "hadir" || r.attendance_status === "terlambat");
+  const workdayHistory = history.filter((r) => !isOvertimeRow(r) || isOvertimeWorked(r));
 
   const hadir = workdayHistory.filter((r) => r.attendance_status === "hadir").length;
   const terlambat = workdayHistory.filter((r) => r.attendance_status === "terlambat").length;
   const izin = workdayHistory.filter((r) => r.attendance_status === "izin").length;
   const sakit = workdayHistory.filter((r) => r.attendance_status === "sakit").length;
   const totalHadir = hadir + terlambat;
-  const alphaCount = Math.max(0, workingDaysPassed - totalHadir - izin - sakit);
+  const scheduledHadir = workdayHistory.filter(
+    (r) => !isOvertimeRow(r) && (r.attendance_status === "hadir" || r.attendance_status === "terlambat")
+  ).length;
+  const alphaCount = Math.max(0, workingDaysPassed - scheduledHadir - izin - sakit);
   const totalRecorded = totalHadir + izin + sakit + alphaCount;
 
   const percent = (n) => (totalRecorded > 0 ? Math.round((n / totalRecorded) * 100) : 0);
@@ -187,13 +193,20 @@ export default function EmployeeHistory() {
     let label = "Alpha";
     let badge = "Alpha";
     if (isSanggah) { label = "Koreksi"; badge = "Koreksi"; }
-    else if (isLate) { label = "Terlambat"; badge = `Terlambat ${item.late_minutes || 0} menit`; }
+    else if (isLate) {
+      label = "Terlambat";
+      // Telat lembur tetap "Terlambat" (terhitung di statistik), dengan
+      // penanda lembur agar jelas bukan shift reguler.
+      badge = isOvertimeOnly
+        ? `Terlambat ${item.late_minutes || 0} menit · lembur`
+        : `Terlambat ${item.late_minutes || 0} menit`;
+    }
     else if (isHadir) {
       if (isOvertimeOnly) {
-        // Lembur di hari libur: tampil sebagai "Lembur", bukan "Hadir",
-        // supaya tidak terhitung sebagai kehadiran shift reguler.
-        label = "Lembur";
-        badge = "Kehadiran lembur";
+        // Lembur di hari libur kini dihitung hari kerja penuh, jadi
+        // labelnya "Hadir" dengan penanda lembur.
+        label = "Hadir";
+        badge = "Lembur";
       } else {
         const sched = schedList.find((s) => s.date === item.date);
         const def = getShiftDefinition(shiftDefs, { date: item.date, shift_code: item.shift_code || sched?.shift_code });
