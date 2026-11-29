@@ -1,10 +1,10 @@
 {
   "version": "1.8.4",
   "versionCode": 31,
-  "webVersionCode": 102,
+  "webVersionCode": 103,
   "apkUrl": "https://github.com/ramahudson-cyber/presensiku/releases/download/v1.8.4/app-release.apk",
   "apkUrlFallback": "https://github.com/ramahudson-cyber/presensiku/releases/latest/download/app-release.apk",
-  "changelog": "Optimasi egress: kolom query dipersempit, cache pengaturan, dan polling berhenti saat aplikasi di latar belakang.",
+  "changelog": "Geseran filter kini mulus di semua halaman: pengumuman, riwayat, lembur, koreksi absensi, dan pengaturan.",
   "requiresNativeUpdate": true,
   "forceUpdate": false
 }

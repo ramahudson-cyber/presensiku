@@ -1696,7 +1696,8 @@ if (!["super_admin", "admin", "admin_puskesmas"].includes(user?.role)) {
     <div className="space-y-6 pb-20 animate-fade-in min-w-0">
       <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
       {/* Tab nav — horizontal scroll on mobile, grid on desktop */}
-      <div className="flex md:grid md:grid-cols-7 gap-2 overflow-x-auto pb-2 md:overflow-visible md:pb-0">
+      <div className="flex md:grid md:grid-cols-7 gap-2 overflow-x-auto no-scrollbar pb-2 md:overflow-visible md:pb-0"
+        style={{ WebkitOverflowScrolling: "touch", overscrollBehaviorX: "contain", touchAction: "pan-x" }}>
         {tabs.map(tab => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;

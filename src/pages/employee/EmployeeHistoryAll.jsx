@@ -254,13 +254,12 @@ export default function EmployeeHistoryAll() {
         <div className="relative mt-3 -mx-4">
           <div ref={chipsRef}
             className="no-scrollbar flex items-center gap-2 w-full overflow-x-auto pb-1 pl-4 pr-6"
-            style={{ scrollSnapType: "x proximity", scrollPaddingLeft: 16 }}>
+            style={{ WebkitOverflowScrolling: "touch", overscrollBehaviorX: "contain", touchAction: "pan-x" }}>
             {FILTERS.map((f) => (
               <button key={f} type="button" onClick={() => setFilter(f)}
                 ref={f === filter ? activeChipRef : undefined}
                 className="shrink-0 rounded-full px-4 py-1.5 text-xs font-bold transition active:scale-[0.97]"
                 style={{
-                  scrollSnapAlign: "start",
                   background: filter === f ? "#FFFFFF" : "rgba(255,255,255,0.16)",
                   color: filter === f ? "#1F74E0" : "#FFFFFF",
                 }}>
