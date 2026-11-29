@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { isPayrollEnabled, getMyPayrollLines, ensureMyPayrollLine } from "../../services/payrollService";
+import { getWitaDateKey } from "../../lib/shiftTime";
 import { getCurrentVersion } from "../../services/updateService";
 import { Wallet, Loader2, Download, Info, CalendarSearch } from "lucide-react";
 import { toast } from "react-toastify";
@@ -10,7 +11,9 @@ import EmployeeAppBar from "../../components/EmployeeAppBar";
 import Skeleton from "../../components/Skeleton";
 
 const rupiah = (n) => "Rp" + Number(n || 0).toLocaleString("id-ID");
-const currentPeriod = () => new Date().toISOString().slice(0, 7) + "-01";
+// Periode WITA (bukan UTC) — toISOString() meleset sehari di sekitar
+// pergantian bulan, sehingga slip bulan depan bisa ikut dibuat.
+const currentPeriod = () => getWitaDateKey().slice(0, 7) + "-01";
 const monthLabel = (period) => {
   const d = new Date(period + "T00:00:00");
   return d.toLocaleDateString("id-ID", { month: "long", year: "numeric" });
@@ -42,7 +45,11 @@ function EmployeeSalaryPage() {
   const load = async () => {
     setLoading(true);
     try {
-      setLines(await getMyPayrollLines(user.id));
+      const rows = await getMyPayrollLines(user.id);
+      // Slip bulan yang belum berjalan (mis. dibuat saat jam UTC masih
+      // bulan lalu) tidak ditampilkan — tidak ada kehadiran di dalamnya.
+      const thisPeriod = currentPeriod();
+      setLines(rows.filter((l) => l.period_month <= thisPeriod));
     } catch {
       setLines([]);
     } finally {
@@ -76,7 +83,8 @@ function EmployeeSalaryPage() {
               getMyPayrollLines(user.id),
               new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 20000)),
             ]);
-            if (!cancelled) setLines(myLines);
+            const thisPeriod = currentPeriod();
+            if (!cancelled) setLines(myLines.filter((l) => l.period_month <= thisPeriod));
           } catch {
             if (!cancelled) setLines([]);
           }
@@ -181,7 +189,7 @@ function EmployeeSalaryPage() {
 
   if (enabled === null || loading) {
     return (
-      <div className="min-h-screen w-full absolute top-0 left-0 right-0 bg-slate-50">
+      <div className="min-h-screen w-full bg-slate-50">
         <EmployeeAppBar title="Slip Gaji" size="compact" />
         <div className="max-w-md mx-auto p-4" style={{ display: "grid", gap: 16 }}>
           <Skeleton width={190} height={10} style={{ margin: "0 auto" }} />
@@ -222,7 +230,7 @@ function EmployeeSalaryPage() {
 
   if (!enabled) {
     return (
-      <div className="min-h-screen w-full absolute top-0 left-0 right-0 bg-slate-50">
+      <div className="min-h-screen w-full bg-slate-50">
         <EmployeeAppBar title="Slip Gaji" size="compact" />
         <div className="flex items-center justify-center p-6 py-12">
           <div className="bg-white rounded-3xl p-8 border text-center max-w-sm" style={{ borderColor: T_BORDER }}>
@@ -235,7 +243,7 @@ function EmployeeSalaryPage() {
   }
 
   return (
-    <div className="min-h-screen w-full absolute top-0 left-0 right-0 pb-24 bg-slate-50">
+    <div className="min-h-screen w-full bg-slate-50">
       <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
       <EmployeeAppBar title="Slip Gaji" size="compact" />
       <div className="max-w-md mx-auto p-4 space-y-4">
