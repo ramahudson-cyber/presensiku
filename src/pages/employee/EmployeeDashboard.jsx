@@ -178,13 +178,11 @@ export default function EmployeeDashboard() {
       // PENTING: urutan nama WAJIB sama dengan urutan query di bawah.
       // (Dulu tidak sejajar — shiftsMasterRes menunjuk ke hasil shift_schedules,
       // sehingga peta nama shift kosong dan badge menampilkan kode mentah "MLM".)
-      const [attRes, shiftRes, monthAttRes, annRes, ackRes, schedRes, shiftSchedulesRes, shiftsMasterRes] = await withTimeout(Promise.all([
-        // Kolom eksplisit: dashboard adalah halaman paling sering dibuka semua
-        // pegawai; select("*") ikut menarik JSONB client_integrity/location_*.
-        supabase.from("attendance")
-          .select("id, date, clock_in_time, clock_out_time, attendance_status, is_late, late_minutes, shift_code, notes")
-          .eq("user_id", user.id).eq("date", today).maybeSingle(),
-        supabase.from("employee_schedules").select("shift_code").eq("user_id", user.id).eq("date", today).maybeSingle(),
+      const [statusRes, monthAttRes, annRes, ackRes, schedRes, shiftSchedulesRes, shiftsMasterRes] = await withTimeout(Promise.all([
+        // Satu RPC ringkas (~322 B) menggantikan 4 query terpisah: absensi hari
+        // ini, jadwal shift hari ini, dan baris kemarin yang masih terbuka
+        // (shift malam). Memangkas egress beranda — halaman paling sering dibuka.
+        supabase.rpc("get_today_status", { p_user: user.id }),
         supabase.from("attendance").select("date, attendance_status, shift_code").eq("user_id", user.id).gte("date", monthStartStr).lte("date", today),
         supabase.from("announcements").select("id, title, content, priority, created_at, published_at, expires_at").eq("is_active", true)
           .or(`expires_at.is.null,expires_at.gte.${new Date().toISOString()}`)
@@ -200,26 +198,12 @@ export default function EmployeeDashboard() {
 
       if (serverTimeData) setServerTime(serverNow);
 
-      // Shift malam lintas malam: setelah tengah malam, baris absensi KEMARIN
-      // masih menunggu absen pulang (clock_in terisi, clock_out kosong) —
-      // pakai baris itu untuk kartu status & pengingat, plus jadwal kemarin
-      // untuk konteks pengingat.
-      let att = attRes.data;
+      // Status hari ini dari RPC: absensi hari ini + jadwal shift + baris
+      // kemarin yang masih menunggu absen pulang (shift malam lintas malam).
+      const todayStatus = statusRes.data || {};
       const yesterdayKey = getWitaDateKey(new Date(serverNow.getTime() - 86400000));
-      if (!att) {
-        try {
-          const { data: openNight } = await supabase.from("attendance")
-            .select("id, date, clock_in_time, clock_out_time, attendance_status, is_late, late_minutes, shift_code, notes")
-            .eq("user_id", user.id).eq("date", yesterdayKey)
-            .not("clock_in_time", "is", null).is("clock_out_time", null).maybeSingle();
-          if (openNight) {
-            const dow = (new Date(yesterdayKey + "T00:00:00").getDay() + 6) % 7;
-            const { data: nightDef } = await supabase.from("shift_schedules").select("crosses_midnight")
-              .eq("shift_code", openNight.shift_code).eq("day_of_week", dow).maybeSingle();
-            if (nightDef?.crosses_midnight) att = openNight;
-          }
-        } catch { /* fallback: tanpa baris kemarin */ }
-      }
+      let att = todayStatus.today || todayStatus.yesterday || null;
+      const shiftRes = { data: todayStatus.schedule?.shift_code ? { shift_code: todayStatus.schedule.shift_code } : null };
       {
         const { data: ySched } = await supabase.from("employee_schedules")
           .select("shift_code").eq("user_id", user.id).eq("date", yesterdayKey).maybeSingle();
@@ -248,7 +232,7 @@ export default function EmployeeDashboard() {
         setYesterdayOvertimeCross(yOt?.cross || null);
       } catch { setYesterdayOvertimeCross(null); }
 
-      scheduleShiftReminders(serverNow, shiftRes.data || null, shiftDefinitions, attRes.data || null, otSlots);
+      scheduleShiftReminders(serverNow, shiftRes.data || null, shiftDefinitions, todayStatus.today || null, otSlots);
 
       const s = { hadir: 0, izin: 0, sakit: 0, alpha: 0, terlambat: 0 };
       // Hari lembur yang diikuti dihitung hari kerja penuh (keputusan produk

@@ -63,6 +63,11 @@ export function buildIntegritySignal(mockCheck, extra = {}) {
 /**
  * Sisipkan sinyal integritas ke objek location sebelum dikirim ke server.
  * Server (trigger guard) yang menjadi otoritas akhir.
+ *
+ * `client_integrity` WAJIB tetap dikirim di sini: parse_client_integrity()
+ * membaca `emulator` dan `rooted` HANYA dari p_loc->'client_integrity'.
+ * Duplikasi penyimpanannya yang dihapus di sisi server (trigger), bukan di
+ * payload — lihat migration 20261129030000.
  */
 export function attachIntegrity(location, integritySignal) {
   if (!location) return location;
