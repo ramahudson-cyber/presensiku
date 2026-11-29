@@ -93,7 +93,7 @@ export async function uploadOvertimeEvidence(userId, file) {
 export async function getMyOvertimeRequests() {
   const { data, error } = await supabase
     .from("overtime_requests")
-    .select("*")
+    .select("id, date, start_time, end_time, reason, requested_hours, approved_hours, pay_rate_per_hour, pay_amount, pay_mode, fixed_amount, status, rejection_reason, attachment_url, created_at")
     .order("date", { ascending: false })
     .order("start_time", { ascending: false })
     .limit(200);
@@ -184,7 +184,7 @@ export async function getPaidOvertimeDates(userId, dates, todayWita = null) {
 export async function getMyOvertimeRequest(id) {
   const { data, error } = await supabase
     .from("overtime_requests")
-    .select("*")
+    .select("id, date, start_time, end_time, reason, requested_hours, approved_hours, pay_rate_per_hour, pay_amount, pay_mode, fixed_amount, status, rejection_reason, attachment_url, created_at, approved_at")
     .eq("id", id)
     .maybeSingle();
   if (error) throw error;

@@ -71,7 +71,8 @@ const EmployeesPage = () => {
     setLoading(true);
     await fetchMasterData();
     try {
-      let query = supabase.from('profiles').select('*');
+      // Kolom eksplisit: daftar pegawai memuat seluruh profil org.
+      let query = supabase.from('profiles').select('id, username, full_name, role, employee_status, position, department, avatar_url, created_at');
       if (user?.role !== 'super_admin') query = query.neq('role', 'super_admin');
       const { data, error } = await query;
       if (error) {

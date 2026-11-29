@@ -9,7 +9,7 @@ import { signOut } from "../../services/authService";
 import { getShiftDefinition, getWitaDateKey, isShiftEnded, getEarlyLeaveInfo, formatDuration } from "../../lib/shiftTime";
 import { getShiftReminderInfo, getShiftEndReminderInfo, reminderToastKey, reminderToastEndKey } from "../../lib/notificationReminder";
 import { getSetting } from "../../lib/settings";
-import { registerPushNotifications, requestNotificationPermission, scheduleShiftReminders, subscribeAnnouncementRealtime, notifyNewAnnouncement } from "../../services/pushNotificationService";
+import { registerPushNotifications, requestNotificationPermission, scheduleShiftReminders } from "../../services/pushNotificationService";
 import NotificationPermissionBanner from "../../components/NotificationPermissionBanner";
 import usePullToRefresh from "../../hooks/usePullToRefresh";
 import PullToRefreshIndicator from "../../components/PullToRefreshIndicator";
@@ -75,11 +75,10 @@ export default function EmployeeDashboard() {
     requestNotificationPermission().then((granted) => {
       if (granted) registerPushNotifications(user.id);
     });
-    const unsubscribe = subscribeAnnouncementRealtime((ann) => {
-      notifyNewAnnouncement(ann);
-      setAnnouncements((prev) => [ann, ...prev].slice(0, 3));
-    });
-    return unsubscribe;
+    // Realtime pengumuman DIHAPUS: pengumuman frekuensi rendah dan jalur push
+    // FCM/web sudah mengirim notifikasi instan (send-push saat admin publish).
+    // Satu WebSocket per pegawai per buka dashboard membebani kuota realtime
+    // tanpa manfaat nyata — data tetap segar lewat fetch saat mount.
   }, [user?.id]);
 
   const retryFetchData = () => {
@@ -180,10 +179,14 @@ export default function EmployeeDashboard() {
       // (Dulu tidak sejajar — shiftsMasterRes menunjuk ke hasil shift_schedules,
       // sehingga peta nama shift kosong dan badge menampilkan kode mentah "MLM".)
       const [attRes, shiftRes, monthAttRes, annRes, ackRes, schedRes, shiftSchedulesRes, shiftsMasterRes] = await withTimeout(Promise.all([
-        supabase.from("attendance").select("*").eq("user_id", user.id).eq("date", today).maybeSingle(),
+        // Kolom eksplisit: dashboard adalah halaman paling sering dibuka semua
+        // pegawai; select("*") ikut menarik JSONB client_integrity/location_*.
+        supabase.from("attendance")
+          .select("id, date, clock_in_time, clock_out_time, attendance_status, is_late, late_minutes, shift_code, notes")
+          .eq("user_id", user.id).eq("date", today).maybeSingle(),
         supabase.from("employee_schedules").select("shift_code").eq("user_id", user.id).eq("date", today).maybeSingle(),
         supabase.from("attendance").select("date, attendance_status, shift_code").eq("user_id", user.id).gte("date", monthStartStr).lte("date", today),
-        supabase.from("announcements").select("*").eq("is_active", true)
+        supabase.from("announcements").select("id, title, content, priority, created_at, published_at, expires_at").eq("is_active", true)
           .or(`expires_at.is.null,expires_at.gte.${new Date().toISOString()}`)
           .order("created_at", { ascending: false }).limit(3),
         supabase.from("announcement_acks").select("announcement_id").eq("user_id", user.id),
@@ -205,7 +208,8 @@ export default function EmployeeDashboard() {
       const yesterdayKey = getWitaDateKey(new Date(serverNow.getTime() - 86400000));
       if (!att) {
         try {
-          const { data: openNight } = await supabase.from("attendance").select("*")
+          const { data: openNight } = await supabase.from("attendance")
+            .select("id, date, clock_in_time, clock_out_time, attendance_status, is_late, late_minutes, shift_code, notes")
             .eq("user_id", user.id).eq("date", yesterdayKey)
             .not("clock_in_time", "is", null).is("clock_out_time", null).maybeSingle();
           if (openNight) {

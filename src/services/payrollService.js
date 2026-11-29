@@ -72,10 +72,23 @@ export async function recalculatePayroll(period) {
   return data;
 }
 
+// Kolom eksplisit: `details` & `config_snapshot` (JSONB) tidak pernah dibaca
+// UI dan bisa 1-5 KB/baris — sumber egress terbesar di tabel ini.
+const PAYROLL_COLS = [
+  "id", "user_id", "period_month", "base_component",
+  "work_days", "hadir", "terlambat", "late_minutes_total",
+  "alpha_days", "izin_days", "sakit_days",
+  "late_deduction", "alpha_deduction",
+  "no_checkout_days", "no_checkout_deduction",
+  "early_leave_days", "early_leave_deduction",
+  "overtime_hours", "overtime_amount",
+  "total_deduction", "total_received", "status", "generated_at",
+].join(", ");
+
 export async function getPayrollLines(period) {
   let q = supabase
     .from("payroll_lines")
-    .select("*, user:profiles!payroll_lines_user_fk(id, full_name, username, employee_status)")
+    .select(`${PAYROLL_COLS}, user:profiles!payroll_lines_user_fk(id, full_name, username, employee_status)`)
     .order("total_received", { ascending: false });
   if (period) q = q.eq("period_month", period);
   const { data, error } = await q;
@@ -88,7 +101,7 @@ export async function getMyPayrollLines(userId) {
   // membuka slip pegawai lain (termasuk admin) ke daftar pegawai.
   const { data, error } = await supabase
     .from("payroll_lines")
-    .select("*")
+    .select(PAYROLL_COLS)
     .eq("user_id", userId)
     .order("period_month", { ascending: false });
   if (error) throw error;

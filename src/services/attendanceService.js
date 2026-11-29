@@ -269,12 +269,15 @@ export async function clockOut(userId, location) {
 }
 
 /**
- * Riwayat absensi
+ * Riwayat absensi.
+ * Kolom eksplisit: baris `attendance` memuat JSONB `client_integrity` +
+ * `location_*` (~1 KB/baris) yang tidak dipakai daftar riwayat — egress
+ * terbesar untuk halaman yang dibuka SEMUA pegawai.
  */
 export async function getAttendanceHistory(userId, limit = 30, dateFrom, dateTo) {
   let query = supabase
     .from("attendance")
-    .select("*")
+    .select("id, date, attendance_status, is_late, late_minutes, shift_code, clock_in_time, clock_out_time, notes")
     .eq("user_id", userId)
     .order("date", { ascending: false });
 

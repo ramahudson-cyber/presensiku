@@ -6,7 +6,7 @@ import { getWitaDateKey } from "../../lib/shiftTime";
 import { getShiftReminderInfo, getShiftEndReminderInfo, getUnreadCount, reminderToastKey, reminderToastEndKey } from "../../lib/notificationReminder";
 import { Bell, CalendarCheck, CheckCheck, Clock, Search, ChevronRight, Sunset } from "lucide-react";
 import { toast } from "react-toastify";
-import { scheduleShiftReminders, subscribeAnnouncementRealtime, notifyNewAnnouncement } from "../../services/pushNotificationService";
+import { scheduleShiftReminders } from "../../services/pushNotificationService";
 import usePullToRefresh from "../../hooks/usePullToRefresh";
 import PullToRefreshIndicator from "../../components/PullToRefreshIndicator";
 import BottomSheet from "../../components/BottomSheet";
@@ -43,20 +43,20 @@ export default function EmployeeNotificationsPage() {
     return () => clearInterval(tick);
   }, []);
 
-  // Pengumuman baru masuk detik itu juga (realtime)
-  useEffect(() => {
-    const unsubscribe = subscribeAnnouncementRealtime((ann) => {
-      notifyNewAnnouncement(ann);
-      setAnnouncements((prev) => [ann, ...prev]);
-    });
-    return unsubscribe;
-  }, []);
+  // Realtime pengumuman dihapus: notifikasi instan sudah dikirim push FCM/web
+  // saat admin publish (send-push). Satu WebSocket per pegawai per buka
+  // halaman membebani kuota realtime tanpa manfaat — fetch saat mount cukup.
 
   const fetchData = async () => {
     try {
       const [timeRes, annRes, ackRes, schedRes, shiftRes, attRes] = await Promise.all([
         supabase.rpc("get_server_time"),
-        supabase.from("announcements").select("*").eq("is_active", true)
+        // Kolom eksplisit: halaman ini dibuka semua pegawai tanpa limit —
+        // select("*") ikut menarik push_sent_at/published_by/organization_id
+        // yang tidak dipakai, sementara content sendiri 2 KB/baris.
+        supabase.from("announcements")
+          .select("id, title, content, priority, expires_at, created_at, published_at")
+          .eq("is_active", true)
           .or(`expires_at.is.null,expires_at.gte.${new Date().toISOString()}`)
           .order("created_at", { ascending: false }),
         supabase.from("announcement_acks").select("announcement_id").eq("user_id", user.id),

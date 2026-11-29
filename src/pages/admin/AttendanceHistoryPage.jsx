@@ -138,7 +138,12 @@ function TodayMonitorPanel() {
 
       const [schedRes, attRes, defRes, shiftsRes, membersRes] = await Promise.all([
         supabase.from("employee_schedules").select("user_id, shift_code").eq("date", today),
-        supabase.from("attendance").select("*, profiles(full_name, position, avatar_url)").eq("date", today),
+        // Kolom eksplisit: panel ini polling tiap 5 menit dan menarik SEMUA
+        // absensi hari ini, sehingga select("*") (JSONB client_integrity +
+        // location_* ~1 KB/baris) jadi sumber egress terbesar di aplikasi.
+        supabase.from("attendance")
+          .select("user_id, attendance_status, clock_in_time, clock_out_time, notes, location_in, profiles(full_name, position, avatar_url)")
+          .eq("date", today),
         supabase.from("shift_schedules").select("shift_code, day_of_week, start_time, end_time, crosses_midnight, is_working_day").eq("day_of_week", dowToday),
         supabase.from("shifts").select("code, name"),
         supabase.from("profiles").select("id, full_name, position, avatar_url"),
@@ -209,9 +214,24 @@ function TodayMonitorPanel() {
     const kick = setTimeout(load, 0);
     // Segarkan tiap 5 menit (dulu 1 menit): panel ini memanggil 6 query
     // sekaligus, dan bila dibiarkan terbuka terus interval 1 menit ikut
-    // menyumbang kuota egress Supabase.
-    const id = setInterval(load, 300000);
-    return () => { clearTimeout(kick); clearInterval(id); };
+    // menyumbang kuota egress Supabase. Polling juga berhenti saat tab
+    // tidak terlihat — panel ini menarik SEMUA absensi hari ini.
+    let id = setInterval(load, 300000);
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") {
+        clearInterval(id);
+        id = null;
+      } else if (!id) {
+        load();
+        id = setInterval(load, 300000);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      clearTimeout(kick);
+      if (id) clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, [load]);
 
   const showTimes = (status) => status === "hadir" || status === "terlambat";

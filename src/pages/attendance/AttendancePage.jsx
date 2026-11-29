@@ -154,11 +154,26 @@ export default function AttendancePage() {
     // Cek lokasi tiap 20 detik (dulu 5 detik). Setiap cek memanggil RPC
     // verifikasi ke Supabase — 5 detik berarti 720 request/jam per pegawai.
     // 20 detik tetap responsif tetapi memangkas 75% beban server.
-    const locationCheck = setInterval(getLocation, 20 * 1000);
+    let locationCheck = setInterval(getLocation, 20 * 1000);
+
+    // Hentikan polling saat aplikasi di latar belakang: dengan ribuan pegawai
+    // yang membiarkan halaman presensi terbuka, polling "tak terlihat" adalah
+    // pengganda egress terbesar. Cek lokasi sekali lagi saat kembali aktif.
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") {
+        clearInterval(locationCheck);
+        locationCheck = null;
+      } else if (!locationCheck) {
+        getLocation();
+        locationCheck = setInterval(getLocation, 20 * 1000);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
       clearInterval(timeSync);
-      clearInterval(locationCheck);
+      if (locationCheck) clearInterval(locationCheck);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
 
@@ -179,7 +194,9 @@ export default function AttendancePage() {
       const today = new Date(witaMs).toISOString().split("T")[0];
       const { data } = await supabase
         .from("attendance")
-        .select("*")
+        // Kolom eksplisit: location_in/location_out tetap diambil karena
+        // dipakai AttendanceResultSheet; client_integrity & device_* tidak.
+        .select("id, date, clock_in_time, clock_out_time, attendance_status, is_late, late_minutes, shift_code, notes, location_in, location_out")
         .eq("user_id", user.id)
         .eq("date", today)
         .maybeSingle();
@@ -193,7 +210,7 @@ export default function AttendancePage() {
         const yesterday = new Date(new Date(witaMs).getTime() - 86400000).toISOString().split("T")[0];
         const { data: openNight } = await supabase
           .from("attendance")
-          .select("*")
+          .select("id, date, clock_in_time, clock_out_time, attendance_status, is_late, late_minutes, shift_code, notes, location_in, location_out")
           .eq("user_id", user.id)
           .eq("date", yesterday)
           .not("clock_in_time", "is", null)

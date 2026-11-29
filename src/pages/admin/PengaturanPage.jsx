@@ -113,7 +113,7 @@ function TabProfilPuskesmas() {
     try {
       const { data, error } = await supabase
         .from("attendance_locations")
-        .select("*")
+        .select("id, name, address, latitude, longitude, radius_meter, is_active, created_at")
         .order("is_active", { ascending: false })
         .order("created_at", { ascending: false });
 
@@ -633,7 +633,9 @@ function TabManajemenUser() {
     try {
       const { data, error } = await supabase
         .from("profiles")
-        .select("*")
+        // Kolom eksplisit: daftar user tanpa limit — auth_email,
+        // password_changed, dan active_org_override tidak dipakai tabel.
+        .select("id, username, full_name, email, role, avatar_url, created_at")
         .order("created_at", { ascending: false });
 
       if (error) throw error;

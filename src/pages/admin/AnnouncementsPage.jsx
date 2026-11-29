@@ -45,7 +45,7 @@ export default function AnnouncementsPage() {
     try {
       const { data, error } = await supabase
         .from("announcements")
-        .select("*")
+        .select("id, title, content, priority, is_active, expires_at, published_at, created_at")
         .order("created_at", { ascending: false });
       if (error) throw error;
       setItems(data || []);

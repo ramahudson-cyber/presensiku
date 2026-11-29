@@ -160,16 +160,17 @@ export default function SecurityAttendancePage() {
       const toIso = `${toDate}T23:59:59+08:00`;
 
       const [evRes, flagRes, profRes] = await Promise.all([
+        // Kolom eksplisit: panel ini menarik hingga 1000 baris tiap 5 menit.
         supabase
           .from("attendance_security_events")
-          .select("*")
+          .select("id, user_id, created_at, event_type, severity, platform, signal, violations, accuracy, latitude, longitude, device_visitor_id, app_version_code, runtime")
           .gte("created_at", fromIso)
           .lte("created_at", toIso)
           .order("created_at", { ascending: false })
           .limit(1000),
         supabase
           .from("attendance")
-          .select("*")
+          .select("id, user_id, date, clock_in_time, clock_out_time, attendance_status, device_name, device_visitor_id, client_integrity, integrity_verdict, location_in")
           .eq("mock_flag", true)
           .gte("date", dateFrom)
           .lte("date", dateTo)
@@ -197,8 +198,24 @@ export default function SecurityAttendancePage() {
     // setTimeout: hindari setState sinkron di body effect (pola halaman lain).
     // Polling 5 menit (dulu 1 menit), mode silent agar panel tidak berkedip.
     const kick = setTimeout(load, 0);
-    const id = setInterval(() => load(true), 300000);
-    return () => { clearTimeout(kick); clearInterval(id); };
+    // Polling berhenti saat tab tidak terlihat: tiap siklus menarik hingga
+    // 2×1000 baris, jadi polling "tak terlihat" adalah egress terbuang.
+    let id = setInterval(() => load(true), 300000);
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") {
+        clearInterval(id);
+        id = null;
+      } else if (!id) {
+        load(true);
+        id = setInterval(() => load(true), 300000);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      clearTimeout(kick);
+      if (id) clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, [load]);
 
   const { pullDistance, isRefreshing } = usePullToRefresh(() => load(true));

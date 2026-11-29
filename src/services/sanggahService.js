@@ -11,8 +11,9 @@ const MIN_EARLY_NOTE = "Koreksi hanya untuk status Alpha/Terlambat.";
 export async function getMySanggahan() {
   const { data, error } = await supabase
     .from("sanggahan")
-    .select("*")
-    .order("created_at", { ascending: false });
+    .select("id, tanggal, old_status, reason, attachment_url, status, rejection_reason, jenis, cancel_reason, cancelled_at, created_at, reviewed_at")
+    .order("created_at", { ascending: false })
+    .limit(200);
   if (error) throw error;
   return data || [];
 }
@@ -211,8 +212,9 @@ export async function uploadSanggahanEvidence(userId, file) {
 export async function getSanggahan(status = null) {
   let query = supabase
     .from("sanggahan")
-    .select("*, profiles!sanggahan_user_id_fkey(full_name, username, position, avatar_url)")
-    .order("created_at", { ascending: false });
+    .select("id, tanggal, old_status, reason, attachment_url, status, rejection_reason, jenis, cancel_reason, cancelled_at, created_at, reviewed_at, profiles!sanggahan_user_id_fkey(full_name, username, position, avatar_url)")
+    .order("created_at", { ascending: false })
+    .limit(300);
   if (status) query = query.eq("status", status);
   const { data, error } = await query;
   if (error) throw error;
