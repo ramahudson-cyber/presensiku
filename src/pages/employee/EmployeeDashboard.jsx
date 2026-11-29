@@ -632,9 +632,13 @@ export default function EmployeeDashboard() {
                 </div>
                 {todayAttendance.is_late ? (
                   <div className="inline-flex items-center gap-1.5 text-[9px] font-semibold bg-white/20 backdrop-blur-sm px-2.5 py-1 rounded-full" style={{ border: '1px solid rgba(255,255,255,0.25)' }}>
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-300" />
-                    <span className="opacity-90">Terlambat</span>
-                    <span className="opacity-75">{todayAttendance.late_minutes} menit</span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-amber-300 shrink-0" />
+                    {/* Dua baris: label di atas, menit di bawah — chip sempit
+                        sehingga satu baris membuat teks turun tidak rapi. */}
+                    <span className="flex flex-col leading-tight whitespace-nowrap">
+                      <span className="opacity-90">Terlambat</span>
+                      <span className="opacity-75">{todayAttendance.late_minutes} menit</span>
+                    </span>
                   </div>
                 ) : (
                   <div className="inline-flex items-center gap-1.5 text-[9px] font-semibold bg-white/20 backdrop-blur-sm px-2.5 py-1 rounded-full" style={{ border: '1px solid rgba(255,255,255,0.25)' }}>
