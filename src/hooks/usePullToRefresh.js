@@ -40,6 +40,8 @@ export default function usePullToRefresh(onRefresh, { enabled } = {}) {
   const [pullDistance, setPullDistance] = useState(0);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const startYRef = useRef(null);
+  const startXRef = useRef(null);
+  const gestureRef = useRef(null);
   const scrollerRef = useRef(null);
   const hapticRef = useRef(false);
   const refreshingRef = useRef(false);
@@ -84,6 +86,8 @@ export default function usePullToRefresh(onRefresh, { enabled } = {}) {
         return;
       }
       startYRef.current = e.touches[0].clientY;
+      startXRef.current = e.touches[0].clientX;
+      gestureRef.current = null; // arah belum ditentukan
       hapticRef.current = false;
     };
 
@@ -91,6 +95,18 @@ export default function usePullToRefresh(onRefresh, { enabled } = {}) {
       if (startYRef.current === null || refreshingRef.current) return;
       const scroller = scrollerRef.current;
       const deltaY = e.touches[0].clientY - startYRef.current;
+      const deltaX = e.touches[0].clientX - startXRef.current;
+
+      // Tentukan arah sekali per gesture. Geser mendatar (rail chip, carousel)
+      // harus bebas: mencegah scroll natif di sini membuatnya terasa berat.
+      if (gestureRef.current === null) {
+        if (Math.abs(deltaX) < 8 && Math.abs(deltaY) < 8) return; // belum jelas
+        gestureRef.current = Math.abs(deltaX) > Math.abs(deltaY) ? "x" : "y";
+      }
+      if (gestureRef.current === "x") {
+        setPull(0);
+        return;
+      }
 
       if (deltaY <= 0) {
         // Jari bergerak ke atas — serahkan ke scroll natif
@@ -117,6 +133,8 @@ export default function usePullToRefresh(onRefresh, { enabled } = {}) {
 
     const onTouchEnd = () => {
       startYRef.current = null;
+      startXRef.current = null;
+      gestureRef.current = null;
       if (refreshingRef.current) return;
 
       if (pullDistanceRef.current >= THRESHOLD && typeof onRefreshRef.current === "function") {

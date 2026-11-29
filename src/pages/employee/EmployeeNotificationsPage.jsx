@@ -220,9 +220,14 @@ export default function EmployeeNotificationsPage() {
           />
         </div>
 
-        {/* Filter — rail bisa digulir, jarak tepi lewat margin chip pertama/terakhir */}
+        {/* Filter — rail horizontal; tanpa scroll-snap agar geseran tidak
+            "ditarik balik" dan momentum sentuh tetap penuh. */}
         <div className="-mx-4 flex gap-2 overflow-x-auto no-scrollbar pb-1"
-          style={{ scrollSnapType: "x proximity", scrollPaddingLeft: 16 }}>
+          style={{
+            WebkitOverflowScrolling: "touch",
+            overscrollBehaviorX: "contain",
+            touchAction: "pan-x",
+          }}>
           {[
             { key: "all", label: "Semua", n: announcements.length },
             { key: "unread", label: "Belum dibaca", n: unreadCount },
@@ -238,7 +243,6 @@ export default function EmployeeNotificationsPage() {
                 className="flex-none inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-xs transition-colors"
                 style={{
                   fontFamily: "inherit", cursor: "pointer",
-                  scrollSnapAlign: "start",
                   marginLeft: i === 0 ? 16 : 0,
                   marginRight: i === arr.length - 1 ? 16 : 0,
                   border: `1px solid ${on ? T.accent : T.border}`,
