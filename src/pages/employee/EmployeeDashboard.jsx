@@ -27,6 +27,7 @@ function withTimeout(promise, ms, label) {
 
 // Fallback nama shift terpusat (mendukung kode kustom instansi, mis. SNG).
 import { shiftLabelPrefixed as formatShiftBadge } from "../../lib/shiftName";
+import { getApprovedOvertimeSlots } from "../../services/overtimeService";
 
 export default function EmployeeDashboard() {
   const { user } = useAuth();
@@ -212,12 +213,19 @@ export default function EmployeeDashboard() {
       }
 
       setTodayAttendance(att);
-      setShift(shiftRes.data?.shift_code ? formatShiftBadge(shiftRes.data.shift_code, shiftNameMap[shiftRes.data.shift_code]) : null);
-      setTodaySched(shiftRes.data || null);
-
       // null (BUKAN string "N/A") agar badge merender "Tidak ada jadwal hari ini".
       // Nama shift diutamakan dari master DB (mis. "malam" → "Shift : Malam"), bukan kode.
-      setShift(shiftRes.data?.shift_code ? formatShiftBadge(shiftRes.data.shift_code, shiftNameMap[shiftRes.data.shift_code]) : null);
+      // Tanpa jadwal shift tapi ada lembur approved hari ini → badge "Shift: Lembur".
+      let shiftBadge = shiftRes.data?.shift_code
+        ? formatShiftBadge(shiftRes.data.shift_code, shiftNameMap[shiftRes.data.shift_code])
+        : null;
+      if (!shiftBadge) {
+        try {
+          const ot = await getApprovedOvertimeSlots(user.id, today);
+          if (ot) shiftBadge = "Shift: Lembur";
+        } catch { /* gagal muat lembur → badge tetap "Shift: Tidak ada" */ }
+      }
+      setShift(shiftBadge);
       setTodaySched(shiftRes.data || null);
 
       scheduleShiftReminders(serverNow, shiftRes.data || null, shiftDefinitions, attRes.data || null);

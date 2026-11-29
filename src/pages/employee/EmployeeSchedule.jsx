@@ -71,6 +71,8 @@ export default function EmployeeSchedule() {
   const [selected, setSelected] = useState(null);
   const [popup, setPopup] = useState(null);
   const [todayShift, setTodayShift] = useState(null);
+  // Lembur approved bulan tampil: map tanggal → slot [{date, start_time, end_time}]
+  const [overtime, setOvertime] = useState({});
   const animatingRef = useRef(false);
 
   // Master shift instansi (RLS org-scoped) — nama shift aktif untuk legenda
@@ -138,13 +140,28 @@ export default function EmployeeSchedule() {
     if (!force && monthCacheRef.current.has(key)) return monthCacheRef.current.get(key);
     const mm = String(m + 1).padStart(2, "0");
     const last = new Date(y, m + 1, 0).getDate();
-    const { data } = await supabase
-      .from("employee_schedules")
-      .select("date, shift_code")
-      .eq("user_id", userId)
-      .gte("date", `${y}-${mm}-01`)
-      .lte("date", `${y}-${mm}-${String(last).padStart(2, "0")}`);
-    const res = buildMonthData(data);
+    const [{ data }, { data: otRows }] = await Promise.all([
+      supabase
+        .from("employee_schedules")
+        .select("date, shift_code")
+        .eq("user_id", userId)
+        .gte("date", `${y}-${mm}-01`)
+        .lte("date", `${y}-${mm}-${String(last).padStart(2, "0")}`),
+      supabase
+        .from("overtime_requests")
+        .select("date, start_time, end_time")
+        .eq("user_id", userId)
+        .eq("status", "approved")
+        .gte("date", `${y}-${mm}-01`)
+        .lte("date", `${y}-${mm}-${String(last).padStart(2, "0")}`)
+        .order("start_time"),
+    ]);
+    const overtimeMap = {};
+    (otRows || []).forEach((r) => {
+      if (!overtimeMap[r.date]) overtimeMap[r.date] = [];
+      overtimeMap[r.date].push(r);
+    });
+    const res = { ...buildMonthData(data), overtime: overtimeMap };
     monthCacheRef.current.set(key, res);
     return res;
   }, [userId]);
@@ -158,18 +175,21 @@ export default function EmployeeSchedule() {
     if (cached) {
       setSchedules(cached.schedules);
       setStats(cached.stats);
+      setOvertime(cached.overtime || {});
       setLoading(false);
       return undefined;
     }
     // Cache miss: kosongkan data bulan lama (hindari angka stale), tanpa overlay.
     setSchedules({});
     setStats({ total: 0 });
+    setOvertime({});
     (async () => {
       try {
         const res = await fetchMonth(year, month);
         if (!cancelled && res) {
           setSchedules(res.schedules);
           setStats(res.stats);
+          setOvertime(res.overtime || {});
         }
       } catch (e) {
         console.error("Gagal muat jadwal", e);
@@ -347,6 +367,11 @@ export default function EmployeeSchedule() {
   const todaySched = isCurrentMonth ? schedules[todayStr] : todayShift;
   const todayDef = todaySched ? getShiftDefinition(shiftDefs, { date: todayStr, shift_code: todaySched.shift_code }) : null;
   const todayJam = todayDef ? fmtJam(todayDef) : null;
+  // Lembur approved hari ini (dari map bulan tampil; null bila bulan bukan bulan berjalan)
+  const todayOt = isCurrentMonth ? (overtime[todayStr] || null) : null;
+  const todayOtJam = todayOt?.length
+    ? todayOt.map((ot) => fmtJam(ot)).filter(Boolean).map((j) => j.trim()).join(", ")
+    : null;
   const todayShiftName = todaySched
     ? (shiftsList?.find((s) => s.code === todaySched.shift_code)?.name || cap(todaySched.shift_code))
     : null;
@@ -362,6 +387,7 @@ export default function EmployeeSchedule() {
   };
 
   const popSched = popup ? schedules[popup.key] : null;
+  const popOt = popup ? (overtime[popup.key] || null) : null;
   const popDef = popSched ? getShiftDefinition(shiftDefs, { date: popup.key, shift_code: popSched.shift_code }) : null;
   const popJam = popDef ? fmtJam(popDef) : null;
   const popShiftName = popSched
@@ -506,20 +532,20 @@ export default function EmployeeSchedule() {
               Keterangan shift hari ini
             </span>
             <div className="flex items-center gap-2 mt-1">
-              {todayShift && (
+              {(todayShift || todayOt?.length) && (
                 <span className="w-3 h-3 rounded-full flex-none"
-                  style={{ background: colorFor(todayShift.shift_code) }} />
+                  style={{ background: todayShift ? colorFor(todayShift.shift_code) : "#1F74E0" }} />
               )}
               <span className="text-[14px] font-extrabold truncate"
                 style={{ color: "#fff", letterSpacing: "-0.01em" }}>
-                {todayShiftName || "Tidak ada jadwal hari ini"}
+                {todayShiftName || (todayOt?.length ? "Lembur" : "Tidak ada jadwal hari ini")}
               </span>
             </div>
           </div>
-          {todayJam && (
+          {(todayJam || todayOtJam) && (
             <span className="flex-none text-[10.5px] font-bold whitespace-nowrap"
               style={{ color: "#fff", background: "rgba(255,255,255,0.14)", border: "1px solid rgba(255,255,255,0.24)", borderRadius: 999, padding: "5px 11px" }}>
-              {todayJam.trim()}
+              {(todayJam || todayOtJam).trim()}
             </span>
           )}
         </div>
@@ -637,13 +663,13 @@ export default function EmployeeSchedule() {
                 </p>
                 <div className="flex items-center gap-1.5 mt-1">
                   <span className="w-2.5 h-2.5 rounded-full flex-none"
-                    style={{ background: popSched ? colorFor(popSched.shift_code) : "#CBD5E1" }} />
+                    style={{ background: popSched ? colorFor(popSched.shift_code) : (popOt?.length ? "#1F74E0" : "#CBD5E1") }} />
                   <b className="text-[13px] font-extrabold truncate"
                     style={{ color: T.text, letterSpacing: "-0.01em" }}>
-                    {popSched && popShiftName ? `Shift ${popShiftName}` : "Tidak ada jadwal"}
+                    {popSched && popShiftName ? `Shift ${popShiftName}` : popOt?.length ? "Lembur" : "Tidak ada jadwal"}
                   </b>
                 </div>
-                {popSched && popShiftName ? (
+                {popSched && popShiftName && (
                   <div className="flex items-center gap-1.5 mt-2 rounded-[10px] px-2 py-1.5"
                     style={{ background: "#F1F6FF" }}>
                     <Clock size={13} style={{ color: "#1F74E0" }} />
@@ -651,11 +677,24 @@ export default function EmployeeSchedule() {
                       {popJam ? popJam.trim() : `Sesuai pengaturan instansi`}
                     </span>
                   </div>
-                ) : (
+                )}
+                {(popOt || []).map((ot, i) => {
+                  const jamOt = fmtJam(ot);
+                  return (
+                    <div key={i} className="flex items-center gap-1.5 mt-2 rounded-[10px] px-2 py-1.5"
+                      style={{ background: "#F1F6FF" }}>
+                      <Clock size={13} style={{ color: "#1F74E0" }} />
+                      <span className="text-[10.5px] font-bold" style={{ color: "#1E3A8A" }}>
+                        {jamOt ? `Lembur ${jamOt.trim()}` : "Lembur"}
+                      </span>
+                    </div>
+                  );
+                })}
+                {!popSched && !popOt?.length ? (
                   <p className="m-0 mt-2 text-[9.5px] font-semibold leading-relaxed" style={{ color: T.textMuted }}>
                     Tidak ada penugasan shift untuk tanggal ini.
                   </p>
-                )}
+                ) : null}
               </div>
               <span aria-hidden="true" className="absolute w-3 h-3 bg-white rotate-45"
                 style={popup.placement === "top"
