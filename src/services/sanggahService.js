@@ -183,7 +183,7 @@ export async function uploadSanggahanEvidence(userId, file) {
   // Kompres dulu (maks 1024px, JPEG q0.75): foto kamera 2 MB biasanya turun
   // ke ±150 KB. Tanpa ini kuota storage 1 GB cepat penuh dan setiap pratinjau
   // di halaman admin mengunduh ulang file besar.
-  const compressed = await compressImage(file, { maxSize: 1024, quality: 0.75 });
+  const compressed = await compressImage(file, { maxSize: 1024, quality: 0.75, maxBytes: 512 * 1024 });
   const ext = compressed.name.split(".").pop()?.toLowerCase() || "jpg";
   const path = `${userId}/${Date.now()}.${ext}`;
   const { error } = await supabase.storage

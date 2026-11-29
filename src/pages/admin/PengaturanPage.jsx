@@ -838,7 +838,7 @@ function TabManajemenUser() {
                           className={`w-9 h-9 rounded-full bg-gradient-to-br ${avatarGradient(u.full_name)} flex items-center justify-center text-pure-white text-xs font-bold shadow-lg shrink-0 hover:scale-110 transition-all overflow-hidden`}
                         >
                           {u.avatar_url ? (
-                            <img src={u.avatar_url} alt={u.full_name || "User"} className="w-full h-full object-cover" />
+                            <img src={u.avatar_url} alt={u.full_name || "User"} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                           ) : (
                             initials(u.full_name)
                           )}

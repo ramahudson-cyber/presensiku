@@ -545,7 +545,7 @@ const EmployeesPage = () => {
                         <div className="flex items-center gap-3">
                           <div className={`w-9 h-9 rounded-full bg-gradient-to-br ${avatarGradient(emp.full_name)} flex items-center justify-center text-pure-white text-xs font-bold shadow-lg shrink-0 overflow-hidden`}>
                             {emp.avatar_url ? (
-                              <img src={emp.avatar_url} alt={emp.full_name || "Pegawai"} className="w-full h-full object-cover" />
+                              <img src={emp.avatar_url} alt={emp.full_name || "Pegawai"} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                             ) : (
                               initials(emp.full_name)
                             )}
@@ -597,7 +597,7 @@ const EmployeesPage = () => {
                   <div className="flex items-start gap-3">
                     <div className={`w-12 h-12 rounded-full bg-gradient-to-br ${avatarGradient(emp.full_name)} flex items-center justify-center text-white text-sm font-bold shadow-lg shrink-0 overflow-hidden`}>
                       {emp.avatar_url ? (
-                        <img src={emp.avatar_url} alt={emp.full_name || "Pegawai"} className="w-full h-full object-cover" />
+                        <img src={emp.avatar_url} alt={emp.full_name || "Pegawai"} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                       ) : (
                         initials(emp.full_name)
                       )}

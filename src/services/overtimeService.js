@@ -67,7 +67,7 @@ export async function createOvertimeRequest({ date, start_time, end_time, reason
 // dilihat berapa kali pun oleh siapa pun, origin tidak diunduh ulang.
 export async function uploadOvertimeEvidence(userId, file) {
   if (!userId) throw new Error("Pengguna belum terautentikasi");
-  const compressed = await compressImage(file, { maxSize: 1024, quality: 0.75 });
+  const compressed = await compressImage(file, { maxSize: 1024, quality: 0.75, maxBytes: 512 * 1024 });
   const ext = compressed.name.split(".").pop()?.toLowerCase() || "jpg";
   const suffix = Math.random().toString(36).slice(2, 8);
   const path = `${userId}/${Date.now()}-${suffix}.${ext}`;

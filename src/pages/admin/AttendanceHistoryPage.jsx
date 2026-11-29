@@ -747,6 +747,8 @@ export default function AttendanceHistoryPage() {
                               <img
                                 src={r.profiles.avatar_url}
                                 alt={r.profiles?.full_name || "Foto profil"}
+                                loading="lazy"
+                                decoding="async"
                                 className="w-full h-full object-cover"
                               />
                             ) : (
@@ -797,6 +799,8 @@ export default function AttendanceHistoryPage() {
                         <img
                           src={r.profiles.avatar_url}
                           alt={r.profiles?.full_name || "Foto profil"}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover"
                         />
                       ) : (

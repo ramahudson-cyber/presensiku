@@ -35,7 +35,9 @@ export async function createLeaveRequest({ userId, type, startDate, endDate, rea
 // Policy bucket mengizinkan insert authenticated user; cron retensi 365 hari
 // ikut menata file di bucket ini (pola sama dengan bukti sanggahan).
 export async function uploadLeaveAttachment(userId, file) {
-  const compressed = await compressImage(file, { maxSize: 1024, quality: 0.75 });
+  // maxBytes 512 KB: penjaga bila kompresi gagal (HEIC) sehingga foto asli
+  // 2-5 MB tidak ikut masuk storage dan memakan kuota selamanya.
+  const compressed = await compressImage(file, { maxSize: 1024, quality: 0.75, maxBytes: 512 * 1024 });
   const ext = compressed.name.split(".").pop()?.toLowerCase() || "jpg";
   const path = `${userId}/leave_${Date.now()}.${ext}`;
   const { error } = await supabase.storage

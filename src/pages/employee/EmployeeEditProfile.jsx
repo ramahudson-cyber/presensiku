@@ -103,6 +103,20 @@ export default function EmployeeEditProfile() {
       .from("avatars")
       .getPublicUrl(fileName);
 
+    // Hapus avatar LAMA milik user ini: nama file unik bertimestamp berarti
+    // setiap ganti foto meninggalkan objek yatim yang menumpuk di kuota 1 GB.
+    // Best-effort: kegagalan hapus tidak boleh menggagalkan penyimpanan.
+    const oldPrefix = `${user.id}/`;
+    try {
+      const { data: existing } = await supabase.storage
+        .from("avatars")
+        .list(user.id, { limit: 100 });
+      const stale = (existing || [])
+        .filter((f) => f.id && f.name !== fileName.split("/").pop())
+        .map((f) => `${oldPrefix}${f.name}`);
+      if (stale.length) await supabase.storage.from("avatars").remove(stale);
+    } catch { /* diabaikan — cron retensi avatar jadi jaring pengaman */ }
+
     return publicUrl;
   };
 
