@@ -105,6 +105,7 @@ export default function LeaveRequestPage() {
   const [fetchError, setFetchError] = useState("");
   const [riwayatMonthKey, setRiwayatMonthKey] = useState(currentMonthKey());
   const [riwayatFilter, setRiwayatFilter] = useState("all");
+  const [riwayatQuery, setRiwayatQuery] = useState("");
 
   // Statistik dari data riil (getMyLeaveRequests)
   const approvedCount = useMemo(() => requests.filter((r) => r.status === "approved").length, [requests]);
@@ -149,22 +150,28 @@ export default function LeaveRequestPage() {
     () => requests.filter((r) => monthKeyOf(r.start_date) === riwayatMonthKey),
     [requests, riwayatMonthKey]
   );
-  const riwayatCounts = useMemo(
-    () => ({
-      total: monthRows.length,
-      approved: monthRows.filter((r) => r.status === "approved").length,
-      pending: monthRows.filter((r) => r.status === "pending").length,
-      rejected: monthRows.filter((r) => r.status === "rejected").length,
-    }),
-    [monthRows]
-  );
-  const riwayatRows = useMemo(
-    () =>
-      monthRows
-        .filter((r) => riwayatFilter === "all" || r.status === riwayatFilter)
-        .sort((a, b) => (b.start_date || "").localeCompare(a.start_date || "")),
-    [monthRows, riwayatFilter]
-  );
+  const riwayatRows = useMemo(() => {
+    const q = riwayatQuery.trim().toLowerCase();
+    return monthRows
+      .filter((r) => riwayatFilter === "all" || r.status === riwayatFilter)
+      // Pencarian mencocokkan teks yang terlihat di baris: jenis, alasan,
+      // tanggal (ISO & label), status, dan catatan penolakan admin.
+      .filter((r) => {
+        if (!q) return true;
+        const haystack = [
+          TYPE_LABEL[r.leave_type] || "Izin",
+          r.reason,
+          r.rejection_reason,
+          STATUS[r.status]?.label,
+          r.start_date,
+          r.end_date,
+          fmtShort(r.start_date),
+          fmtShort(r.end_date),
+        ].filter(Boolean).join(" ").toLowerCase();
+        return haystack.includes(q);
+      })
+      .sort((a, b) => (b.start_date || "").localeCompare(a.start_date || ""));
+  }, [monthRows, riwayatFilter, riwayatQuery]);
 
   // Reset scroll container aktual (div AdminLayout, bukan window) ke paling
   // atas — dipakai saat toggle form ↔ riwayat karena tidak ganti pathname.
@@ -659,54 +666,49 @@ export default function LeaveRequestPage() {
           maxWidth: 430, margin: "0 auto", width: "100%",
         }}
       >
-        {/* CARD BIRU: ringkasan + periode di dalamnya */}
+        {/* SEARCH + PERIODE — pengganti card ringkasan (keputusan produk
+            29 Nov 2026). MonthMenu dipertahankan karena filter periode masih
+            dibutuhkan; pencarian mencocokkan jenis, alasan, tanggal, status,
+            dan catatan admin. */}
         <div style={{
-          position: "relative", overflow: "hidden", borderRadius: 24, padding: 16,
-          background: T.hero, color: "#fff",
-          boxShadow: "0 1px 2px rgba(47,139,248,0.12)",
+          display: "flex", gap: 8, alignItems: "stretch", padding: 8,
+          background: "#FFFFFF", border: `1px solid ${T.border}`, borderRadius: 18,
+          boxShadow: T.shadow,
         }}>
-          <div style={{
-            position: "absolute", right: -20, bottom: -30, width: 110, height: 110,
-            borderRadius: "50%", background: "rgba(255,255,255,0.12)", pointerEvents: "none",
-          }} />
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, position: "relative" }}>
-            <b style={{ fontSize: 14, fontWeight: 800, letterSpacing: "-0.01em" }}>Ringkasan Pengajuan</b>
-            <MonthMenu value={riwayatMonthKey} onChange={setRiwayatMonthKey} options={monthOpts} tone="onBrand" />
-          </div>
-          <div style={{
-            display: "grid", gridTemplateColumns: "repeat(4, 1fr)",
-            background: "#F5F9FF", borderRadius: 16, padding: "12px 4px",
-            marginTop: 14, position: "relative",
-          }}>
-            {[
-              { label: "Pengajuan", value: riwayatCounts.total, bg: "#2F8BF8", icon: "list" },
-              { label: "Disetujui", value: riwayatCounts.approved, bg: "#10B981", icon: "check" },
-              { label: "Menunggu", value: riwayatCounts.pending, bg: "#F59E0B", icon: "clock" },
-              { label: "Ditolak", value: riwayatCounts.rejected, bg: "#EF4444", icon: "close" },
-            ].map((c, i) => (
-              <div key={c.label} style={{ textAlign: "center", padding: "0 4px", borderRight: i < 3 ? "1px solid #DCE7F8" : "none" }}>
-                <span style={{
-                  display: "inline-flex", width: 20, height: 20, borderRadius: "50%",
-                  background: c.bg, color: "#fff", alignItems: "center", justifyContent: "center", marginBottom: 6,
-                }}>
-                  {c.icon === "list" && (
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg>
-                  )}
-                  {c.icon === "check" && (
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 13l4 4L19 7" /></svg>
-                  )}
-                  {c.icon === "clock" && (
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3 2" /></svg>
-                  )}
-                  {c.icon === "close" && (
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.8" strokeLinecap="round"><path d="M6 18L18 6M6 6l12 12" /></svg>
-                  )}
-                </span>
-                <b style={{ display: "block", fontSize: 15, fontWeight: 800, color: T.text }}>{c.value}</b>
-                <span style={{ display: "block", fontSize: 10, fontWeight: 600, color: T.textSec, marginTop: 1 }}>{c.label}</span>
-              </div>
-            ))}
-          </div>
+          <span style={{ display: "flex", alignItems: "center", paddingLeft: 6, flex: "none", color: T.textMuted }}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+            </svg>
+          </span>
+          <input
+            type="search"
+            value={riwayatQuery}
+            onChange={(e) => setRiwayatQuery(e.target.value)}
+            placeholder="Cari pengajuan, alasan, tanggal"
+            aria-label="Cari riwayat pengajuan"
+            style={{
+              flex: 1, minWidth: 0, border: "none", outline: "none", background: "transparent",
+              fontFamily: "inherit", fontSize: 12.5, fontWeight: 600, color: T.text, padding: "6px 0",
+            }}
+          />
+          {riwayatQuery && (
+            <button
+              type="button"
+              onClick={() => setRiwayatQuery("")}
+              aria-label="Hapus pencarian"
+              style={{
+                flex: "none", display: "flex", alignItems: "center", justifyContent: "center",
+                width: 26, height: 26, alignSelf: "center", borderRadius: "50%", cursor: "pointer",
+                border: "none", background: "rgba(31,41,55,0.06)", color: T.textSec,
+              }}
+            >
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
+                <path d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          )}
+          <div style={{ flex: "none", width: 1, alignSelf: "stretch", background: "#E9EEF6" }} />
+          <MonthMenu value={riwayatMonthKey} onChange={setRiwayatMonthKey} options={monthOpts} />
         </div>
 
         {/* chips filter status — full-bleed (margin -16, padding 16) seperti
@@ -789,13 +791,17 @@ export default function LeaveRequestPage() {
                 <path d="M14 2v6h6M9 13h6M9 17h6" />
               </svg>
             </div>
-            <b style={{ fontSize: 14, fontWeight: 800, color: T.text }}>Belum ada pengajuan</b>
+            <b style={{ fontSize: 14, fontWeight: 800, color: T.text }}>
+              {riwayatQuery.trim() ? "Tidak ada hasil" : "Belum ada pengajuan"}
+            </b>
             <p style={{ fontSize: 11.5, color: T.textMuted, lineHeight: 1.55, marginTop: 6 }}>
-              Permohonan izin atau sakit yang sudah dikirim akan tampil di sini.
+              {riwayatQuery.trim()
+                ? `Tidak ada pengajuan yang cocok dengan "${riwayatQuery.trim()}" pada periode ini.`
+                : "Permohonan izin atau sakit yang sudah dikirim akan tampil di sini."}
             </p>
             <button
               type="button"
-              onClick={() => setView("form")}
+              onClick={() => (riwayatQuery.trim() ? setRiwayatQuery("") : setView("form"))}
               style={{
                 marginTop: 18, display: "inline-flex", alignItems: "center", gap: 7,
                 background: `linear-gradient(135deg,${T.blue},${T.blueDeep})`, color: "#fff",
@@ -805,9 +811,9 @@ export default function LeaveRequestPage() {
               }}
             >
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round">
-                <path d="M12 5v14M5 12h14" />
+                {riwayatQuery.trim() ? <path d="M6 18L18 6M6 6l12 12" /> : <path d="M12 5v14M5 12h14" />}
               </svg>
-              Ajukan Sekarang
+              {riwayatQuery.trim() ? "Hapus Pencarian" : "Ajukan Sekarang"}
             </button>
           </div>
         ) : (
