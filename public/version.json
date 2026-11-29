@@ -1,10 +1,10 @@
 {
   "version": "1.8.4",
   "versionCode": 31,
-  "webVersionCode": 87,
+  "webVersionCode": 89,
   "apkUrl": "https://github.com/ramahudson-cyber/presensiku/releases/download/v1.8.4/app-release.apk",
   "apkUrlFallback": "https://github.com/ramahudson-cyber/presensiku/releases/latest/download/app-release.apk",
-  "changelog": "Badge Shift: Lembur di home dan info lembur di jadwal pegawai untuk tanggal berstatus lembur.",
+  "changelog": "Uang lembur kini juga dikurangi potongan telat lembur (angka layar sama dengan slip).",
   "requiresNativeUpdate": true,
   "forceUpdate": false
 }

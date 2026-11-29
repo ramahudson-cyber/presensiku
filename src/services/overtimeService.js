@@ -143,6 +143,29 @@ export async function getOvertimePayEvidence(userId, dates, todayWita = null) {
 }
 
 /**
+ * Telat lembur per tanggal (migration 20261129000000): guard mencatat
+ * late_minutes = menit absen masuk − jam mulai slot lembur terawal.
+ * Potongan telat masuk slip gaji (late_tiers), bukan pengurang uang lembur.
+ *
+ * Return: Map<date, { isLate: boolean, lateMinutes: number }> — hanya
+ * tanggal dengan is_late=true yang ada di map.
+ */
+export async function getOvertimeLateEvidence(userId, dates) {
+  const list = [...new Set((dates || []).filter(Boolean))];
+  if (!userId || list.length === 0) return new Map();
+  const { data, error } = await supabase
+    .from("attendance")
+    .select("date, is_late, late_minutes")
+    .eq("user_id", userId)
+    .eq("is_late", true)
+    .in("date", list);
+  if (error) throw error;
+  return new Map(
+    (data || []).map((r) => [r.date, { isLate: !!r.is_late, lateMinutes: Number(r.late_minutes || 0) }])
+  );
+}
+
+/**
  * Tanggal lembur yang dibayar (penuh maupun dipotong).
  * Dipertahankan demi kompatibilitas pemanggil lama.
  *

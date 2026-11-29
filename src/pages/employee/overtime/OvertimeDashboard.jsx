@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../context/AuthContext";
-import { getMyOvertimeRequests, getOvertimePayEvidence } from "../../../services/overtimeService";
+import { getMyOvertimeRequests, getOvertimePayEvidence, getOvertimeLateEvidence } from "../../../services/overtimeService";
 import { getSetting } from "../../../lib/settings";
 import OvertimeRequestSheet from "./OvertimeRequestSheet";
 import {
@@ -12,6 +12,21 @@ import {
   MonthMenu, monthOptions, currentMonthKey, monthKeyOf,
   rupiah, durationLabel, fmtDate,
 } from "./overtimeUi";
+
+// Nominal potongan telat = aturan tier yang sama dengan server (migration
+// 20261129000000): cocokkan tier min ≤ menit ≤ max; melebihi tier terakhir
+// ikut nominal tier terakhir.
+const lateNominalFor = (minutes, tiers) => {
+  const list = Array.isArray(tiers) ? tiers : [];
+  const hit = list.find((t) => minutes >= Number(t.min) && (t.max == null || minutes <= Number(t.max)));
+  if (hit) return Number(hit.nominal || 0);
+  const maxes = list.filter((t) => t.max != null).map((t) => Number(t.max));
+  if (maxes.length && minutes > Math.max(...maxes)) {
+    const last = [...list].sort((a, b) => Number(a.min || 0) - Number(b.min || 0)).pop();
+    return Number(last?.nominal || 0);
+  }
+  return 0;
+};
 
 export default function OvertimeDashboard() {
   const { user } = useAuth();
@@ -24,10 +39,16 @@ export default function OvertimeDashboard() {
   //   absent      → tidak dibayar
   //   no_checkout → dibayar, dipotong overtime_no_checkout_nominal
   //   full        → dibayar penuh
+  // Telat lembur (20261129010000, penalti ganda): tingkat no_checkout dan
+  // full JUGA dikurangi nominal tier telat; slip gaji tetap memotong telat.
   const [evidence, setEvidence] = useState(() => new Map());
   // Nominal potongan "lupa absen pulang" — dibaca dari pengaturan gaji supaya
   // angka di layar sama dengan yang dipakai server saat menghitung slip.
   const [overtimeNoCheckoutNominal, setOvertimeNoCheckoutNominal] = useState(5000);
+  // Telat lembur per tanggal + tier potongan telat (masuk slip gaji, bukan
+  // pengurang uang lembur) — migration 20261129000000.
+  const [lateEvidence, setLateEvidence] = useState(() => new Map());
+  const [lateTiers, setLateTiers] = useState(null);
   const [month, setMonth] = useState(currentMonthKey());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -42,10 +63,12 @@ export default function OvertimeDashboard() {
       setRows(data);
       const approvedDates = data.filter((r) => r.status === "approved").map((r) => r.date);
       setEvidence(await getOvertimePayEvidence(user.id, approvedDates));
+      setLateEvidence(await getOvertimeLateEvidence(user.id, approvedDates));
     } catch (e) {
       setError(e.message || "Gagal memuat data lembur");
       setRows([]);
       setEvidence(new Map());
+      setLateEvidence(new Map());
     } finally {
       setLoading(false);
     }
@@ -69,6 +92,7 @@ export default function OvertimeDashboard() {
         const cfg = typeof v === "string" ? JSON.parse(v) : v;
         const n = Number(cfg?.overtime_no_checkout_nominal);
         if (Number.isFinite(n) && n >= 0) setOvertimeNoCheckoutNominal(n);
+        if (Array.isArray(cfg?.late_tiers)) setLateTiers(cfg.late_tiers);
       } catch {
         /* default tetap dipakai */
       }
@@ -95,10 +119,23 @@ export default function OvertimeDashboard() {
     let absentCount = 0;
     let pendingPay = 0;
     let pendingCount = 0;
+    let telatCount = 0;
+    let telatMinutes = 0;
+    let telatCut = 0;
 
     for (const r of approved) {
       const state = evidence.get(r.date) || "absent";
       const amount = Number(r.pay_amount || 0);
+      // Telat lembur (penalti ganda, keputusan produk 29 Nov 2026): uang
+      // lembur JUGA dikurangi nominal tier telat; potongan telat tetap
+      // tercatat di slip gaji. Angka layar mengikuti server (20261129010000).
+      const late = lateEvidence.get(r.date);
+      const lateCut = late?.isLate ? lateNominalFor(late.lateMinutes, lateTiers) : 0;
+      if (late?.isLate) {
+        telatCount += 1;
+        telatMinutes += late.lateMinutes;
+        telatCut += lateCut;
+      }
       if (state === "pending") {
         // Lembur belum berlangsung: nominal belum bisa dinilai. Bukan
         // "tidak dibayar" — absennya belum jatuh tempo.
@@ -108,13 +145,13 @@ export default function OvertimeDashboard() {
         absentPay += amount;
         absentCount += 1;
       } else if (state === "no_checkout") {
-        const net = Math.max(amount - Math.min(amount, cut), 0);
+        const net = Math.max(amount - Math.min(amount, cut) - lateCut, 0);
         totalPay += net;
         totalHours += Number(r.approved_hours || 0);
-        widthheldPay += amount - net;
+        widthheldPay += Math.min(amount, cut);
         widthheldCount += 1;
       } else {
-        totalPay += amount;
+        totalPay += Math.max(amount - lateCut, 0);
         totalHours += Number(r.approved_hours || 0);
       }
     }
@@ -124,11 +161,12 @@ export default function OvertimeDashboard() {
       withheldPay: widthheldPay, withheldCount: widthheldCount,
       absentPay, absentCount,
       pendingPay, pendingCount,
+      telatCount, telatMinutes, telatCut,
       count: monthRows.length,
       approved: approved.length,
       pending: monthRows.filter((r) => r.status === "pending").length,
     };
-  }, [monthRows, evidence, overtimeNoCheckoutNominal]);
+  }, [monthRows, evidence, lateEvidence, overtimeNoCheckoutNominal, lateTiers]);
 
   const recent = monthRows.slice(0, 3);
   const closeSheet = useCallback(() => setSheetOpen(false), []);
@@ -261,8 +299,25 @@ export default function OvertimeDashboard() {
                   <Icon.clock size={14} sw={2.4} />
                 </span>
                 <span style={{ fontSize: 11.5, lineHeight: 1.55, color: "#92400E", fontWeight: 600 }}>
-                  <b>{summary.withheldCount} lembur</b> dipotong {rupiah(summary.withheldPay)} karena belum
-                  ada absen pulang. Absen pulang pada tanggal lembur agar dibayar penuh.
+                  Uang lembur <b>{summary.withheldCount} pengajuan</b> dikurangi {rupiah(summary.withheldPay)}{" "}
+                  karena belum ada absen pulang. Absen pulang pada tanggal lembur agar dibayar penuh.
+                </span>
+              </div>
+            )}
+
+            {summary.telatCount > 0 && (
+              <div style={{
+                marginTop: 8, padding: "10px 12px", borderRadius: 12,
+                background: "rgba(99,102,241,0.08)", border: "1px solid rgba(99,102,241,0.26)",
+                display: "flex", gap: 9, alignItems: "flex-start",
+              }}>
+                <span style={{ flex: "none", marginTop: 1, color: "#4338CA" }}>
+                  <Icon.clock size={14} sw={2.4} />
+                </span>
+                <span style={{ fontSize: 11.5, lineHeight: 1.55, color: "#3730A3", fontWeight: 600 }}>
+                  Telat lembur <b>{summary.telatCount}×</b> ({summary.telatMinutes} menit) — uang lembur
+                  dikurangi <b>{rupiah(summary.telatCut)}</b>, dan potongan telat {rupiah(summary.telatCut)}{" "}
+                  juga tercatat di slip gaji.
                 </span>
               </div>
             )}
