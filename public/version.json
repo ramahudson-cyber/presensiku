@@ -1,10 +1,10 @@
 {
   "version": "1.8.4",
   "versionCode": 31,
-  "webVersionCode": 97,
+  "webVersionCode": 98,
   "apkUrl": "https://github.com/ramahudson-cyber/presensiku/releases/download/v1.8.4/app-release.apk",
   "apkUrlFallback": "https://github.com/ramahudson-cyber/presensiku/releases/latest/download/app-release.apk",
-  "changelog": "Riwayat izin: garis dan bayangan di dekat pemilih bulan dihilangkan.",
+  "changelog": "Pengumuman: daftar menyatu tanpa kartu, ada pencarian dan filter prioritas.",
   "requiresNativeUpdate": true,
   "forceUpdate": false
 }

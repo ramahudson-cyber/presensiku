@@ -4,7 +4,7 @@ import { supabase } from "../../lib/supabase";
 import { useAuth } from "../../context/AuthContext";
 import { getWitaDateKey } from "../../lib/shiftTime";
 import { getShiftReminderInfo, getShiftEndReminderInfo, getUnreadCount, reminderToastKey, reminderToastEndKey } from "../../lib/notificationReminder";
-import { Bell, CalendarCheck, Check, CheckCheck, Clock, Megaphone, ChevronRight, Sunset } from "lucide-react";
+import { Bell, CalendarCheck, CheckCheck, Clock, Search, ChevronRight, Sunset } from "lucide-react";
 import { toast } from "react-toastify";
 import { scheduleShiftReminders, subscribeAnnouncementRealtime, notifyNewAnnouncement } from "../../services/pushNotificationService";
 import usePullToRefresh from "../../hooks/usePullToRefresh";
@@ -13,11 +13,11 @@ import BottomSheet from "../../components/BottomSheet";
 import EmployeeAppBar from "../../components/EmployeeAppBar";
 import Skeleton from "../../components/Skeleton";
 
-// Badge prioritas — konsisten dengan halaman admin
+// Prioritas — label teks berwarna saja, tanpa kapsul (kapsul berulang jadi hiasan).
 const PRIORITY_BADGE = {
-  normal:  { label: "Normal",  cls: "bg-slate-100 text-slate-600" },
-  penting: { label: "Penting", cls: "bg-amber-100 text-amber-700" },
-  urgent:  { label: "Urgent",  cls: "bg-rose-100 text-rose-700" },
+  normal:  { label: "Normal",  text: "text-slate-600" },
+  penting: { label: "Penting", text: "text-amber-700" },
+  urgent:  { label: "Urgent",  text: "text-rose-700" },
 };
 const fmtAnnDate = (iso) => iso
   ? new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })
@@ -33,8 +33,9 @@ export default function EmployeeNotificationsPage() {
   const [todayAttendance, setTodayAttendance] = useState(null);
   const [announcements, setAnnouncements] = useState([]);
   const [ackedIds, setAckedIds] = useState(new Set());
-  const [acking, setAcking] = useState(null);
   const [detail, setDetail] = useState(null);
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState("all");
 
   useEffect(() => {
     fetchData();
@@ -96,7 +97,6 @@ export default function EmployeeNotificationsPage() {
 
   const handleMarkRead = async (announcementId) => {
     if (ackedIds.has(announcementId)) return;
-    setAcking(announcementId);
     try {
       const { error } = await supabase.from("announcement_acks").insert({
         user_id: user.id,
@@ -106,8 +106,6 @@ export default function EmployeeNotificationsPage() {
       setAckedIds((prev) => new Set(prev).add(announcementId));
     } catch (err) {
       toast.error("Gagal menandai: " + err.message);
-    } finally {
-      setAcking(null);
     }
   };
 
@@ -125,6 +123,21 @@ export default function EmployeeNotificationsPage() {
       toast.error("Gagal: " + err.message);
     }
   };
+
+  // Membuka pengumuman = sudah dibaca, tanpa tombol terpisah.
+  const openDetail = (a) => {
+    setDetail(a);
+    handleMarkRead(a.id);
+  };
+
+  // Filter mengikuti prioritas yang bisa dipilih admin (normal/penting/urgent).
+  const q = query.trim().toLowerCase();
+  const filteredAnn = announcements.filter((a) => {
+    if (filter === "unread" && ackedIds.has(a.id)) return false;
+    if (["normal", "penting", "urgent"].includes(filter) && a.priority !== filter) return false;
+    if (!q) return true;
+    return `${a.title} ${a.content}`.toLowerCase().includes(q);
+  });
 
   if (loading) {
     return (
@@ -240,73 +253,131 @@ export default function EmployeeNotificationsPage() {
           </div>
         )}
 
-        {/* Daftar Pengumuman */}
-        <div className="rounded-3xl overflow-hidden border bg-white"
-          style={{ borderColor: T.border }}>
-          <div className="flex items-center gap-2 px-5 py-4 border-b" style={{ borderColor: T.border }}>
-            <Megaphone size={14} className="text-[#2F8BF8]" />
-            <h2 className="font-semibold text-sm" style={{ color: T.text }}>Pengumuman</h2>
-          </div>
-          {announcements.length === 0 ? (
-            <div className="py-10 text-center" style={{ color: T.textMuted }}>
-              <Bell size={28} className="mx-auto mb-2 opacity-30" />
-              <p className="text-xs">Tidak ada pengumuman</p>
+        {/* Pencarian */}
+        <div className="flex items-center gap-2 px-3.5 h-11 rounded-[14px] bg-white"
+          style={{ border: `1px solid ${T.border}` }}>
+          <Search size={16} className="shrink-0" style={{ color: T.textMuted }} />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Cari pengumuman"
+            aria-label="Cari pengumuman"
+            className="flex-1 min-w-0 bg-transparent outline-none text-sm"
+            style={{ color: T.text, fontFamily: "inherit" }}
+          />
+        </div>
+
+        {/* Filter — rail full-bleed, jarak tepi lewat margin chip pertama/terakhir */}
+        <div className="-mx-4 flex gap-2 overflow-x-auto no-scrollbar pt-3 pb-1"
+          style={{ scrollSnapType: "x proximity", scrollPaddingLeft: 16 }}>
+          {[
+            { key: "all", label: "Semua", n: announcements.length },
+            { key: "unread", label: "Belum dibaca", n: unreadCount },
+            { key: "normal", label: "Normal", n: announcements.filter((a) => a.priority === "normal").length },
+            { key: "penting", label: "Penting", n: announcements.filter((a) => a.priority === "penting").length },
+            { key: "urgent", label: "Urgent", n: announcements.filter((a) => a.priority === "urgent").length },
+          ].map((f, i, arr) => {
+            const on = filter === f.key;
+            return (
+              <button
+                key={f.key} type="button"
+                onClick={() => setFilter(f.key)}
+                className="flex-none inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-xs transition-colors"
+                style={{
+                  fontFamily: "inherit", cursor: "pointer",
+                  scrollSnapAlign: "start",
+                  marginLeft: i === 0 ? 16 : 0,
+                  marginRight: i === arr.length - 1 ? 16 : 0,
+                  border: `1px solid ${on ? T.accent : T.border}`,
+                  background: on ? T.accent : T.surface,
+                  color: on ? "#FFFFFF" : T.textSec,
+                  fontWeight: on ? 600 : 500,
+                }}
+              >
+                {f.label}
+                <span style={{ fontVariantNumeric: "tabular-nums", opacity: on ? 0.9 : 0.6 }}>{f.n}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Daftar — menyatu, dipisah garis, full-bleed */}
+        <div className="-mx-4 mt-3 bg-white" style={{ borderTop: `1px solid ${T.border}` }}>
+          {filteredAnn.length === 0 ? (
+            <div className="py-12 px-6 text-center" style={{ color: T.textSec }}>
+              <Bell size={26} className="mx-auto mb-2 opacity-30" />
+              <p className="text-xs">
+                {query.trim()
+                  ? `Tidak ada hasil untuk "${query.trim()}".`
+                  : filter === "unread"
+                    ? "Semua pengumuman sudah Anda baca."
+                    : "Tidak ada pengumuman dengan label ini."}
+              </p>
             </div>
           ) : (
-            <div className="divide-y" style={{ borderColor: T.border }}>
-              {announcements.map((a) => {
-                const isRead = ackedIds.has(a.id);
-                const isAcking = acking === a.id;
-                return (
-                  <div key={a.id}
-                    className={`px-5 py-3.5 transition-all cursor-pointer ${isRead ? "" : "bg-[#F5F0FF]"} hover:bg-[#F0EDFF] active:bg-[#EBE5FF]`}
-                    onClick={() => { handleMarkRead(a.id); setDetail(a); }}
-                  >
-                    <div className="flex gap-3 items-start">
-                      <div className={`mt-0.5 w-2 h-2 rounded-full shrink-0 ${isRead ? "bg-transparent" : "bg-[#2F8BF8]"}`} />
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 justify-between">
-                          <h4 className={`text-xs font-semibold truncate ${isRead ? "" : "text-[#2F8BF8]"}`}
-                            style={{ color: isRead ? T.text : "#2F8BF8" }}>
-                            {a.title}
-                          </h4>
-                          {!isRead && (
-                            <button onClick={(e) => { e.stopPropagation(); handleMarkRead(a.id); }}
-                              disabled={isAcking}
-                              className="shrink-0 p-1 rounded-full hover:bg-white/50 transition-all disabled:opacity-50"
-                              title="Tandai sudah dibaca">
-                              <Check size={12} style={{ color: T.textMuted }} />
-                            </button>
-                          )}
-                        </div>
-                        <span className={`inline-block text-[8px] font-bold uppercase px-1.5 py-0.5 rounded-full mt-1 ${(PRIORITY_BADGE[a.priority] || PRIORITY_BADGE.normal).cls}`}>
-                          {(PRIORITY_BADGE[a.priority] || PRIORITY_BADGE.normal).label}
-                        </span>
-                        <p className="text-xs mt-1 line-clamp-2" style={{ color: T.textSec }}>{a.content}</p>
-                      </div>
-                    </div>
+            filteredAnn.map((a) => {
+              const isRead = ackedIds.has(a.id);
+              const badge = PRIORITY_BADGE[a.priority] || PRIORITY_BADGE.normal;
+              return (
+                <div key={a.id}
+                  role="button" tabIndex={0}
+                  onClick={() => openDetail(a)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDetail(a); }
+                  }}
+                  className="px-4 py-3.5 cursor-pointer transition-colors active:bg-slate-50"
+                  style={{
+                    borderBottom: `1px solid ${T.div}`,
+                    background: isRead ? "transparent" : "#EEF6FF",
+                  }}
+                >
+                  <p className="text-[15px] font-semibold leading-snug" style={{ color: T.text }}>
+                    {!isRead && <span className="inline-block w-[7px] h-[7px] rounded-full mr-2 align-[1px]" style={{ background: T.accent }} aria-label="Belum dibaca" />}
+                    {a.title}
+                  </p>
+                  <p className="text-sm leading-relaxed mt-1" style={{ color: T.textSec, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
+                    {a.content}
+                  </p>
+                  <div className="flex items-center gap-1.5 mt-1.5 text-xs flex-wrap" style={{ color: T.textSec }}>
+                    <span className={badge.text} style={{ fontWeight: 600 }}>{badge.label}</span>
+                    <span aria-hidden="true" style={{ color: T.border }}>·</span>
+                    <span>{fmtAnnDate(a.published_at || a.created_at)}</span>
+                    {a.expires_at && (
+                      <>
+                        <span aria-hidden="true" style={{ color: T.border }}>·</span>
+                        <span className="text-amber-700">Berlaku sampai {fmtAnnDate(a.expires_at)}</span>
+                      </>
+                    )}
                   </div>
-                );
-              })}
-            </div>
+                </div>
+              );
+            })
           )}
         </div>
       </div>
 
-      {/* Detail pengumuman — isi penuh + prioritas */}
+      {/* Detail pengumuman */}
       <BottomSheet open={!!detail} onClose={() => setDetail(null)} title="Detail Pengumuman" snap="auto">
         {detail && (
           <div className="pb-2">
-            <div className="flex items-center gap-2 flex-wrap mb-2">
-              <span className={`text-[9px] font-bold uppercase px-2 py-0.5 rounded-full ${(PRIORITY_BADGE[detail.priority] || PRIORITY_BADGE.normal).cls}`}>
+            <div className="flex items-center gap-2 flex-wrap mb-2 text-xs" style={{ color: T.textSec }}>
+              <span className={(PRIORITY_BADGE[detail.priority] || PRIORITY_BADGE.normal).text} style={{ fontWeight: 600 }}>
                 {(PRIORITY_BADGE[detail.priority] || PRIORITY_BADGE.normal).label}
               </span>
-              <span className="text-[10px] text-slate-400 inline-flex items-center gap-1">
-                <Clock size={10} /> {fmtAnnDate(detail.published_at || detail.created_at)}
+              <span aria-hidden="true" style={{ color: T.border }}>·</span>
+              <span className="inline-flex items-center gap-1">
+                <Clock size={11} /> {fmtAnnDate(detail.published_at || detail.created_at)}
               </span>
             </div>
-            <h3 className="text-sm font-bold leading-snug mb-3" style={{ color: T.text }}>{detail.title}</h3>
-            <p className="text-xs leading-relaxed whitespace-pre-wrap" style={{ color: T.textSec }}>{detail.content}</p>
+            <h3 className="text-lg font-bold leading-snug mb-3" style={{ color: T.text }}>{detail.title}</h3>
+            <p className="text-sm leading-relaxed whitespace-pre-wrap" style={{ color: T.textSec }}>{detail.content}</p>
+            {detail.expires_at && (
+              <p className="text-xs mt-4 text-amber-700">Pengumuman ini berlaku sampai {fmtAnnDate(detail.expires_at)}.</p>
+            )}
+            <p className="text-xs mt-4 inline-flex items-center gap-1 text-emerald-600">
+              <CheckCheck size={13} /> Sudah dibaca
+            </p>
           </div>
         )}
       </BottomSheet>
