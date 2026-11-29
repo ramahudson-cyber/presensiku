@@ -1,10 +1,10 @@
 {
   "version": "1.8.4",
   "versionCode": 31,
-  "webVersionCode": 106,
+  "webVersionCode": 107,
   "apkUrl": "https://github.com/ramahudson-cyber/presensiku/releases/download/v1.8.4/app-release.apk",
   "apkUrlFallback": "https://github.com/ramahudson-cyber/presensiku/releases/latest/download/app-release.apk",
-  "changelog": "Admin izin kini bisa melihat surat dokter tanpa membebani kuota.",
+  "changelog": "Koreksi absensi: telat dan tidak absen pulang kini dipisah; keduanya bisa diajukan dan disetujui sendiri-sendiri.",
   "requiresNativeUpdate": true,
   "forceUpdate": false
 }

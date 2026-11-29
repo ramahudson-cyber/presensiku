@@ -258,16 +258,20 @@ export default function SanggahPage() {
     return () => { cancelled = true; };
   }, [user?.id, selectedDate]);
 
-  const pendingByDate = new Map(
-    sanggahan.filter((s) => s.status === "pending").map((s) => [s.tanggal, s])
+  // Koreksi dinilai per (tanggal, jenis): telat dan tidak-absen-pulang pada
+  // tanggal yang sama adalah dua masalah berbeda dan boleh diajukan sekaligus.
+  const pendingByDateJenis = new Map(
+    sanggahan.filter((s) => s.status === "pending").map((s) => [`${s.tanggal}|${s.jenis || ""}`, s])
   );
-  const hasPendingForSelected = selectedDate ? pendingByDate.has(selectedDate) : false;
+  const hasPendingForSelected = selectedDate
+    ? pendingByDateJenis.has(`${selectedDate}|${jenis || ""}`)
+    : false;
 
 
 
   const handleSubmit = async () => {
     if (!selectedDate) { toast.warning("Pilih tanggal absensi terlebih dahulu", { position: "bottom-center" }); return; }
-    if (hasPendingForSelected) { toast.warning("Sudah ada koreksi menunggu review untuk tanggal ini", { position: "bottom-center" }); return; }
+    if (hasPendingForSelected) { toast.warning("Koreksi sejenis untuk tanggal ini sudah menunggu review", { position: "bottom-center" }); return; }
     if (!jenis) { toast.warning("Pilih jenis koreksi", { position: "bottom-center" }); return; }
     if (!reason.trim()) { toast.warning("Alasan wajib diisi", { position: "bottom-center" }); return; }
     if (file && file.size > 2 * 1024 * 1024) { toast.warning("Ukuran foto melebihi 2MB", { position: "bottom-center" }); return; }
@@ -414,11 +418,14 @@ export default function SanggahPage() {
             <div>
               {disputable.map((item) => {
                 const d = new Date(item.date + "T00:00:00");
-                const hasPending = pendingByDate.has(item.date);
+                // Satu tanggal bisa punya dua baris (telat + tanpa pulang);
+                // status "Diproses" hanya untuk jenis yang memang diajukan.
+                const itemJenis = item.attendance_status === "tanpa_pulang" ? "tidak_absen_pulang" : "keterlambatan";
+                const hasPending = pendingByDateJenis.has(`${item.date}|${itemJenis}`);
                 const badge = badgeFor(item);
                 return (
                   <div
-                    key={item.id}
+                    key={`${item.date}|${item.attendance_status}`}
                     className="py-[13px] -mx-4 px-4"
                     style={{ borderTop: "1px solid #E2E8F0" }}
                   >

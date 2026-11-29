@@ -61,14 +61,16 @@ export async function getMyDisputableAttendance(userId) {
     // Semua tanggal yang sudah punya baris attendance (status apa pun) —
     // hari hadir/izin/sakit TIDAK boleh ter-derive sebagai alpha.
     supabase.from("attendance").select("date").eq("user_id", userId).gte("date", from),
-    // Hadir tapi tidak pernah absen pulang — hari lampau selalu lolos;
+    // Masuk tapi tidak pernah absen pulang — hari lampau selalu lolos;
     // HARI INI lolos hanya bila batas absen pulang sudah terlewati
-    // (disaring di bawah memakai definisi shift)
+    // (disaring di bawah memakai definisi shift).
+    // `terlambat` ikut: satu hari bisa telat DAN lupa absen pulang, dan yang
+    // perlu dikoreksi adalah absen pulangnya.
     supabase
       .from("attendance")
-      .select("id, date, attendance_status, shift_code")
+      .select("id, date, attendance_status, shift_code, late_minutes")
       .eq("user_id", userId)
-      .eq("attendance_status", "hadir")
+      .in("attendance_status", ["hadir", "terlambat"])
       .not("clock_in_time", "is", null)
       .filter("clock_out_time", "is", null)
       .lte("date", todayWita)
@@ -103,6 +105,10 @@ export async function getMyDisputableAttendance(userId) {
     return isCheckoutDeadlinePassed(r.date, r.shift_code, defs, overtimeByDate[r.date] || null);
   });
 
+  // Telat dan tidak-absen-pulang pada tanggal yang sama adalah DUA koreksi
+  // berbeda: admin harus melihat keduanya terpisah agar bisa menilai mana yang
+  // benar-benar perlu dikoreksi (menyangkut kejujuran data). Karena itu baris
+  // "tanpa_pulang" TIDAK menggantikan baris "terlambat" — keduanya tampil.
   const rows = (data || []).concat(
     ncFiltered.map((r) => ({ ...r, attendance_status: "tanpa_pulang" }))
   );
