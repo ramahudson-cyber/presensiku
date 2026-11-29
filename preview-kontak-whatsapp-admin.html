@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="id" data-zcode-design>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pratinjau kontak WhatsApp di menu admin</title>
+<style>
+:root {
+  --bg: #F4F2FB;
+  --surface: #FFFFFF;
+  --brand: #2F8BF8;
+  --brand-deep: #1F74E0;
+  --ink: #0F172A;
+  --secondary: #475569;
+  --muted: #94A3B8;
+  --line: rgba(31, 41, 55, 0.08);
+  --hero: linear-gradient(105deg, #1F74E0 0%, #2469DA 48%, #315FD8 100%);
+  --radius-card: 24px;
+  --radius-sm: 14px;
+  --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  --space: 16px;
+  --font: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --motion: 160ms;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+a, button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 3px solid rgba(47, 139, 248, 0.55); outline-offset: 3px; }
+svg { display: block; }
+
+.stage-head { max-width: 1600px; margin: 0 auto; padding: 28px 24px 8px; }
+.stage-head h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 6px; }
+.stage-head p { margin: 0; color: var(--secondary); font-size: 14px; }
+
+.stage {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 16px 24px 8px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 390px;
+  gap: 24px;
+  align-items: start;
+}
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.panel-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+.panel-label span:last-child { color: var(--secondary); font-weight: 400; }
+
+/* Shell admin */
+.shell { display: flex; min-height: 540px; }
+.rail {
+  width: 196px;
+  flex: 0 0 196px;
+  border-right: 1px solid var(--line);
+  padding: 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  background: #FFFFFF;
+}
+.brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 15px; letter-spacing: -0.02em; }
+.brand-mark {
+  width: 30px; height: 30px; border-radius: 10px;
+  background: #EEF6FF; color: var(--brand);
+  display: grid; place-items: center;
+}
+.rail-group-title { color: var(--secondary); font-size: 12px; font-weight: 700; margin: 0 0 8px 8px; }
+.rail-items { display: grid; gap: 3px; }
+.rail-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px; border-radius: 12px;
+  color: var(--secondary); font-size: 12px; font-weight: 600;
+}
+.rail-item.active { background: #EEF6FF; color: #154E9C; }
+.rail-item svg { flex: 0 0 auto; }
+.contact-link { background: #EEF6FF; color: #154E9C; }
+.contact-link:hover { background: #E2EEFF; }
+
+.workspace { flex: 1; min-width: 0; background: var(--bg); padding: 18px; }
+
+/* Hero admin */
+.hero {
+  background: var(--hero);
+  border-radius: var(--radius-card);
+  padding: 16px 20px;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.10);
+}
+.hero-time { flex: 0 0 auto; }
+.hero-time strong { display: block; font-size: 24px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.hero-time span { display: block; margin-top: 6px; font-size: 14px; font-weight: 700; }
+.hero-sep { width: 1px; height: 42px; background: rgba(255, 255, 255, 0.35); flex: 0 0 auto; }
+.hero-who { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
+.avatar {
+  width: 38px; height: 38px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.4);
+  display: grid; place-items: center;
+  font-size: 15px; font-weight: 800; flex: 0 0 auto;
+}
+.hero-who strong { display: block; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+
+/* Konten */
+.content { padding: 18px 4px 4px; }
+.demo-note { color: var(--secondary); font-size: 12px; font-weight: 600; margin: 0 0 12px; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.stat {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); padding: 13px 14px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+.stat span { display: block; color: var(--secondary); font-size: 12px; font-weight: 600; }
+.stat strong { display: block; margin-top: 5px; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.cards { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; margin-top: 12px; }
+.card {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); padding: 15px 16px;
+}
+.card h2 { margin: 0 0 14px; font-size: 14px; font-weight: 800; }
+.bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; height: 116px; }
+.bar-wrap { display: grid; gap: 6px; justify-items: center; height: 100%; align-content: end; }
+.bar-wrap i { display: block; width: 100%; max-width: 26px; border-radius: 7px 7px 3px 3px; background: #BFDBFE; }
+.bar-wrap.today i { background: var(--brand); }
+.bar-wrap b { color: var(--secondary); font-size: 12px; font-weight: 600; }
+.empty {
+  border: 1px dashed var(--line); border-radius: 12px;
+  padding: 26px 12px; text-align: center;
+  color: var(--secondary); font-size: 12px; font-weight: 600;
+}
+
+/* Mobile */
+.mobile-panel .panel-label { padding: 10px 14px; }
+.phone { background: var(--bg); min-height: 600px; padding: 0 0 72px; position: relative; }
+.phone .hero { border-radius: 0 0 26px 26px; padding: 16px; gap: 10px; flex-wrap: wrap; }
+.phone .hero-time strong { font-size: 21px; }
+.phone .hero-time span { font-size: 12px; }
+.phone .hero-sep { display: none; }
+.phone .hero-who { flex: 1 1 130px; }
+.phone .hero-who strong { font-size: 15px; }
+.phone .avatar { width: 34px; height: 34px; }
+.phone-content { padding: 16px 14px; }
+.phone-content .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.phone-content .cards { grid-template-columns: 1fr; }
+.bottom-nav {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  background: #FFFFFF; border-top: 1px solid var(--line);
+  padding: 10px 4px 12px;
+}
+.bottom-nav div { text-align: center; color: var(--secondary); font-size: 12px; font-weight: 600; }
+.bottom-nav div.active { color: var(--brand-deep); }
+.bottom-nav svg { margin: 0 auto 4px; }
+
+/* Sheet "Lainnya" membuka kontak */
+.sheet-backdrop { position: absolute; inset: 0 0 68px; background: rgba(15, 23, 42, 0.18); z-index: 1; }
+.sheet {
+  position: absolute; left: 0; right: 0; bottom: 68px; z-index: 2;
+  background: #FFFFFF; border-radius: 20px 20px 0 0;
+  padding: 14px 14px 18px;
+  box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.12);
+}
+.sheet-title { margin: 0 0 12px; font-size: 14px; font-weight: 800; }
+.sheet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.sheet-cell {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 14px 6px; border-radius: 16px;
+  background: #F1F5F9; color: var(--secondary);
+  font-size: 12px; font-weight: 600; text-align: center;
+}
+.sheet-cell.contact { background: #EEF6FF; color: #154E9C; }
+.sheet-cell.contact:hover { background: #E2EEFF; }
+.sheet-cell svg { margin: 0 auto; }
+
+.caption {
+  max-width: 1600px; margin: 8px auto 32px; padding: 0 24px;
+  color: var(--secondary); font-size: 14px;
+}
+.caption strong { color: var(--ink); }
+.caption code { font-size: 13px; }
+
+@media (max-width: 1080px) {
+  .stage { grid-template-columns: minmax(0, 1fr); }
+  .mobile-panel { max-width: 420px; width: 100%; margin: 0 auto; }
+}
+@media (max-width: 700px) {
+  .stage > .panel:first-of-type { display: none; }
+  .stage-head, .stage, .caption { padding-left: 16px; padding-right: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .contact-link, .sheet-cell.contact { transition: none; }
+}
+</style>
+</head>
+<body>
+<header class="stage-head">
+  <h1>Kontak pemilik di menu admin</h1>
+  <p>Pratinjau tampilan setelah perubahan. Angka di bawah hanya data contoh.</p>
+</header>
+
+<main class="stage">
+  <section class="panel" aria-label="Tampilan desktop">
+    <div class="panel-label"><span>Desktop, sidebar admin</span><span>Menu admin</span></div>
+    <div class="shell">
+      <nav class="rail" aria-label="Menu admin, ilustrasi tampilan">
+        <div class="brand">
+          <span class="brand-mark"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+          Hadir.Kuy
+        </div>
+        <div>
+          <p class="rail-group-title">Menu utama</p>
+          <div class="rail-items">
+            <div class="rail-item active"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</div>
+            <div class="rail-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M17 5a3 3 0 0 1 0 6"/><path d="M19 14c1.8.9 3 2.7 3 5"/></svg>Pegawai</div>
+            <div class="rail-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 13a9 9 0 1 0 2-6"/><path d="M3 4v5h5"/><path d="M12 8v5l3 2"/></svg>Riwayat absensi</div>
+            <div class="rail-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Jadwal kerja</div>
+            <div class="rail-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4h4l8 5V5l-8 5H4z"/><path d="M20 9a4 4 0 0 1 0 6"/></svg>Pengumuman</div>
+            <div class="rail-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Pengaturan</div>
+            <a class="rail-item contact-link" href="https://wa.me/6287840407924" target="_blank" rel="noopener noreferrer" aria-label="Hubungi kami via WhatsApp" title="Hubungi kami via WhatsApp">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-4-.9L3 21l1.9-5A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg>
+              Hubungi kami
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      <div class="workspace">
+        <div class="hero">
+          <div class="hero-time"><strong>09.42</strong><span>Senin, 30 November 2026</span></div>
+          <div class="hero-sep" aria-hidden="true"></div>
+          <div class="hero-who">
+            <div class="avatar" aria-hidden="true">A</div>
+            <div><strong>Admin Puskesmas</strong></div>
+          </div>
+        </div>
+
+        <div class="content">
+          <p class="demo-note">Data contoh untuk pratinjau</p>
+          <div class="stats">
+            <div class="stat"><span>Total pegawai</span><strong>24</strong></div>
+            <div class="stat"><span>Hadir hari ini</span><strong>18</strong></div>
+            <div class="stat"><span>Izin / sakit</span><strong>2</strong></div>
+            <div class="stat"><span>Alpha</span><strong>1</strong></div>
+          </div>
+          <div class="cards">
+            <div class="card">
+              <h2>Grafik presensi 7 hari</h2>
+              <div class="bars" aria-hidden="true">
+                <div class="bar-wrap"><i style="height:42px"></i><b>Sen</b></div>
+                <div class="bar-wrap"><i style="height:68px"></i><b>Sel</b></div>
+                <div class="bar-wrap"><i style="height:55px"></i><b>Rab</b></div>
+                <div class="bar-wrap"><i style="height:80px"></i><b>Kam</b></div>
+                <div class="bar-wrap"><i style="height:62px"></i><b>Jum</b></div>
+                <div class="bar-wrap"><i style="height:30px"></i><b>Sab</b></div>
+                <div class="bar-wrap today"><i style="height:75px"></i><b>Min</b></div>
+              </div>
+            </div>
+            <div class="card">
+              <h2>Pengumuman</h2>
+              <div class="empty">Belum ada pengumuman</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel mobile-panel" aria-label="Tampilan ponsel">
+    <div class="panel-label"><span>Ponsel, menu Lainnya</span><span>390 px</span></div>
+    <div class="phone">
+      <div class="hero">
+        <div class="hero-time"><strong>09.42</strong><span>Senin, 30 Nov</span></div>
+        <div class="hero-who">
+          <div class="avatar" aria-hidden="true">A</div>
+          <div><strong>Admin Puskesmas</strong></div>
+        </div>
+      </div>
+      <div class="phone-content">
+        <p class="demo-note">Data contoh untuk pratinjau</p>
+        <div class="stats">
+          <div class="stat"><span>Total pegawai</span><strong>24</strong></div>
+          <div class="stat"><span>Hadir hari ini</span><strong>18</strong></div>
+          <div class="stat"><span>Izin / sakit</span><strong>2</strong></div>
+          <div class="stat"><span>Alpha</span><strong>1</strong></div>
+        </div>
+      </div>
+      <div class="sheet-backdrop" aria-hidden="true"></div>
+      <div class="sheet" role="region" aria-label="Menu Lainnya">
+        <p class="sheet-title">Menu lainnya</p>
+        <div class="sheet-grid">
+          <div class="sheet-cell" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Jadwal kerja</div>
+          <div class="sheet-cell" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4h4l8 5V5l-8 5H4z"/><path d="M20 9a4 4 0 0 1 0 6"/></svg>Pengumuman</div>
+          <a class="sheet-cell contact" href="https://wa.me/6287840407924" target="_blank" rel="noopener noreferrer" aria-label="Hubungi kami via WhatsApp" title="Hubungi kami via WhatsApp">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-4-.9L3 21l1.9-5A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg>
+            Hubungi kami
+          </a>
+        </div>
+      </div>
+      <div class="bottom-nav" aria-hidden="true">
+        <div class="active"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Home</div>
+        <div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>Pegawai</div>
+        <div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 13a9 9 0 1 0 2-6"/><path d="M3 4v5h5"/><path d="M12 8v5l3 2"/></svg>Riwayat</div>
+        <div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Lainnya</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="caption">
+  <strong>Yang ditambahkan:</strong> tautan WhatsApp di menu admin, sidebar desktop dan menu Lainnya di ponsel. Item diberi tint biru pada pratinjau agar mudah ditemukan. Klik membuka <code>https://wa.me/6287840407924</code>. Nomor pemilik: 0878-4040-7924. Kode aplikasi sudah diubah sesuai pratinjau ini.
+</footer>
+</body>
+</html>

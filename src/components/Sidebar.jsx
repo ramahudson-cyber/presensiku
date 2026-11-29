@@ -6,7 +6,7 @@ import { getSetting } from "../lib/settings";
 import {
   LayoutDashboard, Users, CalendarCheck, CalendarDays,
   FileText, Megaphone, Settings, LogOut,
-  History, X, ClipboardList, Building2, Wallet, Bell, MessageSquareWarning, ShieldAlert, Clock
+  History, X, ClipboardList, Building2, Wallet, Bell, MessageSquareWarning, ShieldAlert, Clock, MessageCircle
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import ProfileSheet from "./ProfileSheet";
@@ -167,6 +167,20 @@ export default function Sidebar({ menuOpen = false, setMenuOpen = () => {} }) {
               </NavLink>
             );
           })}
+
+          {userRole !== "pegawai" && (
+            <a
+              href="https://wa.me/6287840407924"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Hubungi kami via WhatsApp"
+              title="Hubungi kami via WhatsApp"
+              className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition"
+            >
+              <MessageCircle size={18} className="shrink-0" />
+              <span className="flex-1">Hubungi kami</span>
+            </a>
+          )}
         </nav>
 
         {/* Logout */}

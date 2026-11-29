@@ -4,7 +4,7 @@ import { getSetting } from "../lib/settings";
 import {
   LayoutDashboard, CalendarDays,
   Users, History, FileText, Megaphone, Settings, MoreHorizontal,
-  MessageSquareWarning, Wallet, ShieldAlert, Clock,
+  MessageSquareWarning, Wallet, ShieldAlert, Clock, MessageCircle,
   FingerprintPattern,
 } from "lucide-react";
 import { useState, useEffect } from "react";
@@ -214,6 +214,20 @@ export default function BottomNav({ hidden = false }) {
               </NavLink>
             );
           })}
+
+          {userRole !== "pegawai" && (
+            <a
+              href="https://wa.me/6287840407924"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMoreOpen(false)}
+              aria-label="Hubungi kami via WhatsApp"
+              className="flex flex-col items-center gap-2 rounded-3xl p-4 text-center transition-all bg-gray-100 text-gray-700 hover:bg-gray-200"
+            >
+              <MessageCircle size={24} />
+              <span className="text-[10px] font-medium leading-tight">Hubungi kami</span>
+            </a>
+          )}
         </div>
       </BottomSheet>
     </>
