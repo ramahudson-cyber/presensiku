@@ -1,10 +1,10 @@
 {
   "version": "1.8.4",
   "versionCode": 31,
-  "webVersionCode": 98,
+  "webVersionCode": 99,
   "apkUrl": "https://github.com/ramahudson-cyber/presensiku/releases/download/v1.8.4/app-release.apk",
   "apkUrlFallback": "https://github.com/ramahudson-cyber/presensiku/releases/latest/download/app-release.apk",
-  "changelog": "Pengumuman: daftar menyatu tanpa kartu, ada pencarian dan filter prioritas.",
+  "changelog": "Reminder absen: 5 menit sebelum masuk, tepat saat jam pulang, dan berhenti bila sudah absen.",
   "requiresNativeUpdate": true,
   "forceUpdate": false
 }

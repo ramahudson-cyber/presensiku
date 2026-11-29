@@ -1,6 +1,15 @@
 import { getWitaParts, getMondayFirstDayOfWeek, addCalendarDays } from "./shiftTime";
 import { shiftLabel as resolveShiftLabel } from "./shiftName";
 
+/** "HH:MM" → { h, m, total } menit sejak tengah malam; null bila tak valid. */
+function parseHm(value) {
+  const match = String(value || "").match(/^(\d{1,2}):(\d{2})$/);
+  if (!match) return null;
+  const h = Number(match[1]);
+  const m = Number(match[2]);
+  return h > 23 || m > 59 ? null : { h, m, total: h * 60 + m };
+}
+
 /**
  * Compute shift reminder info based on current time.
  * @param {Date} serverNow - server time
@@ -10,8 +19,30 @@ import { shiftLabel as resolveShiftLabel } from "./shiftName";
  *   disembunyikan bila sudah absen masuk (clock_in_time terisi)
  * @returns {{ show: boolean, message?: string, minutesUntil?: number, shiftStartFormatted?: string, shiftLabel?: string }}
  */
-export function getShiftReminderInfo(serverNow, employeeSchedule, shiftDefinitions, attendance = null) {
-  if (!employeeSchedule?.shift_code) return { show: false };
+export function getShiftReminderInfo(serverNow, employeeSchedule, shiftDefinitions, attendance = null, overtimeSlots = null) {
+  // Lembur tanpa jadwal shift (hari libur): jadwal null tetapi ada slot
+  // approved → pakai jam mulai slot terawal sebagai pengganti definisi shift.
+  if (!employeeSchedule?.shift_code) {
+    if (!overtimeSlots?.start) return { show: false };
+    if (attendance?.clock_in_time) return { show: false };
+    const otParts = getWitaParts(serverNow);
+    if (!otParts) return { show: false };
+    const otStart = parseHm(overtimeSlots.start);
+    if (!otStart) return { show: false };
+    const otNow = otParts.hour * 60 + otParts.minute;
+    const otDiff = otStart.total - otNow;
+    // Pengingat masuk: mulai 5 menit sebelum jam mulai lembur.
+    if (otDiff > 5) return { show: false };
+    return {
+      show: true,
+      message: otDiff > 0
+        ? `Lembur Anda dimulai pukul ${overtimeSlots.start} WITA (${otDiff} menit lagi). Jangan lupa absen masuk!`
+        : `Jadwal lembur Anda sudah dimulai. Segera absen masuk!`,
+      minutesUntil: otDiff,
+      shiftStartFormatted: overtimeSlots.start,
+      shiftLabel: "Lembur",
+    };
+  }
   if (attendance?.clock_in_time) return { show: false };
 
   const nowParts = getWitaParts(serverNow);
@@ -36,10 +67,9 @@ export function getShiftReminderInfo(serverNow, employeeSchedule, shiftDefinitio
   const nowTotal = nowParts.hour * 60 + nowParts.minute;
   const diff = startTotal - nowTotal;
 
-  // Dari 15 menit sebelum shift mulai HINGGA shift berakhir: selama belum
-  // absen masuk, pegawai terus diingatkan (dulu hanya −15..+5 menit sehingga
-  // pengingat masuk nyaris tidak pernah terlihat).
-  if (diff > 15) return { show: false };
+  // Dari 5 menit sebelum shift mulai HINGGA shift berakhir: selama belum
+  // absen masuk, pegawai terus diingatkan.
+  if (diff > 5) return { show: false };
 
   // Sudah lewat jam selesai shift → tidak ada gunanya lagi mengingatkan masuk.
   const endMatch = def.end_time ? String(def.end_time).match(/^(\d{1,2}):(\d{2})/) : null;
@@ -97,8 +127,45 @@ export function reminderToastEndKey(today, shiftCode) {
  * @param {object|null} [yesterdaySchedule] - jadwal kemarin { shift_code, date }
  * @returns {{ show: boolean, message?: string, minutesUntil?: number, shiftEndFormatted?: string, shiftLabel?: string }}
  */
-export function getShiftEndReminderInfo(serverNow, employeeSchedule, shiftDefinitions, attendance = null, yesterdaySchedule = null) {
-  if (!employeeSchedule?.shift_code) return { show: false };
+export function getShiftEndReminderInfo(serverNow, employeeSchedule, shiftDefinitions, attendance = null, yesterdaySchedule = null, overtimeSlots = null) {
+  // Lembur tanpa jadwal shift: pengingat pulang memakai jam selesai slot
+  // approved. Slot lintas tengah malam (end <= start) selesai BESOK, sehingga
+  // hanya diingatkan pada hari berikutnya — ditangani lewat `yesterdayOvertime`.
+  if (!employeeSchedule?.shift_code) {
+    if (!attendance?.clock_in_time || attendance?.clock_out_time) return { show: false };
+    const otParts = getWitaParts(serverNow);
+    if (!otParts) return { show: false };
+    const otNow = otParts.hour * 60 + otParts.minute;
+    const plainEnd = parseHm(overtimeSlots?.plain);
+    if (plainEnd) {
+      const otDiff = plainEnd.total - otNow;
+      // Pengingat pulang hanya TEPAT saat jam selesai lembur.
+      if (otDiff === 0) {
+        return {
+          show: true,
+          message: `Lembur Anda berakhir pukul ${overtimeSlots.plain} WITA. Segera absen pulang!`,
+          minutesUntil: 0,
+          shiftEndFormatted: overtimeSlots.plain,
+          shiftLabel: "Lembur",
+        };
+      }
+    }
+    // Lembur kemarin yang berakhir pagi ini (lintas tengah malam).
+    const yEnd = parseHm(overtimeSlots?.yesterdayCross);
+    if (yEnd) {
+      const yDiff = yEnd.total - otNow;
+      if (yDiff === 0) {
+        return {
+          show: true,
+          message: `Lembur Anda berakhir pukul ${overtimeSlots.yesterdayCross} WITA. Segera absen pulang!`,
+          minutesUntil: 0,
+          shiftEndFormatted: overtimeSlots.yesterdayCross,
+          shiftLabel: "Lembur",
+        };
+      }
+    }
+    return { show: false };
+  }
   // Belum absen masuk → pengingat pulang tidak relevan. Sudah absen pulang → tidak perlu diingatkan lagi.
   if (!attendance?.clock_in_time || attendance?.clock_out_time) return { show: false };
 
@@ -121,20 +188,21 @@ export function getShiftEndReminderInfo(serverNow, employeeSchedule, shiftDefini
     const shiftEndFormatted = `${String(endH).padStart(2, "0")}:${String(endM).padStart(2, "0")}`;
     return {
       show: true,
-      message: `Shift ${shiftLabel} Anda berakhir pukul ${shiftEndFormatted} WITA (${diff} menit lagi). Jangan lupa absen pulang!`,
-      minutesUntil: diff,
+      message: `Shift ${shiftLabel} Anda berakhir pukul ${shiftEndFormatted} WITA. Segera absen pulang!`,
+      minutesUntil: 0,
       shiftEndFormatted,
       shiftLabel,
     };
   };
 
-  // 1) Shift hari ini berakhir HARI INI (bukan lintas malam)
+  // 1) Shift hari ini berakhir HARI INI (bukan lintas malam).
+  // Pengingat pulang hanya TEPAT saat jam selesai shift.
   const def = findDef(employeeSchedule, nowParts.dateKey);
   if (def?.end_time && def?.is_working_day && !def.crosses_midnight) {
     const end = parseEnd(def.end_time);
     if (!end) return { show: false };
     const diff = end.h * 60 + end.m - nowTotal;
-    if (diff <= 0 || diff > 15) return { show: false };
+    if (diff !== 0) return { show: false };
     return build(def, diff, end.h, end.m);
   }
 
@@ -145,7 +213,7 @@ export function getShiftEndReminderInfo(serverNow, employeeSchedule, shiftDefini
       const end = parseEnd(yDef.end_time);
       if (!end) return { show: false };
       const diff = end.h * 60 + end.m - nowTotal;
-      if (diff <= 0 || diff > 15) return { show: false };
+      if (diff !== 0) return { show: false };
       return build(yDef, diff, end.h, end.m);
     }
   }

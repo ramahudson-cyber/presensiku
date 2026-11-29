@@ -16,6 +16,7 @@ import { detectMockLocation, mockBlockMessage } from "../../services/mockLocatio
 import { buildIntegritySignal, attachIntegrity, logSecurityEvent, fetchIntegrityVerdict } from "../../services/integrityService";
 import { getPuskesmasLocation, getNearestLocation, verifyLocationServer } from "../../services/attendanceService";
 import { getApprovedOvertimeSlots } from "../../services/overtimeService";
+import { cancelCheckInReminder } from "../../services/pushNotificationService";
 import { getMondayFirstDayOfWeek, getWitaDateKey, getWitaParts, isShiftEnded, isCheckInWindowOpen } from "../../lib/shiftTime";
 import usePullToRefresh from "../../hooks/usePullToRefresh";
 import PullToRefreshIndicator from "../../components/PullToRefreshIndicator";
@@ -876,6 +877,9 @@ export default function AttendancePage() {
       setResultData(inserted);
       setResultType("in");
       setResultSheetOpen(true);
+      // Sudah absen masuk → pengingat masuk yang mungkin sudah terjadwal
+      // (mis. absen 10 menit lebih awal) tidak boleh muncul.
+      cancelCheckInReminder(now, inserted?.shift_code || "OT").catch(() => {});
     } catch (err) {
       if (isLocationDisabledError(err)) {
         // Lokasi belum aktif: sheet sendiri yang menjelaskan — hindari

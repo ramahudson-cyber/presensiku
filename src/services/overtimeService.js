@@ -273,6 +273,8 @@ export async function getApprovedOvertimeSlots(userId, date) {
   if (valid.length === 0) return null;
   const maxOf = (arr) => arr.sort().pop() || null;
   return {
+    // Slot approved terawal — dasar reminder & patokan telat lembur.
+    start: valid.map((s) => s.start).sort()[0],
     plain: maxOf(valid.filter((s) => s.end > s.start).map((s) => s.end)),
     cross: maxOf(valid.filter((s) => s.end <= s.start).map((s) => s.end)),
   };

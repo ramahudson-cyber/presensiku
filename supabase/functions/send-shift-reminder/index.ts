@@ -165,6 +165,25 @@ export default async function handler(req: Request) {
     const codes = [...new Set((schedRows || []).map((r) => r.shift_code))]
     const orgIds = [...new Set((schedRows || []).map((r) => r.organization_id).filter(Boolean))]
 
+    // Lembur approved hari ini + kemarin: pegawai pada hari TANPA jadwal shift
+    // (libur) tetap mendapat pengingat masuk & pulang dari slot lembur.
+    // Kemarin dibutuhkan untuk slot lintas tengah malam (end <= start).
+    const { data: otRows, error: otErr } = await supabase
+      .from('overtime_requests')
+      .select('user_id, organization_id, date, start_time, end_time')
+      .eq('status', 'approved')
+      .in('date', [today, yesterday])
+    if (otErr) throw new Error(`overtime_requests: ${otErr.message}`)
+
+    // Pegawai yang sudah punya jadwal shift di tanggal itu TIDAK diingatkan
+    // lewat jalur lembur — jadwal reguler yang berlaku (hindari dobel push).
+    const scheduledUserDates = new Set(
+      (schedRows || []).map((r) => `${r.user_id}|${r.date}`)
+    )
+    const overtimeOnlyRows = (otRows || []).filter(
+      (r) => !scheduledUserDates.has(`${r.user_id}|${r.date}`)
+    )
+
     // Definisi shift per (org, kode, dow Senin-pertama)
     const { data: defRows, error: defErr } = await supabase
       .from('shift_schedules')
@@ -190,7 +209,10 @@ export default async function handler(req: Request) {
     // Kehadiran hari ini + kemarin (untuk jadwal overnight): pengingat masuk
     // dilewati bila sudah absen masuk; pengingat pulang hanya untuk yang
     // sudah absen masuk dan belum absen pulang.
-    const attUserIds = [...new Set((schedRows || []).map((r) => r.user_id))]
+    const attUserIds = [...new Set([
+      ...(schedRows || []).map((r) => r.user_id),
+      ...overtimeOnlyRows.map((r) => r.user_id),
+    ])]
     const attMap = new Map<string, { clock_in_time: string | null; clock_out_time: string | null }>()
     if (attUserIds.length) {
       const { data: attRows, error: attErr } = await supabase
@@ -207,11 +229,11 @@ export default async function handler(req: Request) {
       }
     }
 
-    // Reminder MASUK dikirim 1-2 menit sebelum shift mulai (WINDOW_MIN).
+    // Reminder MASUK dikirim 5 menit sebelum jam mulai (WINDOW_MIN).
     // Reminder PULANG dikirim TEPAT saat jam selesai shift — toleransi +1
     // menit hanya agar cron yang gagal pada menit keberangkatan masih bisa
     // mengirim ulang (dedupe log mencegah dobel kirim).
-    const WINDOW_MIN = 2
+    const WINDOW_MIN = 5
     const candidates: Candidate[] = []
     for (const r of schedRows || []) {
       const def = defMap.get(`${r.organization_id}|${r.shift_code}`)
@@ -259,6 +281,43 @@ export default async function handler(req: Request) {
       }
     }
 
+    // Kandidat tambahan: lembur pada hari tanpa jadwal shift.
+    // shift_code diisi 'OT' sebagai kode pseudo (kolom log NOT NULL).
+    for (const r of overtimeOnlyRows) {
+      const startMin = toMinutes(r.start_time)
+      const endMin = toMinutes(r.end_time)
+      if (startMin === null || endMin === null) continue
+
+      const att = attMap.get(`${r.user_id}|${r.date}`)
+      const alreadyIn = !!att?.clock_in_time
+      const alreadyOut = !!att?.clock_out_time
+
+      const dayOffset = r.date === today ? 0 : -1440
+      const startAbs = dayOffset + startMin
+      // Slot lintas tengah malam: end <= start berarti selesai BESOK.
+      const crosses = endMin <= startMin
+      const endAbs = dayOffset + endMin + (crosses ? 1440 : 0)
+
+      if (r.date === today && !alreadyIn && startAbs - nowMin > 0 && startAbs - nowMin <= WINDOW_MIN) {
+        candidates.push({
+          userId: r.user_id, shiftCode: 'OT', shiftName: 'Lembur',
+          date: r.date, kind: 'start',
+          timeStr: String(Math.floor(startMin / 60)).padStart(2, '0') + ':' + String(startMin % 60).padStart(2, '0'),
+          diffMin: startAbs - nowMin,
+        })
+      }
+      if (!alreadyIn || alreadyOut) continue
+      const lateMin = nowMin - endAbs
+      if (lateMin >= 0 && lateMin <= 1) {
+        candidates.push({
+          userId: r.user_id, shiftCode: 'OT', shiftName: 'Lembur',
+          date: r.date, kind: 'end',
+          timeStr: String(Math.floor(endMin / 60)).padStart(2, '0') + ':' + String(endMin % 60).padStart(2, '0'),
+          diffMin: lateMin,
+        })
+      }
+    }
+
     // Dedupe: baris log hanya dibuat sekali per (user, shift, tanggal, jenis) —
     // cron yang retriger / dobel invoke tidak akan mengirim ulang.
     const toSend: Candidate[] = []
@@ -284,14 +343,17 @@ export default async function handler(req: Request) {
     for (const row of tokens || []) {
       const c = toSend.find((x) => x.userId === row.user_id)
       if (!c) continue
-      const title = c.kind === 'start' ? 'Pengingat Absen Masuk' : 'Pengingat Absen Pulang'
+      const title = c.kind === 'start'
+        ? (c.shiftCode === 'OT' ? 'Pengingat Absen Masuk Lembur' : 'Pengingat Absen Masuk')
+        : (c.shiftCode === 'OT' ? 'Pengingat Absen Pulang Lembur' : 'Pengingat Absen Pulang')
       // Masuk: sisa waktu nyata saat notifikasi dikirim. Pulang: dikirim tepat
       // saat shift berakhir, jadi tanpa hitungan "menit lagi".
       const lagText = c.diffMin >= 1 ? `${c.diffMin} menit lagi` : 'kurang dari 1 menit lagi'
+      const label = c.shiftCode === 'OT' ? 'Lembur' : `Shift ${c.shiftName}`
       const body =
         c.kind === 'start'
-          ? `Shift ${c.shiftName} Anda dimulai ${c.timeStr} WITA (${lagText}). Jangan lupa absen masuk.`
-          : `Shift ${c.shiftName} Anda berakhir ${c.timeStr} WITA. Segera absen pulang!`
+          ? `${label} Anda dimulai ${c.timeStr} WITA (${lagText}). Jangan lupa absen masuk.`
+          : `${label} Anda berakhir ${c.timeStr} WITA. Segera absen pulang!`
       try {
         const ok = await sendFcm(row.token, title, body, {
           type: 'shift_reminder',

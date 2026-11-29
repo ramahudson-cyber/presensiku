@@ -54,6 +54,10 @@ export default function EmployeeDashboard() {
   const [shift, setShift] = useState(null);
   const [shiftDefinitions, setShiftDefinitions] = useState([]);
   const [todaySched, setTodaySched] = useState(null);
+  // Slot lembur approved: sumber reminder absen masuk/pulang saat hari tanpa
+  // jadwal shift (hari libur).
+  const [todayOvertime, setTodayOvertime] = useState(null);
+  const [yesterdayOvertimeCross, setYesterdayOvertimeCross] = useState(null);
   const [serverTime, setServerTime] = useState(new Date());
   // Grid menu premium
   const [payrollOn, setPayrollOn] = useState(false);
@@ -126,22 +130,28 @@ export default function EmployeeDashboard() {
     return () => { cancelled = true; clearInterval(id); };
   }, [user?.id]);
 
-  // Shift reminder: muncul toast sekali per shift (localStorage)
+  // Shift reminder: muncul toast sekali per shift (localStorage).
+  // Lembur tanpa jadwal (hari libur) juga diingatkan memakai slot approved.
   useEffect(() => {
     const showReminder = () => {
-      if (!todaySched || !shiftDefinitions.length) return;
+      if (!todaySched && !todayOvertime) return;
+      if (!shiftDefinitions.length && !todayOvertime) return;
       const today = getWitaDateKey(serverTime);
-      const r = getShiftReminderInfo(serverTime, todaySched, shiftDefinitions, todayAttendance);
+      const toastKey = todaySched?.shift_code || "OT";
+      const r = getShiftReminderInfo(serverTime, todaySched, shiftDefinitions, todayAttendance, todayOvertime);
       if (r.show) {
-        const key = reminderToastKey(today, todaySched.shift_code);
+        const key = reminderToastKey(today, toastKey);
         if (!localStorage.getItem(key)) {
           toast.info(r.message, { autoClose: 15000, toastId: key });
           localStorage.setItem(key, "1");
         }
       }
-      const endR = getShiftEndReminderInfo(serverTime, todaySched, shiftDefinitions, todayAttendance, yesterdaySched);
+      const endR = getShiftEndReminderInfo(
+        serverTime, todaySched, shiftDefinitions, todayAttendance, yesterdaySched,
+        { ...todayOvertime, yesterdayCross: yesterdayOvertimeCross }
+      );
       if (endR.show) {
-        const key = reminderToastEndKey(today, todaySched.shift_code);
+        const key = reminderToastEndKey(today, toastKey);
         if (!localStorage.getItem(key)) {
           toast.warn(endR.message, { autoClose: 15000, toastId: key });
           localStorage.setItem(key, "1");
@@ -151,7 +161,7 @@ export default function EmployeeDashboard() {
     showReminder();
     const id = setInterval(showReminder, 60000);
     return () => clearInterval(id);
-  }, [serverTime, todaySched, shiftDefinitions, todayAttendance, yesterdaySched]);
+  }, [serverTime, todaySched, shiftDefinitions, todayAttendance, yesterdaySched, todayOvertime, yesterdayOvertimeCross]);
 
   const fetchData = async () => {
     try {
@@ -219,16 +229,22 @@ export default function EmployeeDashboard() {
       let shiftBadge = shiftRes.data?.shift_code
         ? formatShiftBadge(shiftRes.data.shift_code, shiftNameMap[shiftRes.data.shift_code])
         : null;
-      if (!shiftBadge) {
-        try {
-          const ot = await getApprovedOvertimeSlots(user.id, today);
-          if (ot) shiftBadge = "Shift: Lembur";
-        } catch { /* gagal muat lembur → badge tetap "Shift: Tidak ada" */ }
-      }
+      // Slot lembur juga dipakai reminder (masuk & pulang) saat hari tanpa
+      // jadwal — badge, pengingat, dan jadwal native memakai sumber yang sama.
+      let otSlots = null;
+      try {
+        otSlots = await getApprovedOvertimeSlots(user.id, today);
+      } catch { /* gagal muat lembur → badge tetap "Shift: Tidak ada" */ }
+      if (!shiftBadge && otSlots) shiftBadge = "Shift: Lembur";
       setShift(shiftBadge);
       setTodaySched(shiftRes.data || null);
+      setTodayOvertime(otSlots);
+      try {
+        const yOt = await getApprovedOvertimeSlots(user.id, yesterdayKey);
+        setYesterdayOvertimeCross(yOt?.cross || null);
+      } catch { setYesterdayOvertimeCross(null); }
 
-      scheduleShiftReminders(serverNow, shiftRes.data || null, shiftDefinitions, attRes.data || null);
+      scheduleShiftReminders(serverNow, shiftRes.data || null, shiftDefinitions, attRes.data || null, otSlots);
 
       const s = { hadir: 0, izin: 0, sakit: 0, alpha: 0, terlambat: 0 };
       // Hari lembur yang diikuti dihitung hari kerja penuh (keputusan produk

@@ -80,9 +80,75 @@ function hashId(str) {
  *   dijadwalkan bila sudah absen masuk, pengingat pulang hanya bila sudah
  *   absen masuk dan belum absen pulang
  */
-export async function scheduleShiftReminders(serverNow, employeeSchedule, shiftDefinitions, attendance = null) {
+export async function scheduleShiftReminders(serverNow, employeeSchedule, shiftDefinitions, attendance = null, overtimeSlots = null) {
   if (!isNative()) return;
-  if (!employeeSchedule?.shift_code || !shiftDefinitions?.length) return;
+  // Lembur tanpa jadwal shift: pakai jam slot approved sebagai pengganti
+  // definisi shift (pola jendela sama: 15 menit sebelum masuk, tepat saat
+  // selesai untuk pulang).
+  if (!employeeSchedule?.shift_code) {
+    if (!overtimeSlots) return;
+    const otToday = getWitaDateKey(serverNow);
+    const otCode = "OT";
+    const otStart = String(overtimeSlots.start || "").match(/^(\d{1,2}):(\d{2})$/);
+    if (otStart && !attendance?.clock_in_time) {
+      const schedKey = `scheduled_notif_in_${otToday}_${otCode}`;
+      if (!localStorage.getItem(schedKey)) {
+        try {
+          const targetDate = new Date(serverNow);
+          const remindMin = Number(otStart[1]) * 60 + Number(otStart[2]) - 5;
+          targetDate.setHours(Math.floor(remindMin / 60), remindMin % 60, 0, 0);
+          if (targetDate > new Date()) {
+            await LocalNotifications.schedule({
+              notifications: [{
+                id: hashId(`ot_in_${otToday}`),
+                title: "Pengingat Absen Masuk Lembur",
+                body: `Lembur Anda dimulai pukul ${overtimeSlots.start} WITA. Jangan lupa absen masuk!`,
+                schedule: { at: targetDate },
+                channelId: CHANNEL_ID,
+                sound: "default",
+                vibration: true,
+                actions: [],
+              }],
+            });
+            localStorage.setItem(schedKey, "1");
+          }
+        } catch (e) {
+          console.warn("Gagal schedule reminder masuk lembur:", e);
+        }
+      }
+    }
+    // Slot lintas tengah malam selesai besok → jangan dijadwalkan hari ini.
+    const otEnd = String(overtimeSlots.plain || "").match(/^(\d{1,2}):(\d{2})$/);
+    if (otEnd && attendance?.clock_in_time && !attendance?.clock_out_time) {
+      const schedKey = `scheduled_notif_out_${otToday}_${otCode}`;
+      if (!localStorage.getItem(schedKey)) {
+        try {
+          const targetDate = new Date(serverNow);
+          targetDate.setHours(Number(otEnd[1]), Number(otEnd[2]), 0, 0);
+          if (targetDate > new Date()) {
+            const endStr = `${String(otEnd[1]).padStart(2, "0")}:${otEnd[2]}`;
+            await LocalNotifications.schedule({
+              notifications: [{
+                id: hashId(`ot_out_${otToday}`),
+                title: "Pengingat Absen Pulang Lembur",
+                body: `Lembur Anda berakhir pukul ${endStr} WITA. Jangan lupa absen pulang!`,
+                schedule: { at: targetDate },
+                channelId: CHANNEL_ID,
+                sound: "default",
+                vibration: true,
+                actions: [],
+              }],
+            });
+            localStorage.setItem(schedKey, "1");
+          }
+        } catch (e) {
+          console.warn("Gagal schedule reminder pulang lembur:", e);
+        }
+      }
+    }
+    return;
+  }
+  if (!shiftDefinitions?.length) return;
 
   const today = getWitaDateKey(serverNow);
   const shiftCode = employeeSchedule.shift_code;
@@ -101,7 +167,7 @@ export async function scheduleShiftReminders(serverNow, employeeSchedule, shiftD
     if (!localStorage.getItem(schedKey)) {
       try {
         const targetDate = new Date(serverNow);
-        const remindMin = Number(startMatch[1]) * 60 + Number(startMatch[2]) - 15;
+        const remindMin = Number(startMatch[1]) * 60 + Number(startMatch[2]) - 5;
         targetDate.setHours(Math.floor(remindMin / 60), remindMin % 60, 0, 0);
 
         if (targetDate > new Date()) {
@@ -113,7 +179,7 @@ export async function scheduleShiftReminders(serverNow, employeeSchedule, shiftD
                 title: "⏰ Pengingat Absen Masuk",
                 body: info.show
                   ? info.message
-                  : `Shift Anda dimulai 15 menit lagi. Jangan lupa absen masuk!`,
+                  : `Shift Anda dimulai 5 menit lagi. Jangan lupa absen masuk!`,
                 schedule: { at: targetDate },
                 channelId: CHANNEL_ID,
                 sound: "default",
@@ -167,6 +233,27 @@ export async function scheduleShiftReminders(serverNow, employeeSchedule, shiftD
         console.warn("⚠️ Gagal schedule reminder pulang:", e);
       }
     }
+  }
+}
+
+/**
+ * Batalkan notifikasi "absen masuk" yang masih terjadwal.
+ * Dipanggil setelah pegawai absen masuk — pengingat masuk tidak relevan lagi
+ * walaupun sebelumnya sudah dijadwalkan (mis. absen 10 menit lebih awal).
+ * @param {Date} serverNow
+ * @param {string} shiftCode  kode shift, atau "OT" untuk lembur
+ */
+export async function cancelCheckInReminder(serverNow, shiftCode) {
+  if (!isNative() || !shiftCode) return;
+  const today = getWitaDateKey(serverNow);
+  const isOt = shiftCode === "OT";
+  localStorage.removeItem(`scheduled_notif_in_${today}_${shiftCode}`);
+  try {
+    await LocalNotifications.cancel({
+      notifications: [{ id: hashId(isOt ? `ot_in_${today}` : `in_${today}_${shiftCode}`) }],
+    });
+  } catch (e) {
+    console.warn("Gagal batalkan pengingat masuk:", e);
   }
 }
 
