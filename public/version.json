@@ -1,10 +1,10 @@
 {
   "version": "1.8.4",
   "versionCode": 31,
-  "webVersionCode": 96,
+  "webVersionCode": 97,
   "apkUrl": "https://github.com/ramahudson-cyber/presensiku/releases/download/v1.8.4/app-release.apk",
   "apkUrlFallback": "https://github.com/ramahudson-cyber/presensiku/releases/latest/download/app-release.apk",
-  "changelog": "Kolom pencarian riwayat izin tanpa bayangan.",
+  "changelog": "Riwayat izin: garis dan bayangan di dekat pemilih bulan dihilangkan.",
   "requiresNativeUpdate": true,
   "forceUpdate": false
 }

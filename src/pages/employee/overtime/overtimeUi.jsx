@@ -241,7 +241,9 @@ export function MonthMenu({ value, onChange, options, tone = "brand" }) {
 
   return (
     <div ref={boxRef} style={{ position: "relative" }}>
-      <button type="button" onClick={() => setOpen((v) => !v)} style={triggerStyle}>
+      {/* month-flat: mematikan shadow global button (index.css) yang pada
+          trigger tanpa latar tampak seperti garis/bercak di dekat teks. */}
+      <button type="button" className="month-flat" onClick={() => setOpen((v) => !v)} style={triggerStyle}>
         {monthLabel(value)}
         <Icon.down size={12} sw={2.6} />
       </button>

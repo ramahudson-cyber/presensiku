@@ -947,6 +947,13 @@ button:active,
 [role="button"]:active {
   box-shadow: none !important;
 }
+/* Pengecualian: trigger MonthMenu berlatarkan none — shadow global di atas
+   tampak seperti garis/bercak gelap di dekat teksnya. */
+button.month-flat,
+button.month-flat:hover,
+[role="button"].month-flat:hover {
+  box-shadow: none !important;
+}
 
 /* Hero-card white-text protection inside light admin */
 .admin-light .hero-card-bg,

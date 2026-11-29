@@ -706,7 +706,6 @@ export default function LeaveRequestPage() {
               </svg>
             </button>
           )}
-          <div style={{ flex: "none", width: 1, alignSelf: "stretch", background: "#E9EEF6" }} />
           <MonthMenu value={riwayatMonthKey} onChange={setRiwayatMonthKey} options={monthOpts} />
         </div>
 
