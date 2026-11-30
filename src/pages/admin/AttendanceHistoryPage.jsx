@@ -102,6 +102,31 @@ function StatusBadge({ status }) {
   );
 }
 
+// Badge untuk absen yang masuk lewat antrean offline (tercatat terlambat
+// dari waktu kejadiannya). Admin perlu tahu mana yang bukan real-time.
+function OfflineBadge({ row }) {
+  if (!row?.offline_recorded) return null;
+  const synced = row.synced_at
+    ? new Date(row.synced_at).toLocaleString("id-ID", {
+        day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
+      })
+    : null;
+  return (
+    <span
+      title={synced ? `Dikirim dari perangkat pada ${synced}` : "Dikirim dari antrean offline"}
+      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ring-1 shrink-0"
+      style={{ background: "rgba(245,158,11,0.12)", color: "#B45309", borderColor: "rgba(245,158,11,0.3)" }}
+    >
+      <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M2 2l20 20" /><path d="M8.5 16.5a5 5 0 0 1 7 0" />
+        <path d="M5 12.5a10 10 0 0 1 4-2.5" /><path d="M2 8.5a15 15 0 0 1 4-2.4" />
+      </svg>
+      OFFLINE
+    </span>
+  );
+}
+
 function SummaryCard({ label, value, accent, icon: Icon }) {
   return (
     <div className={`${cardBase} p-4 flex items-center gap-3 hover:scale-[1.02]`}>
@@ -310,7 +335,10 @@ function TodayMonitorPanel() {
                       </p>
                     </div>
                     <div className="shrink-0 text-right">
-                      <StatusBadge status={isSanggahRow(r) ? "sanggah" : r.status} />
+                      <div className="flex items-center justify-end gap-1.5 flex-wrap">
+                        <StatusBadge status={isSanggahRow(r) ? "sanggah" : r.status} />
+                        <OfflineBadge row={r.raw || r} />
+                      </div>
                       <p className="text-[10px] text-slate-mist mt-1 tabular-nums">
                         {showTimes(r.status)
                           ? `${fmtTime(r.clockIn)} – ${r.clockOut ? fmtTime(r.clockOut) : "…"}`
@@ -392,7 +420,7 @@ export default function AttendanceHistoryPage() {
       // menambah byte egress pada setiap pemuatan.
       const { data: attRows, error: attErr } = await supabase
         .from("attendance")
-        .select("id, user_id, date, attendance_status, is_late, late_minutes, clock_in_time, clock_out_time, notes, shift_code, location_in, profiles(full_name, position, avatar_url)")
+        .select("id, user_id, date, attendance_status, is_late, late_minutes, clock_in_time, clock_out_time, notes, shift_code, location_in, offline_recorded, synced_at, profiles(full_name, position, avatar_url)")
         .gte("date", dateFrom)
         .lte("date", dateTo)
         .order("date", { ascending: false })
