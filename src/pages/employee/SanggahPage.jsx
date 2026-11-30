@@ -175,6 +175,7 @@ export default function SanggahPage() {
   // Edit koreksi pending: baris yang sedang diedit (null = modal tertutup)
   const [editRow, setEditRow] = useState(null);
   const [editReason, setEditReason] = useState("");
+  const [editJenis, setEditJenis] = useState(null);
   const [editFile, setEditFile] = useState(null);
   const [editSaving, setEditSaving] = useState(false);
   const [shiftNames, setShiftNames] = useState({});
@@ -311,11 +312,13 @@ export default function SanggahPage() {
   const openEdit = (row) => {
     setEditRow(row);
     setEditReason(row.reason || "");
+    setEditJenis(row.jenis || null);
     setEditFile(null);
   };
   const closeEdit = () => {
     setEditRow(null);
     setEditReason("");
+    setEditJenis(null);
     setEditFile(null);
   };
   const onPickEditFile = (e) => {
@@ -325,6 +328,10 @@ export default function SanggahPage() {
     setEditFile(f);
   };
   const handleSaveEdit = async () => {
+    if (!editJenis) {
+      toast.warning("Pilih jenis koreksi", { position: "bottom-center" });
+      return;
+    }
     if (!editReason.trim()) {
       toast.warning("Alasan wajib diisi", { position: "bottom-center" });
       return;
@@ -332,7 +339,7 @@ export default function SanggahPage() {
     setEditSaving(true);
     try {
       const attachmentUrl = editFile ? await uploadSanggahanEvidence(user.id, editFile) : null;
-      await updateMySanggahan(editRow.id, { reason: editReason, attachmentUrl });
+      await updateMySanggahan(editRow.id, { reason: editReason, attachmentUrl, jenis: editJenis });
       toast.success("Koreksi diperbarui", { position: "bottom-center" });
       closeEdit();
       await load();
@@ -933,6 +940,30 @@ export default function SanggahPage() {
             <div className="flex-none h-px" style={{ background: T.div }} />
 
             <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4" style={{ overscrollBehavior: "contain" }}>
+              {/* Jenis koreksi */}
+              <div className="mb-4">
+                <SecHead title="Jenis Koreksi" />
+                <div className="grid grid-cols-2 gap-2.5">
+                  {JENIS_OPTIONS.map((o) => (
+                    <button
+                      key={o.key} type="button" onClick={() => setEditJenis(o.key)}
+                      className="flex items-center gap-2.5 rounded-[16px] px-3 py-3 text-left transition-all duration-200 active:scale-[0.98]"
+                      style={{
+                        fontFamily: "inherit", cursor: "pointer",
+                        border: `1.5px solid ${editJenis === o.key ? "rgba(47,139,248,0.55)" : T.border}`,
+                        background: editJenis === o.key ? "rgba(47,139,248,0.07)" : T.surface,
+                        boxShadow: T.shadow, color: editJenis === o.key ? T.blueDeep : T.text,
+                      }}
+                    >
+                      <span className="w-[30px] h-[30px] flex-none rounded-[10px] flex items-center justify-center shrink-0" style={{ background: T.iconBg, color: T.blue }}>
+                        {o.icon}
+                      </span>
+                      <span className="text-[11.5px] font-extrabold leading-tight">{o.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               {/* Alasan */}
               <SecHead title="Alasan Koreksi" />
               <div
@@ -980,7 +1011,7 @@ export default function SanggahPage() {
               <div className="flex items-start gap-2.5 rounded-2xl p-3.5 mt-4" style={{ background: "rgba(47,139,248,0.07)", border: "1px solid rgba(47,139,248,0.16)", color: "#1D4E86" }}>
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 mt-0.5"><circle cx="12" cy="12" r="9" /><path d="M12 11v5" /><path d="M12 8h.01" /></svg>
                 <p className="text-[10.5px] font-medium m-0" style={{ lineHeight: 1.6 }}>
-                  Jenis koreksi dan tanggal tidak dapat diubah. Bila salah, batalkan lalu ajukan ulang.
+                  Tanggal tidak dapat diubah. Jenis boleh diganti, tapi harus lolos syarat yang sama dengan pengajuan baru.
                 </p>
               </div>
             </div>

@@ -184,16 +184,18 @@ export async function cancelMySanggahan(id) {
   if (error) throw error;
 }
 
-// Edit alasan/lampiran sanggahan yang masih pending (milik sendiri).
-// Jenis & tanggal sengaja tidak bisa diubah — keduanya menentukan apa yang
-// diubah review_sanggahan saat admin menyetujui.
-export async function updateMySanggahan(id, { reason, attachmentUrl = null }) {
+// Edit alasan/jenis/lampiran sanggahan yang masih pending (milik sendiri).
+// Jenis boleh diganti — RPC menjalankan ulang seluruh syarat create_sanggahan
+// terhadap tanggal aslinya. Tanggal tetap tidak bisa diubah (itu pengajuan baru).
+export async function updateMySanggahan(id, { reason, attachmentUrl = null, jenis }) {
   if (!id) throw new Error("Koreksi tidak ditemukan");
   if (!reason?.trim()) throw new Error("Alasan wajib diisi");
+  if (jenis && !JENIS_VALUES.includes(jenis)) throw new Error("Pilih jenis koreksi");
   const { data, error } = await supabase.rpc("update_sanggahan", {
     p_sanggahan_id: id,
     p_reason: reason.trim(),
     p_attachment_url: attachmentUrl,
+    p_jenis: jenis || null,
   });
   if (error) throw error;
   if (!data?.success) throw new Error(data?.error || "Gagal memperbarui koreksi");
