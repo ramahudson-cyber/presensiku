@@ -1,5 +1,6 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 import { useAuth } from "../../context/AuthContext";
 import { supabase } from "../../lib/supabase";
 import {
@@ -14,6 +15,11 @@ import BottomNav from "../../components/BottomNav";
 import { getCurrentPosition, isLocationDisabledError } from "../../services/geoService";
 import { detectMockLocation, mockBlockMessage } from "../../services/mockLocationService";
 import { readTimeSignals, setTimeAnchor, timeTamperMessage } from "../../services/timeGuardService";
+import {
+  savePendingCheckIn, getPendingCheckIn, clearPendingCheckIn,
+  saveServerOffset, getEstimatedServerNow,
+} from "../../lib/offlineQueue";
+import useOnlineStatus from "../../hooks/useOnlineStatus";
 import { buildIntegritySignal, attachIntegrity, logSecurityEvent, fetchIntegrityVerdict } from "../../services/integrityService";
 import { getPuskesmasLocation, getNearestLocation, verifyLocationServer } from "../../services/attendanceService";
 import { getApprovedOvertimeSlots } from "../../services/overtimeService";
@@ -69,6 +75,9 @@ export default function AttendancePage() {
   const [currentCoords, setCurrentCoords] = useState(null);
 
   const [serverTime, setServerTime] = useState(null);
+  // Antrean absen offline: true = ada absen tersimpan menunggu sinyal.
+  const [offlineQueued, setOfflineQueued] = useState(() => !!getPendingCheckIn());
+  const isOnline = useOnlineStatus();
   const [showCheckoutConfirm, setShowCheckoutConfirm] = useState(false);
   const [serverOffset, setServerOffset] = useState(0);
   const [displayTime, setDisplayTime] = useState(new Date());
@@ -132,6 +141,8 @@ export default function AttendancePage() {
       setServerTime(new Date(serverMs));
       // Acuan deteksi manipulasi jam selama sesi (performance.now monotonic).
       setTimeAnchor(serverMs);
+      // Persist agar absen offline memakai acuan jam server, bukan jam HP mentah.
+      saveServerOffset(offset);
     } catch (err) {
       console.error("Server time sync failed:", err);
     }
@@ -708,6 +719,75 @@ export default function AttendancePage() {
     return null;
   })();
 
+  // Kirim antrean absen offline. Dipanggil otomatis saat sinyal kembali,
+  // dan saat halaman dibuka. Server tetap yang memutuskan (batas 24 jam,
+  // jendela shift, radius, integritas waktu).
+  const flushOfflineQueue = useCallback(async () => {
+    const queued = getPendingCheckIn();
+    if (!queued || !user?.id) return;
+
+    try {
+      const payload = {
+        user_id: user.id,
+        date: queued.date,
+        clock_in_time: queued.recorded_at,
+        clock_out_time: null,
+        location_in: {
+          latitude: queued.latitude,
+          longitude: queued.longitude,
+          accuracy: queued.accuracy,
+          altitude: queued.altitude,
+          distance_from_puskesmas: queued.distance_from_puskesmas,
+          device_visitor_id: queued.device_visitor_id,
+          offline_recorded: true,
+        },
+        location_out: null,
+        selfie_in_url: null,
+        selfie_out_url: null,
+        attendance_status: "hadir",
+        shift_code: queued.shift_code,
+        is_late: false,
+        late_minutes: 0,
+        schedule_match: true,
+        recorded_at: queued.recorded_at,
+        offline_recorded: true,
+      };
+
+      const { data, error } = await supabase
+        .from("attendance")
+        .upsert(payload, { onConflict: "user_id,date" })
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      clearPendingCheckIn();
+      setOfflineQueued(false);
+      setTodayAttendance(data);
+      toast.success("Absen offline terkirim dan tercatat.", { position: "bottom-center" });
+      cancelCheckInReminder(new Date(data.clock_in_time), data.shift_code || "OT").catch(() => {});
+    } catch (err) {
+      // Ditolak server (bukan masalah jaringan) → jangan menggantung selamanya.
+      const msg = err?.message || "";
+      const isNetwork = /fetch|network|timeout|Failed to fetch/i.test(msg);
+      if (!isNetwork) {
+        clearPendingCheckIn();
+        setOfflineQueued(false);
+        toast.error("Absen offline tidak dapat diterima: " + msg, {
+          position: "bottom-center", autoClose: 9000,
+        });
+      }
+      // Bila masih masalah jaringan: biarkan di antrean, coba lagi nanti.
+    }
+  }, [user?.id]);
+
+  // Kirim ulang saat sinyal kembali.
+  useEffect(() => {
+    if (isOnline && offlineQueued) {
+      flushOfflineQueue();
+    }
+  }, [isOnline, offlineQueued, flushOfflineQueue]);
+
   const handleCheckIn = async () => {
     setError("");
     setSuccessMsg("");
@@ -808,9 +888,52 @@ export default function AttendancePage() {
 
       const deviceName = getDeviceInfoLite();
 
-      const { data: serverNow, error: timeErr } = await supabase.rpc("get_server_time");
-      if (timeErr) throw timeErr;
-      const now = new Date(serverNow);
+      // Ambil jam server. Bila gagal karena jaringan, absen disimpan ke
+      // antrean perangkat dan terkirim otomatis saat sinyal kembali —
+      // dengan recorded_at sebagai waktu kejadian (server yang menghormati).
+      let now = null;
+      try {
+        const { data: serverNow, error: timeErr } = await supabase.rpc("get_server_time");
+        if (timeErr) throw timeErr;
+        now = new Date(serverNow);
+      } catch {
+        // Tanpa offset tersimpan, jam perangkat belum terkalibrasi sama sekali
+        // → jangan mencatat absen dengan jam yang tidak bisa dipercaya.
+        const estimated = getEstimatedServerNow();
+        if (estimated === null) {
+          setError(
+            "Tidak ada koneksi dan jam server belum pernah tersinkron. " +
+            "Buka aplikasi sekali saat ada sinyal, lalu absen offline bisa dipakai."
+          );
+          setSaving(false);
+          return;
+        }
+        const queued = {
+          date: getWitaDateKey(new Date(estimated)),
+          recorded_at: new Date(estimated).toISOString(),
+          shift_code: shiftCode,
+          latitude: freshLoc.latitude,
+          longitude: freshLoc.longitude,
+          accuracy: freshLoc.accuracy,
+          altitude: freshLoc.altitude,
+          distance_from_puskesmas: serverCheck.distance,
+          device_visitor_id: deviceVisitorId,
+          device_name: deviceName,
+          queued_at: new Date().toISOString(),
+        };
+        if (!savePendingCheckIn(queued)) {
+          setError("Gagal menyimpan absen di perangkat. Penyimpanan penuh atau diblokir.");
+          setSaving(false);
+          return;
+        }
+        setOfflineQueued(true);
+        toast.info("Absen tersimpan di perangkat. Akan terkirim otomatis saat sinyal kembali.", {
+          position: "bottom-center",
+          autoClose: 5000,
+        });
+        setSaving(false);
+        return;
+      }
 
       const witaMs = now.getTime() + (8 * 60 * 60 * 1000);
       const witaDate = new Date(witaMs);
@@ -1064,6 +1187,50 @@ export default function AttendancePage() {
   return (
     <div className="fixed inset-0 z-10 top-[var(--header-h,0px)] lg:ml-[280px] overflow-hidden bg-slate-50">
       <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
+
+      {/* Banner status offline: absen tetap bisa, tersimpan di perangkat */}
+      {(!isOnline || offlineQueued) && (
+        <div
+          role="status"
+          className="fixed left-1/2 -translate-x-1/2 z-[70] w-[calc(100%-24px)] max-w-md"
+          style={{ top: "calc(env(safe-area-inset-top, 0px) + 8px)" }}
+        >
+          <div
+            className="flex items-start gap-2 rounded-2xl px-3.5 py-2.5"
+            style={{
+              background: offlineQueued ? "rgba(16,185,129,0.96)" : "rgba(245,158,11,0.96)",
+              color: "#fff", boxShadow: "0 2px 8px rgba(15,23,42,0.18)",
+            }}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 mt-0.5">
+              {offlineQueued
+                ? <><path d="M20 6L9 17l-5-5" /></>
+                : <><path d="M2 2l20 20" /><path d="M8.5 16.5a5 5 0 0 1 7 0" /><path d="M5 12.5a10 10 0 0 1 4-2.5" /><path d="M2 8.5a15 15 0 0 1 4-2.4" /></>}
+            </svg>
+            <div className="flex-1 min-w-0">
+              <p className="text-[11.5px] font-extrabold leading-snug m-0">
+                {offlineQueued ? "Absen tersimpan di perangkat" : "Mode offline"}
+              </p>
+              <p className="text-[10.5px] font-medium leading-snug m-0 mt-0.5" style={{ opacity: 0.92 }}>
+                {offlineQueued
+                  ? (isOnline ? "Mengirim ke server…" : "Akan terkirim otomatis saat sinyal kembali.")
+                  : "Absen masuk tetap bisa — tersimpan lalu terkirim saat sinyal kembali."}
+              </p>
+            </div>
+            {offlineQueued && isOnline && (
+              <button
+                type="button" onClick={flushOfflineQueue}
+                className="shrink-0 self-center rounded-full px-2.5 py-1 text-[10px] font-extrabold"
+                style={{ background: "rgba(255,255,255,0.22)", color: "#fff", border: "none", fontFamily: "inherit" }}
+              >
+                Kirim
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Ambient Glow Orbs */}
       <div className="absolute top-[-120px] right-[-80px] w-[300px] h-[300px] bg-[radial-gradient(circle,rgba(47,139,248,0.08)_0%,transparent_70%)] rounded-full pointer-events-none z-[1]"></div>
       <div className="absolute bottom-[-100px] left-[-60px] w-[250px] h-[250px] bg-[radial-gradient(circle,rgba(74,222,128,0.05)_0%,transparent_70%)] rounded-full pointer-events-none z-[1]"></div>
@@ -1251,6 +1418,12 @@ export default function AttendancePage() {
               windowRemaining={windowRemainingStr}
               windowNote={isCheckoutMode && overtimeExtendsDeadline ? `Batas pulang diperpanjang karena lembur disetujui sampai ${fmtJamTitik(overtimeEndAtMs)} WITA.` : null}
               rows={sheetRows}
+              checkInLabel={todayAttendance?.clock_in_time
+                ? fmtJamTitik(new Date(todayAttendance.clock_in_time).getTime()) + " WITA"
+                : null}
+              checkInStatus={todayAttendance?.clock_in_time
+                ? (todayAttendance.is_late ? `Terlambat ${todayAttendance.late_minutes || 0} menit` : "Tepat Waktu")
+                : "Belum absen"}
               checkOutLabel={todayAttendance?.clock_out_time
                 ? fmtJamTitik(new Date(todayAttendance.clock_out_time).getTime()) + " WITA"
                 : null}
