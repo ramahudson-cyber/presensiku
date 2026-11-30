@@ -62,7 +62,7 @@ export async function uploadLeaveAttachment(userId, file) {
 export async function getMyLeaveRequests(userId) {
   const { data, error } = await supabase
     .from("leave_requests")
-    .select("id, leave_type, start_date, end_date, total_days, reason, attachment_url, status, rejection_reason, created_at, reviewed_at")
+    .select("id, leave_type, start_date, end_date, total_days, reason, attachment_url, status, rejection_reason, created_at")
     .eq("user_id", userId)
     .order("created_at", { ascending: false })
     .limit(200);
@@ -74,7 +74,7 @@ export async function getMyLeaveRequests(userId) {
 export async function getLeaveRequests(status) {
   let query = supabase
     .from("leave_requests")
-    .select("id, leave_type, start_date, end_date, total_days, reason, attachment_url, status, rejection_reason, created_at, reviewed_at, profiles!leave_requests_user_id_fkey(full_name, username, department)")
+    .select("id, leave_type, start_date, end_date, total_days, reason, attachment_url, status, rejection_reason, created_at, profiles!leave_requests_user_id_fkey(full_name, username, department)")
     .order("created_at", { ascending: false })
     .limit(300);
 
