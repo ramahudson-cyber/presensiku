@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, useRef, useCallback } from "react";
 import { supabase } from "../lib/supabase";
+import { saveProfileCache, getProfileCache, clearProfileCache } from "../services/storageService";
 import { registerWebPush, attachWebPushGestureListener } from "../services/pushNotificationService";
 
 const PROFILE_TIMEOUT_MS = 12000;
@@ -72,10 +73,23 @@ export function AuthProvider({ children }) {
           if (error) throw error;
           if (!profile) throw new Error("Profil pengguna tidak ditemukan");
           setProfileError(null);
-          setUser({ ...nextSession.user, ...profile });
+          const merged = { ...nextSession.user, ...profile };
+          setUser(merged);
+          // Simpan agar saat offline berikutnya pegawai tetap bisa masuk.
+          saveProfileCache(merged);
         } catch (error) {
-          setProfileError(error);
-          setUser(null);
+          // Jaringan mati / timeout padahal sesi masih sah: pakai profil
+          // terakhir yang tersimpan supaya pegawai TIDAK terlempar ke /login
+          // dan absen offline tetap bisa dilakukan. Otorisasi data tetap di
+          // server (RLS) — cache hanya untuk tampilan.
+          const cached = getProfileCache(nextSession.user.id);
+          if (cached) {
+            setProfileError(null);
+            setUser(cached);
+          } else {
+            setProfileError(error);
+            setUser(null);
+          }
         }
       } else {
         setProfileError(null);
@@ -138,6 +152,8 @@ export function AuthProvider({ children }) {
         setUser(null);
         setProfileError(null);
         setLoading(false);
+        // Jangan tinggalkan profil akun lama di perangkat.
+        clearProfileCache();
         return;
       }
       applySession(nextSession, true);

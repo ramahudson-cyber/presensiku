@@ -20,6 +20,14 @@ export async function signIn(email, password) {
 }
 
 export async function signOut() {
+  // Bersihkan cache profil walau signOut jaringan gagal — jangan tinggalkan
+  // data akun lama di perangkat bila user memang ingin keluar.
+  try {
+    const { clearProfileCache } = await import("./storageService");
+    clearProfileCache();
+  } catch {
+    /* abaikan */
+  }
   const { error } = await supabase.auth.signOut();
   if (error) throw error;
 }
