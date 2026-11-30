@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Filter Pill — Dengan Terlambat</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 26px 16px 50px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #E8E9EF; color: #0f172a; }
+  .stage { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; }
+  .colhead { text-align: center; font-size: 10.5px; font-weight: 800; letter-spacing: .09em;
+    text-transform: uppercase; margin: 0 0 8px; }
+  .bad { color: #dc2626; } .good { color: #15803d; }
+  .phone { width: 375px; border-radius: 20px; overflow: hidden;
+    box-shadow: 0 2px 8px rgba(15,23,42,.08); background: #fff; }
+  .hero { background: linear-gradient(148deg,#2E76F6 0%,#2F8BF8 50%,#3F93FD 100%);
+    padding: 14px 0 26px; color: #fff; }
+  .hero .inner { padding: 0 16px; }
+  .hero b { font-size: 14px; font-weight: 800; display: block; text-align: center; margin-bottom: 12px; }
+  .search { background: #fff; border-radius: 999px; padding: 11px 15px; display: flex;
+    align-items: center; gap: 9px; font-size: 13px; color: #94A3B8; font-weight: 600; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px 4px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; border-radius: 999px; padding: 6px 16px; font-size: 12px; font-weight: 700;
+    background: rgba(255,255,255,.16); color: #fff; white-space: nowrap; border: none; font-family: inherit; }
+  .chip.on { background: #fff; color: #1F74E0; }
+
+  .sheet { position: relative; margin-top: -22px; border-radius: 22px 22px 0 0; background: #fff;
+    min-height: 300px; padding: 0 0 20px; }
+  .monthpill { position: absolute; left: 50%; transform: translateX(-50%); top: -17px;
+    background: #fff; border-radius: 999px; padding: 8px 18px; display: flex; align-items: center;
+    gap: 7px; font-size: 12.5px; font-weight: 800; box-shadow: 0 2px 8px rgba(15,23,42,.1); z-index: 5; }
+  .list { padding: 26px 0 0; }
+  .row { display: flex; align-items: center; gap: 11px; padding: 13px 16px; border-bottom: 1px solid #F1F5F9; }
+  .dt { width: 34px; text-align: center; flex: none; line-height: 1.15; }
+  .dt span { display: block; font-size: 9.5px; font-weight: 600; color: #94A3B8; }
+  .dt b { display: block; font-size: 16px; font-weight: 800; color: #0F172A; margin: 2px 0; letter-spacing: -.02em; }
+  .vr { width: 1px; align-self: stretch; background: #E9EEF6; flex: none; }
+  .ic { width: 27px; height: 27px; border-radius: 999px; flex: none; display: grid; place-items: center;
+    color: #fff; font-size: 12px; font-weight: 800; }
+  .mid { flex: 1; min-width: 0; }
+  .mid b { display: block; font-size: 13px; font-weight: 800; line-height: 1.25; }
+  .mid span { display: block; font-size: 11px; font-weight: 600; color: #94A3B8; margin-top: 2px; }
+  .bdg { padding: 4px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 700; white-space: nowrap; flex: none; }
+  .chevr { color: #94A3B8; font-size: 14px; flex: none; }
+  .empty { padding: 30px 20px; text-align: center; font-size: 12px; color: #94A3B8; font-weight: 600; }
+
+  .note { max-width: 820px; margin: 22px auto 0; font-size: 11.5px; line-height: 1.75;
+    color: #475569; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; }
+  .note b { color: #0f172a; }
+  code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-size: 10.5px; }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- SEBELUM -->
+  <div>
+    <p class="colhead bad">Sebelum — 5 pill</p>
+    <div class="phone">
+      <div class="hero">
+        <div class="inner">
+          <b>Riwayat Absensi</b>
+          <div class="search">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            Cari tanggal atau status…
+          </div>
+        </div>
+        <div class="chips">
+          <button class="chip on">Semua</button>
+          <button class="chip">Hadir</button>
+          <button class="chip">Izin</button>
+          <button class="chip">Sakit</button>
+          <button class="chip">Alpha</button>
+        </div>
+      </div>
+      <div class="sheet">
+        <div class="monthpill">🗓 November 2026 ⌄</div>
+        <div class="list">
+          <div class="row">
+            <div class="dt"><span>Min</span><b>29</b><span>Nov</span></div>
+            <div class="vr"></div>
+            <div class="ic" style="background:#2F8BF8">✓</div>
+            <div class="mid"><b>Koreksi</b><span>– – –</span></div>
+            <span class="bdg" style="background:rgba(47,139,248,.12);color:#2F8BF8">Koreksi</span>
+            <span class="chevr">›</span>
+          </div>
+          <div class="row">
+            <div class="dt"><span>Min</span><b>22</b><span>Nov</span></div>
+            <div class="vr"></div>
+            <div class="ic" style="background:#F59E0B">⏱</div>
+            <div class="mid"><b>Terlambat</b><span>09.52 – –</span></div>
+            <span class="bdg" style="background:rgba(245,158,11,.14);color:#D97706">Terlambat 4 menit</span>
+            <span class="chevr">›</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SESUDAH -->
+  <div>
+    <p class="colhead good">Sesudah — 6 pill, Terlambat bisa disaring</p>
+    <div class="phone">
+      <div class="hero">
+        <div class="inner">
+          <b>Riwayat Absensi</b>
+          <div class="search">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            Cari tanggal atau status…
+          </div>
+        </div>
+        <div class="chips">
+          <button class="chip">Semua</button>
+          <button class="chip">Hadir</button>
+          <button class="chip on">Terlambat</button>
+          <button class="chip">Izin</button>
+          <button class="chip">Sakit</button>
+          <button class="chip">Alpha</button>
+        </div>
+      </div>
+      <div class="sheet">
+        <div class="monthpill">🗓 November 2026 ⌄</div>
+        <div class="list">
+          <div class="row">
+            <div class="dt"><span>Min</span><b>22</b><span>Nov</span></div>
+            <div class="vr"></div>
+            <div class="ic" style="background:#F59E0B">⏱</div>
+            <div class="mid"><b>Terlambat</b><span>09.52 – –</span></div>
+            <span class="bdg" style="background:rgba(245,158,11,.14);color:#D97706">Terlambat 4 menit</span>
+            <span class="chevr">›</span>
+          </div>
+          <div class="empty">Hanya baris terlambat yang tampil</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="note">
+  <b>Yang berubah:</b> pill <b>Terlambat</b> ditambahkan sebagai filter mandiri.<br>
+  <b>Perilaku filter Hadir ikut diperbaiki:</b> sebelumnya <code>Hadir: ["hadir", "terlambat"]</code> — memilih "Hadir" juga menampilkan baris terlambat, jadi tidak ada cara menyaring keterlambatan saja. Sekarang <code>Hadir: ["hadir"]</code> dan <code>Terlambat: ["terlambat"]</code>.<br>
+  <b>Chip bisa digulir horizontal</b> (<code>overflow-x-auto</code> sudah ada), jadi 6 pill muat di layar sempit.
+</div>
+</body>
+</html>

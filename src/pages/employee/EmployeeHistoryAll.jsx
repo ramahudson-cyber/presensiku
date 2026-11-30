@@ -26,7 +26,7 @@ import { Search } from "lucide-react";
 const MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni",
   "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 
-const FILTERS = ["Semua", "Hadir", "Izin", "Sakit", "Alpha"];
+const FILTERS = ["Semua", "Hadir", "Terlambat", "Izin", "Sakit", "Alpha"];
 
 /** Turunkan baris alpha (jadwal kerja lewat tanpa absen) — sama dengan EmployeeHistory. */
 function deriveAlphaRows(attRows, schedules, shiftDefinitions, serverNow, userId) {
@@ -193,7 +193,9 @@ export default function EmployeeHistoryAll() {
   }, [history, schedList, shiftDefs]);
 
   const filtered = useMemo(() => {
-    const map = { Hadir: ["hadir", "terlambat"], Izin: ["izin"], Sakit: ["sakit"], Alpha: ["alpha"] };
+    // Terlambat dipisah dari Hadir: sebelumnya filter 'Hadir' ikut menampilkan
+    // baris terlambat, sehingga tidak ada cara menyaring keterlambatan saja.
+    const map = { Hadir: ["hadir"], Terlambat: ["terlambat"], Izin: ["izin"], Sakit: ["sakit"], Alpha: ["alpha"] };
     const keys = map[filter] || [];
     const q = searchQ.trim().toLowerCase();
     return rows.filter((r) => {
