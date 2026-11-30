@@ -184,6 +184,22 @@ export async function cancelMySanggahan(id) {
   if (error) throw error;
 }
 
+// Edit alasan/lampiran sanggahan yang masih pending (milik sendiri).
+// Jenis & tanggal sengaja tidak bisa diubah — keduanya menentukan apa yang
+// diubah review_sanggahan saat admin menyetujui.
+export async function updateMySanggahan(id, { reason, attachmentUrl = null }) {
+  if (!id) throw new Error("Koreksi tidak ditemukan");
+  if (!reason?.trim()) throw new Error("Alasan wajib diisi");
+  const { data, error } = await supabase.rpc("update_sanggahan", {
+    p_sanggahan_id: id,
+    p_reason: reason.trim(),
+    p_attachment_url: attachmentUrl,
+  });
+  if (error) throw error;
+  if (!data?.success) throw new Error(data?.error || "Gagal memperbarui koreksi");
+  return data;
+}
+
 // Upload foto bukti ke bucket 'sanggahan' (folder per user)
 export async function uploadSanggahanEvidence(userId, file) {
   // Kompres dulu (maks 1024px, JPEG q0.75): foto kamera 2 MB biasanya turun

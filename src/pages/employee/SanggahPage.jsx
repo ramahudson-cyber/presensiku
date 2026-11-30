@@ -6,7 +6,7 @@ import { supabase } from "../../lib/supabase";
 import { Loader2 } from "lucide-react";
 import {
   getMyDisputableAttendance, getMySanggahan, createSanggahan, cancelMySanggahan,
-  uploadSanggahanEvidence, getAttendanceByDate,
+  uploadSanggahanEvidence, getAttendanceByDate, updateMySanggahan,
 } from "../../services/sanggahService";
 import usePullToRefresh from "../../hooks/usePullToRefresh";
 import PullToRefreshIndicator from "../../components/PullToRefreshIndicator";
@@ -172,6 +172,11 @@ export default function SanggahPage() {
   const [submitting, setSubmitting] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [successOpen, setSuccessOpen] = useState(false);
+  // Edit koreksi pending: baris yang sedang diedit (null = modal tertutup)
+  const [editRow, setEditRow] = useState(null);
+  const [editReason, setEditReason] = useState("");
+  const [editFile, setEditFile] = useState(null);
+  const [editSaving, setEditSaving] = useState(false);
   const [shiftNames, setShiftNames] = useState({});
   const disputableRef = useRef([]);
   const rootRef = useRef(null);
@@ -299,6 +304,42 @@ export default function SanggahPage() {
       await load();
     } catch (err) {
       toast.error(err.message || "Gagal membatalkan", { position: "bottom-center" });
+    }
+  };
+
+  // Buka modal edit dari kartu riwayat (hanya untuk status pending)
+  const openEdit = (row) => {
+    setEditRow(row);
+    setEditReason(row.reason || "");
+    setEditFile(null);
+  };
+  const closeEdit = () => {
+    setEditRow(null);
+    setEditReason("");
+    setEditFile(null);
+  };
+  const onPickEditFile = (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    if (f.size > 2 * 1024 * 1024) { toast.warning("Ukuran foto melebihi 2MB", { position: "bottom-center" }); e.target.value = ""; return; }
+    setEditFile(f);
+  };
+  const handleSaveEdit = async () => {
+    if (!editReason.trim()) {
+      toast.warning("Alasan wajib diisi", { position: "bottom-center" });
+      return;
+    }
+    setEditSaving(true);
+    try {
+      const attachmentUrl = editFile ? await uploadSanggahanEvidence(user.id, editFile) : null;
+      await updateMySanggahan(editRow.id, { reason: editReason, attachmentUrl });
+      toast.success("Koreksi diperbarui", { position: "bottom-center" });
+      closeEdit();
+      await load();
+    } catch (err) {
+      toast.error(err.message || "Gagal memperbarui koreksi", { position: "bottom-center" });
+    } finally {
+      setEditSaving(false);
     }
   };
 
@@ -666,13 +707,23 @@ export default function SanggahPage() {
                       </span>
 
                       {s.status === "pending" && (
-                        <button
-                          type="button" onClick={() => handleCancel(s.id)}
-                          className="shrink-0 text-[10px] font-bold rounded-full px-2.5 py-1 transition-colors duration-200"
-                          style={{ fontFamily: "inherit", cursor: "pointer", background: "rgba(239,68,68,0.06)", border: "1px solid rgba(239,68,68,0.2)", color: "#DC2626" }}
-                        >
-                          Batalkan
-                        </button>
+                        <>
+                          <button
+                            type="button" onClick={() => openEdit(s)}
+                            aria-label="Edit koreksi"
+                            className="shrink-0 text-[10px] font-bold rounded-full px-2.5 py-1 transition-colors duration-200"
+                            style={{ fontFamily: "inherit", cursor: "pointer", background: "rgba(47,139,248,0.07)", border: "1px solid rgba(47,139,248,0.25)", color: T.blueDeep }}
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button" onClick={() => handleCancel(s.id)}
+                            className="shrink-0 text-[10px] font-bold rounded-full px-2.5 py-1 transition-colors duration-200"
+                            style={{ fontFamily: "inherit", cursor: "pointer", background: "rgba(239,68,68,0.06)", border: "1px solid rgba(239,68,68,0.2)", color: "#DC2626" }}
+                          >
+                            Batalkan
+                          </button>
+                        </>
                       )}
                     </div>
                   </div>
@@ -848,6 +899,107 @@ export default function SanggahPage() {
         </>
       )}
       </div>
+
+      {/* ═══ Modal edit koreksi pending ═══ */}
+      {editRow && (
+        <>
+          <div className="fixed inset-0 z-50" style={{ background: "rgba(15,23,42,0.46)" }} onClick={closeEdit} aria-hidden="true" />
+          <div
+            role="dialog" aria-modal="true" aria-labelledby="edit-koreksi-title"
+            className="fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-md flex flex-col overflow-hidden"
+            style={{ maxHeight: "92dvh", background: "#FFFFFF", borderRadius: "28px 28px 0 0", boxShadow: "0 2px 4px rgba(0,0,0,0.04)" }}
+          >
+            <div className="flex justify-center pt-2.5 pb-1 cursor-pointer" onClick={closeEdit} aria-hidden="true">
+              <span className="rounded-full" style={{ width: 44, height: 5, background: "#E2E8F0" }} />
+            </div>
+
+            <header className="flex items-center gap-3 px-5" style={{ paddingTop: 6, paddingBottom: 14 }}>
+              <div className="flex-1 min-w-0">
+                <h2 id="edit-koreksi-title" className="m-0 text-[17px] font-extrabold" style={{ letterSpacing: "-0.02em", color: T.text }}>
+                  Edit Koreksi
+                </h2>
+                <p className="text-[11.5px] mt-1 m-0" style={{ color: T.textMuted }}>
+                  {jenisRiwayatLabel(editRow.jenis)} · {fmtDateMeta(editRow.tanggal)}
+                </p>
+              </div>
+              <button
+                type="button" onClick={closeEdit} aria-label="Tutup"
+                className="w-[34px] h-[34px] flex-none rounded-full flex items-center justify-center border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#F1F5F9] transition-colors"
+                style={{ color: T.textSec }}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6 6l12 12" /><path d="M18 6 6 18" /></svg>
+              </button>
+            </header>
+            <div className="flex-none h-px" style={{ background: T.div }} />
+
+            <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4" style={{ overscrollBehavior: "contain" }}>
+              {/* Alasan */}
+              <SecHead title="Alasan Koreksi" />
+              <div
+                className="rounded-[18px] p-3.5 transition-colors duration-200 focus-within:border-[rgba(47,139,248,0.5)]"
+                style={{ background: T.surface, border: `1px solid ${T.border}`, boxShadow: T.shadow }}
+              >
+                <textarea
+                  value={editReason}
+                  onChange={(e) => setEditReason(e.target.value)}
+                  maxLength={500}
+                  rows={4}
+                  placeholder="Jelaskan alasan Anda dengan jelas..."
+                  className="w-full border-none outline-none resize-none bg-transparent text-[12.5px]"
+                  style={{ fontFamily: "inherit", color: T.text, lineHeight: 1.6, minHeight: 84 }}
+                />
+                <div className="text-right text-[10px] font-bold" style={{ color: T.textMuted }}>{editReason.length}/500</div>
+              </div>
+
+              {/* Lampiran */}
+              <div className="mt-4">
+                <SecHead title="Lampiran Bukti" />
+                {editRow.attachment_url && (
+                  <p className="text-[10.5px] mb-2 m-0" style={{ color: T.textMuted }}>
+                    Lampiran saat ini:{" "}
+                    <a href={editRow.attachment_url} target="_blank" rel="noreferrer" className="font-bold" style={{ color: T.blue, textDecoration: "none" }}>
+                      {attachmentFileName(editRow.attachment_url)}
+                    </a>
+                  </p>
+                )}
+                <label
+                  className="flex flex-col items-center text-center gap-1.5 w-full px-4 py-[18px] rounded-[18px] cursor-pointer transition-all duration-200 hover:opacity-90"
+                  style={{ border: "2px dashed rgba(47,139,248,0.35)", background: "rgba(47,139,248,0.045)" }}
+                >
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={T.blue} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24" /><path d="M12 12v9" /><path d="m16 16-4-4-4 4" /></svg>
+                  <b className="text-xs font-extrabold max-w-full truncate" style={{ color: T.blue }}>
+                    {editFile ? editFile.name : "Tap untuk ganti lampiran"}
+                  </b>
+                  <span className="text-[10.5px] font-medium" style={{ color: T.textSec, lineHeight: 1.5 }}>
+                    {editRow.attachment_url ? "Biarkan kosong bila tidak ingin mengganti" : "Opsional (JPG, PNG · maks 2MB)"}
+                  </span>
+                  <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={onPickEditFile} />
+                </label>
+              </div>
+
+              <div className="flex items-start gap-2.5 rounded-2xl p-3.5 mt-4" style={{ background: "rgba(47,139,248,0.07)", border: "1px solid rgba(47,139,248,0.16)", color: "#1D4E86" }}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 mt-0.5"><circle cx="12" cy="12" r="9" /><path d="M12 11v5" /><path d="M12 8h.01" /></svg>
+                <p className="text-[10.5px] font-medium m-0" style={{ lineHeight: 1.6 }}>
+                  Jenis koreksi dan tanggal tidak dapat diubah. Bila salah, batalkan lalu ajukan ulang.
+                </p>
+              </div>
+            </div>
+
+            <footer className="flex-none px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+16px)]" style={{ borderTop: `1px solid ${T.div}` }}>
+              <button
+                type="button" onClick={handleSaveEdit} disabled={editSaving}
+                className="w-full border-none rounded-full py-[15px] text-sm font-extrabold text-white flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98]"
+                style={{
+                  background: "linear-gradient(135deg, #2F8BF8, #1F74E0)", fontFamily: "inherit",
+                  cursor: editSaving ? "wait" : "pointer", opacity: editSaving ? 0.75 : 1,
+                }}
+              >
+                {editSaving ? <><Loader2 size={15} className="animate-spin" /> Menyimpan...</> : "Simpan Perubahan"}
+              </button>
+            </footer>
+          </div>
+        </>
+      )}
     </div>
   );
 }
