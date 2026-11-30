@@ -535,7 +535,8 @@ export default function SanggahanPage() {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* Modal: admin sanggahkan pegawai — tema terang sesuai layout admin */}
