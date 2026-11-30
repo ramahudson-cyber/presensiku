@@ -159,22 +159,8 @@ WHERE pl.user_id = otf.user_id
   AND pl.organization_id = otf.organization_id
   AND pl.period_month = otf.period;
 
--- Slip yang lemburnya semua hangus: pastikan kolom bayar tetap 0
-UPDATE public.payroll_lines pl
-SET overtime_hours = 0, overtime_amount = 0
-WHERE NOT EXISTS (
-  SELECT 1 FROM public.overtime_requests ot
-  WHERE ot.user_id = pl.user_id
-    AND ot.organization_id = pl.organization_id
-    AND ot.status = 'approved'
-    AND date_trunc('month', ot.date)::date = pl.period_month
-    AND EXISTS (
-      SELECT 1 FROM public.attendance ca
-      WHERE ca.user_id = ot.user_id
-        AND ca.date = CASE WHEN ot.end_time::time <= ot.start_time::time
-                           THEN ot.date + 1 ELSE ot.date END
-        AND ca.clock_out_time IS NOT NULL
-    )
-);
+-- Catatan: TIDAK ada blok yang memaksa overtime_amount = 0. Kolom bayar
+-- sepenuhnya dihitung oleh upsert_payroll_line; menimpanya di sini pernah
+-- menghapus pembayaran sah dan membuat slip tidak sinkron dengan RPC.
 
 NOTIFY pgrst, 'reload schema';
