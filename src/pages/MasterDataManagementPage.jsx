@@ -1,14 +1,19 @@
 import { useState, useEffect } from "react";
 import { MasterService } from "../services/masterService";
+import { useAuth } from "../context/AuthContext";
 import { Pencil, Trash2, Plus, X } from "lucide-react";
 
 const SECTIONS = [
   { key: "positions", label: "Jabatan", icon: "💼" },
-  { key: "roles", label: "Role", icon: "🔑" },
+  { key: "roles", label: "Role", icon: "🔑", platformOnly: true },
   { key: "statuses", label: "Status Kepegawaian", icon: "📋" },
 ];
 
 export default function MasterDataManagementPage() {
+  const { user } = useAuth();
+  const organizationId = user?.active_org_override || user?.organization_id;
+  const isPlatformAdmin = user?.role === "super_admin";
+  const sections = SECTIONS.filter((s) => !s.platformOnly || isPlatformAdmin);
   const [data, setData] = useState({ positions: [], roles: [], statuses: [] });
   const [editItem, setEditItem] = useState(null); // { type, id, name }
   const [newName, setNewName] = useState("");
@@ -26,9 +31,9 @@ export default function MasterDataManagementPage() {
 
   const handleAdd = async (type) => {
     if (!newName.trim()) return;
-    if (type === "position") await MasterService.addPosition(newName.trim());
+    if (type === "position") await MasterService.addPosition(newName.trim(), organizationId);
     if (type === "role") await MasterService.addRole(newName.trim());
-    if (type === "status") await MasterService.addStatus(newName.trim());
+    if (type === "status") await MasterService.addStatus(newName.trim(), organizationId);
     setNewName("");
     loadData();
   };
@@ -53,10 +58,10 @@ export default function MasterDataManagementPage() {
   return (
     <div className="p-6 text-white max-w-3xl mx-auto">
       <h1 className="text-2xl font-bold mb-2">Kelola Master Data</h1>
-      <p className="text-slate-mist text-sm mb-6">Tambah, edit, atau hapus Jabatan, Role, dan Status Kepegawaian</p>
+      <p className="text-slate-mist text-sm mb-6">Tambah, edit, atau hapus Jabatan dan Status Kepegawaian instansi Anda. Data bawaan berlaku untuk semua instansi.</p>
 
       <div className="space-y-8">
-        {SECTIONS.map((section) => {
+        {sections.map((section) => {
           const items = data[section.key] || [];
           const type = section.key === "positions" ? "position" : section.key === "roles" ? "role" : "status";
 
@@ -75,7 +80,9 @@ export default function MasterDataManagementPage() {
                 {items.length === 0 ? (
                   <li className="px-5 py-8 text-center text-slate-mist text-sm">Belum ada data</li>
                 ) : (
-                  items.map((item) => (
+                  items.map((item) => {
+                    const canEdit = isPlatformAdmin || item.organization_id === organizationId;
+                    return (
                     <li key={item.id} className="flex items-center justify-between px-5 py-3 hover:bg-white/[0.03]">
                       {editItem?.id === item.id && editItem?.type === type ? (
                         <div className="flex items-center gap-2 flex-1">
@@ -92,20 +99,23 @@ export default function MasterDataManagementPage() {
                       ) : (
                         <>
                           <span className="text-sm font-medium">{item.name}</span>
-                          <div className="flex items-center gap-1">
-                            <button onClick={() => setEditItem({ type, id: item.id, name: item.name })}
-                              className="p-1.5 text-sky-300 hover:bg-sky-500/15 rounded-lg transition-all" title="Edit">
-                              <Pencil size={14} />
-                            </button>
-                            <button onClick={() => handleDelete(type, item.id)}
-                              className="p-1.5 text-rose-300 hover:bg-rose-500/15 rounded-lg transition-all" title="Hapus">
-                              <Trash2 size={14} />
-                            </button>
-                          </div>
+                          {canEdit && (
+                            <div className="flex items-center gap-1">
+                              <button onClick={() => setEditItem({ type, id: item.id, name: item.name })}
+                                className="p-1.5 text-sky-300 hover:bg-sky-500/15 rounded-lg transition-all" title="Edit">
+                                <Pencil size={14} />
+                              </button>
+                              <button onClick={() => handleDelete(type, item.id)}
+                                className="p-1.5 text-rose-300 hover:bg-rose-500/15 rounded-lg transition-all" title="Hapus">
+                                <Trash2 size={14} />
+                              </button>
+                            </div>
+                          )}
                         </>
                       )}
                     </li>
-                  ))
+                    );
+                  })
                 )}
               </ul>
 

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="id" data-zcode-design>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview — Master Data Jabatan &amp; Status per Instansi</title>
+<style>
+  :root{
+    --ink:#0F172A; --sec:#475569; --muted:#64748B;
+    --brand:#2F8BF8; --deep:#1F74E0; --line:#E2E8F0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Urbanist',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:radial-gradient(880px 420px at 8% -10%, #E6EFFF 0%, rgba(230,239,255,0) 62%), #EDF2F9;
+    padding:34px 20px 64px;min-height:100%;
+  }
+  .wrap{max-width:1120px;margin:0 auto;min-width:0}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#1E3A8A;background:#E0ECFF;border:1px solid #BFDBFE;border-radius:999px;padding:5px 12px}
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 3px rgba(47,139,248,.18)}
+  h1{font-size:clamp(1.34rem,2.4vw,1.68rem);font-weight:800;letter-spacing:-.03em;line-height:1.35;margin-top:14px}
+  .lead{max-width:78ch;margin-top:10px;font-size:.94rem;line-height:1.7;color:#54657D}
+  .lead b{color:#1E2A3D}
+
+  .stage{display:flex;flex-wrap:wrap;gap:26px;margin-top:28px;align-items:flex-start}
+  .phone{width:360px;max-width:100%;border-radius:32px;overflow:hidden;background:#F4F2FB;box-shadow:0 20px 50px -24px rgba(15,23,42,.4);border:1px solid rgba(15,23,42,.06)}
+  .appbar{display:flex;align-items:center;gap:10px;padding:14px 16px;background:linear-gradient(135deg,#2F8BF8,#1F74E0);color:#fff}
+  .appbar .bk{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:none}
+  .appbar .bk svg{width:17px;height:17px;stroke:#fff;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .appbar .t{font-size:17px;font-weight:800}
+  .orgtag{font-size:12px;font-weight:800;background:rgba(255,255,255,.18);border-radius:999px;padding:4px 9px;margin-left:auto}
+
+  .tabs{display:flex;gap:6px;overflow:hidden;padding:12px 14px 6px}
+  .tab{flex:none;font-size:12px;font-weight:700;color:#475569;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 11px}
+  .tab.on{color:#fff;background:var(--deep);border-color:var(--deep)}
+
+  .body{padding:12px 14px 22px;min-height:520px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden}
+  .chead{padding:12px 14px;border-bottom:1px solid #F1F5F9;display:flex;align-items:center;justify-content:space-between}
+  .chead h2{font-size:14px;font-weight:800;color:#0F172A}
+  .chead span{font-size:12px;font-weight:700;color:#64748B}
+  .row{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #F1F5F9;gap:8px}
+  .nm{display:flex;align-items:center;gap:7px;min-width:0}
+  .nm b{font-size:13px;font-weight:700;color:#1E293B;line-height:1.4}
+  .tag{flex:none;font-size:12px;font-weight:800;border-radius:6px;padding:2px 6px;line-height:1.4}
+  .tag.bawaan{background:#EEF2FF;color:#3730A3}
+  .tag.custom{background:#DCFCE7;color:#166534}
+  .act{display:flex;gap:2px;flex:none}
+  .act i{width:25px;height:25px;border-radius:7px;background:#F1F5F9;display:grid;place-items:center;font-style:normal;color:#475569}
+  .act i svg{width:13px;height:13px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .add{display:flex;gap:6px;padding:10px 14px}
+  .add input{flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;padding:7px 9px;font:inherit;font-size:12px;color:#0F172A;background:#fff}
+  .add button{flex:none;border:0;border-radius:9px;padding:7px 10px;font:inherit;font-size:12px;font-weight:800;color:#fff;background:var(--deep);cursor:pointer}
+
+  .notes{flex:1;min-width:300px;max-width:560px}
+  .notes .k{font-size:12.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#64748B}
+  .notes h2{font-size:1.08rem;font-weight:800;letter-spacing:-.02em;margin-top:8px;color:#0F172A;line-height:1.4}
+  .notes ul{list-style:none;margin-top:14px;display:grid;gap:11px}
+  .notes li{display:flex;gap:10px;align-items:flex-start;font-size:.9rem;line-height:1.68;color:#4A5A70}
+  .notes li .n{width:21px;height:21px;border-radius:7px;background:#fff;border:1px solid #E2E8F0;display:grid;place-items:center;flex:none;font-size:12px;font-weight:800;color:#1E3A8A;margin-top:1px}
+  .notes li b{color:#0F172A}
+  .divider{height:1px;background:#E2E8F0;margin:18px 0}
+  .cmp{display:grid;gap:8px;margin-top:8px}
+  .cmp .r{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:7px 0;border-bottom:1px solid #EDF1F7;line-height:1.4}
+  .cmp .r span{color:#64748B;font-weight:700}
+  .cmp .r b{font-weight:800;color:#0F172A}
+  .cap{font-size:14px;font-weight:800;color:#334155;text-align:center;margin-top:12px;line-height:1.5}
+  .cap span{color:#64748B;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="eyebrow"><span class="dot"></span>Preview · Pengaturan</span>
+  <h1>Jabatan &amp; Status Custom per Instansi</h1>
+  <p class="lead">
+    Admin instansi kini punya tab <b>Master Data</b> untuk membuat Jabatan dan Status Kepegawaian sendiri.
+    Baris yang dibuat di instansi A <b>hanya tampil di A</b>; data bawaan (biru) tetap tampil di semua instansi.
+    Role tidak bisa diubah admin instansi.
+  </p>
+
+  <div class="stage">
+    <div>
+      <div class="phone">
+        <div class="appbar">
+          <span class="bk"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></span>
+          <span class="t">Pengaturan</span>
+          <span class="orgtag">Instansi A</span>
+        </div>
+        <div class="tabs">
+          <span class="tab">Lokasi</span><span class="tab">Kelola Shift</span><span class="tab">User</span><span class="tab on">Master Data</span>
+        </div>
+        <div class="body">
+          <div class="card">
+            <div class="chead"><h2>Jabatan</h2><span>4 item</span></div>
+            <div class="row"><span class="nm"><b>Kepala Puskesmas</b><span class="tag bawaan">Bawaan</span></span></div>
+            <div class="row"><span class="nm"><b>Perawat</b><span class="tag bawaan">Bawaan</span></span></div>
+            <div class="row"><span class="nm"><b>Staf Administrasi A</b><span class="tag custom">Instansi A</span></span>
+              <span class="act"><i><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></i></span>
+            </div>
+            <div class="row"><span class="nm"><b>Bidan Desa A</b><span class="tag custom">Instansi A</span></span>
+              <span class="act"><i><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></i></span>
+            </div>
+            <div class="add"><input placeholder="Tambah Jabatan baru..."><button>Tambah</button></div>
+          </div>
+          <div class="card">
+            <div class="chead"><h2>Status Kepegawaian</h2><span>4 item</span></div>
+            <div class="row"><span class="nm"><b>PNS</b><span class="tag bawaan">Bawaan</span></span></div>
+            <div class="row"><span class="nm"><b>Honorer</b><span class="tag bawaan">Bawaan</span></span></div>
+            <div class="row"><span class="nm"><b>PPPK A</b><span class="tag custom">Instansi A</span></span>
+              <span class="act"><i><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></i></span>
+            </div>
+            <div class="add"><input placeholder="Tambah Status Kepegawaian baru..."><button>Tambah</button></div>
+          </div>
+        </div>
+      </div>
+      <p class="cap">INSTANSI A — <span>bisa kelola jabatan &amp; status sendiri</span></p>
+    </div>
+
+    <div>
+      <div class="phone">
+        <div class="appbar">
+          <span class="bk"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></span>
+          <span class="t">Pengaturan</span>
+          <span class="orgtag">Instansi B</span>
+        </div>
+        <div class="tabs">
+          <span class="tab">Lokasi</span><span class="tab">Kelola Shift</span><span class="tab">User</span><span class="tab on">Master Data</span>
+        </div>
+        <div class="body">
+          <div class="card">
+            <div class="chead"><h2>Jabatan</h2><span>3 item</span></div>
+            <div class="row"><span class="nm"><b>Kepala Puskesmas</b><span class="tag bawaan">Bawaan</span></span></div>
+            <div class="row"><span class="nm"><b>Perawat</b><span class="tag bawaan">Bawaan</span></span></div>
+            <div class="row"><span class="nm"><b>Kader Kesehatan B</b><span class="tag custom">Instansi B</span></span>
+              <span class="act"><i><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></i></span>
+            </div>
+            <div class="add"><input placeholder="Tambah Jabatan baru..."><button>Tambah</button></div>
+          </div>
+          <div class="card">
+            <div class="chead"><h2>Status Kepegawaian</h2><span>2 item</span></div>
+            <div class="row"><span class="nm"><b>PNS</b><span class="tag bawaan">Bawaan</span></span></div>
+            <div class="row"><span class="nm"><b>Honorer</b><span class="tag bawaan">Bawaan</span></span></div>
+            <div class="add"><input placeholder="Tambah Status Kepegawaian baru..."><button>Tambah</button></div>
+          </div>
+        </div>
+      </div>
+      <p class="cap">INSTANSI B — <span>tidak melihat jabatan &amp; status milik A</span></p>
+    </div>
+
+    <aside class="notes">
+      <div class="k">Yang berubah</div>
+      <h2>Isolasi penuh antar instansi</h2>
+      <ul>
+        <li><span class="n">1</span><span><b>Tab Master Data dibuka untuk admin instansi.</b> Sebelumnya hanya super_admin yang melihatnya.</span></li>
+        <li><span class="n">2</span><span><b>Jabatan &amp; Status ditulis dengan organization_id pembuatnya.</b> RLS membatasi: instansi A hanya melihat baris A + bawaan.</span></li>
+        <li><span class="n">3</span><span><b>Data bawaan tetap bersama.</b> Baris lama (organization_id NULL) tampil di semua instansi dan <b>tidak bisa diedit/hapus admin</b> — tombolnya disembunyikan.</span></li>
+        <li><span class="n">4</span><span><b>Role tetap super_admin saja.</b> Bagian Role disembunyikan dari admin instansi — tidak bisa menyisipkan role super_admin.</span></li>
+        <li><span class="n">5</span><span><b>Form Tambah Pegawai otomatis mengikuti.</b> Dropdown Jabatan/Status memakai query yang sama — jadi daftar per instansi langsung terbaca.</span></li>
+      </ul>
+
+      <div class="divider"></div>
+      <div class="k">Perbandingan</div>
+      <div class="cmp">
+        <div class="r"><span>Sebelum</span><b>Semua instansi lihat daftar yang sama</b></div>
+        <div class="r"><span>Sekarang</span><b>Daftar custom hanya di instansi pembuat</b></div>
+        <div class="r"><span>Data bawaan</span><b>Tetap tampil di semua, tidak bisa diubah admin</b></div>
+        <div class="r"><span>Role</span><b>Hanya super_admin (tidak berubah)</b></div>
+      </div>
+    </aside>
+  </div>
+</div>
+</body>
+</html>

@@ -1675,11 +1675,9 @@ if (!["super_admin", "admin", "admin_puskesmas"].includes(user?.role)) {
     { id: "approval", label: "Approval Device", icon: Smartphone },
     { id: "audit", label: "Audit Log", icon: Activity },
     { id: "modul", label: "Modul", icon: Package },
-    // Master Data (tambah/rename role) hanya untuk super_admin —
-    // admin instansi bisa selipkan role super_admin lewat sini.
-    ...(user?.role === "super_admin"
-      ? [{ id: "master-data", label: "Master Data", icon: Briefcase }]
-      : []),
+    // Master Data: admin instansi kelola jabatan & status sendiri;
+    // bagian Role tetap hanya untuk super_admin (di dalam komponen).
+    { id: "master-data", label: "Master Data", icon: Briefcase },
   ];
 
   const renderTab = () => {
@@ -1721,7 +1719,7 @@ if (!["super_admin", "admin", "admin_puskesmas"].includes(user?.role)) {
       <div>
         {activeTab === "profil" && <TabProfilPuskesmas key={refreshKey} />}
       {activeTab === "shift" && <TabShift key={refreshKey} />}
-      {activeTab === "master-data" && user?.role === "super_admin" && <MasterDataManagementPage key={refreshKey} />}
+      {activeTab === "master-data" && <MasterDataManagementPage key={refreshKey} />}
       {activeTab === "user" && <TabManajemenUser key={refreshKey} />}
 
         {activeTab === "approval" && <TabApprovalDevice key={refreshKey} />}
