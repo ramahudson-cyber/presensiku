@@ -34,7 +34,7 @@ export default function OvertimeRulesPage() {
     "Durasi lembur disesuaikan dengan kebutuhan kegiatan.",
     "Lembur harus sesuai dengan tugas dan kebutuhan organisasi, serta disetujui atasan.",
     "Uang lembur ditentukan oleh admin.",
-    "Uang lembur hanya dibayar bila Anda tetap melakukan absen pulang pada hari lembur.",
+    "Uang lembur hangus bila tidak ada absen pulang pada hari lembur. Ajukan koreksi \"Tidak Absen Pulang\" agar uangnya kembali setelah disetujui admin.",
   ] : [];
 
   return (

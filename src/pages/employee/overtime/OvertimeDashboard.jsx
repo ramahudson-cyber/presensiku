@@ -42,9 +42,6 @@ export default function OvertimeDashboard() {
   // Telat lembur (20261129010000, penalti ganda): tingkat no_checkout dan
   // full JUGA dikurangi nominal tier telat; slip gaji tetap memotong telat.
   const [evidence, setEvidence] = useState(() => new Map());
-  // Nominal potongan "lupa absen pulang" — dibaca dari pengaturan gaji supaya
-  // angka di layar sama dengan yang dipakai server saat menghitung slip.
-  const [overtimeNoCheckoutNominal, setOvertimeNoCheckoutNominal] = useState(5000);
   // Telat lembur per tanggal + tier potongan telat (masuk slip gaji, bukan
   // pengurang uang lembur) — migration 20261129000000.
   const [lateEvidence, setLateEvidence] = useState(() => new Map());
@@ -81,8 +78,7 @@ export default function OvertimeDashboard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
 
-  // Potongan lembur "lupa absen pulang" dibaca dari pengaturan gaji instansi.
-  // Gagal baca → pakai default 5000 (sama dengan default server).
+  // Tier telat dibaca dari pengaturan gaji instansi (nominal potongan telat).
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -90,8 +86,6 @@ export default function OvertimeDashboard() {
         const v = await getSetting("payroll_config", "");
         if (cancelled || !v) return;
         const cfg = typeof v === "string" ? JSON.parse(v) : v;
-        const n = Number(cfg?.overtime_no_checkout_nominal);
-        if (Number.isFinite(n) && n >= 0) setOvertimeNoCheckoutNominal(n);
         if (Array.isArray(cfg?.late_tiers)) setLateTiers(cfg.late_tiers);
       } catch {
         /* default tetap dipakai */
@@ -106,11 +100,10 @@ export default function OvertimeDashboard() {
   );
 
   // Total uang lembur memakai aturan bertingkat yang sama dengan slip gaji.
-  // Potongan untuk "lupa absen pulang" dibaca dari pengaturan gaji agar angka
-  // di layar tidak berbeda dengan server.
+  // Ringkasan bulanan. Lembur tanpa absen pulang kini hangus total, jadi
+  // nominalnya tidak lagi dikurangi bertahap.
   const summary = useMemo(() => {
     const approved = monthRows.filter((r) => r.status === "approved");
-    const cut = Number(overtimeNoCheckoutNominal || 0);
     let totalPay = 0;
     let totalHours = 0;
     let widthheldPay = 0;
@@ -145,10 +138,10 @@ export default function OvertimeDashboard() {
         absentPay += amount;
         absentCount += 1;
       } else if (state === "no_checkout") {
-        const net = Math.max(amount - Math.min(amount, cut) - lateCut, 0);
-        totalPay += net;
-        totalHours += Number(r.approved_hours || 0);
-        widthheldPay += Math.min(amount, cut);
+        // Keputusan produk 30 Nov 2026: masuk tapi tidak absen pulang = HANGUS.
+        // Uang kembali otomatis setelah koreksi "Tidak Absen Pulang" disetujui
+        // admin (koreksi mengisi clock_out_time → slip dihitung ulang).
+        widthheldPay += amount;
         widthheldCount += 1;
       } else {
         totalPay += Math.max(amount - lateCut, 0);
@@ -166,7 +159,7 @@ export default function OvertimeDashboard() {
       approved: approved.length,
       pending: monthRows.filter((r) => r.status === "pending").length,
     };
-  }, [monthRows, evidence, lateEvidence, overtimeNoCheckoutNominal, lateTiers]);
+  }, [monthRows, evidence, lateEvidence, lateTiers]);
 
   const recent = monthRows.slice(0, 3);
   const closeSheet = useCallback(() => setSheetOpen(false), []);
@@ -299,8 +292,8 @@ export default function OvertimeDashboard() {
                   <Icon.clock size={14} sw={2.4} />
                 </span>
                 <span style={{ fontSize: 11.5, lineHeight: 1.55, color: "#92400E", fontWeight: 600 }}>
-                  Uang lembur <b>{summary.withheldCount} pengajuan</b> dikurangi {rupiah(summary.withheldPay)}{" "}
-                  karena belum ada absen pulang. Absen pulang pada tanggal lembur agar dibayar penuh.
+                  Uang lembur <b>{summary.withheldCount} pengajuan</b> ({rupiah(summary.withheldPay)}){" "}
+                  hangus karena tidak ada absen pulang. Ajukan koreksi "Tidak Absen Pulang" agar uangnya kembali.
                 </span>
               </div>
             )}
@@ -400,7 +393,7 @@ export default function OvertimeDashboard() {
                       <span className="block truncate" style={{ fontSize: 11, color: (awaiting || partial) ? "#B45309" : upcoming ? "#1D4ED8" : OT.textSec, marginTop: 2, fontWeight: (awaiting || partial || upcoming) ? 700 : 400 }}>
                         {fmtDate(r.date)} • {r.start_time} - {r.end_time}
                         {awaiting ? " — tidak hadir, tidak dibayar"
-                          : partial ? " — belum absen pulang, dipotong"
+                          : partial ? " — tidak absen pulang, uang lembur hangus"
                           : upcoming ? " — belum jatuh tempo"
                           : ` (${durationLabel(r.requested_hours)})`}
                       </span>

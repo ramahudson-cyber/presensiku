@@ -104,10 +104,11 @@ export async function getMyOvertimeRequests() {
 /**
  * Status bukti kehadiran untuk setiap tanggal lembur.
  *
- * Server membayar lembur BERTINGKAT (migration 20261127010000):
+ * Server membayar lembur (migration 20261130010000):
  *   - tidak ada absen masuk   → tidak dibayar (Rp0)
- *   - ada masuk, tanpa pulang → dibayar, dipotong overtime_no_checkout_nominal
- *   - ada masuk + pulang      → dibayar penuh
+ *   - ada masuk, tanpa pulang → HANGUS (Rp0); kembali setelah koreksi
+ *                               "Tidak Absen Pulang" disetujui admin
+ *   - ada masuk + pulang      → dibayar penuh (dikurangi potongan telat)
  *
  * PENTING: tanggal yang BELUM TERJADI tidak boleh dinilai "absent". Lembur
  * yang dijadwalkan besok belum tentu tidak dikerjakan — menandainya tidak
