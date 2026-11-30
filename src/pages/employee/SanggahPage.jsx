@@ -366,8 +366,10 @@ export default function SanggahPage() {
   };
 
   // Nama shift dari master DB (fallback kode)
+  // Hari lembur tanpa jadwal shift: shift_code null. Sebut sebagai "Lembur"
+  // agar pegawai tidak mengira absennya tidak punya shift sama sekali.
   const shiftLabel = (code) => {
-    if (!code) return "Tanpa shift";
+    if (!code) return "Lembur";
     return shiftNames[code] ? `Shift ${shiftNames[code]}` : `Shift ${code}`;
   };
 
