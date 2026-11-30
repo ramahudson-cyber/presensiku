@@ -1,26 +1,16 @@
 import { useState, useEffect } from "react";
 import { MasterService } from "../services/masterService";
 import { useAuth } from "../context/AuthContext";
-import { Pencil, Trash2, Plus, X } from "lucide-react";
+import { Pencil, Trash2, Plus, X, Briefcase, ClipboardList, ShieldCheck, Info } from "lucide-react";
 
 const SECTIONS = [
   { key: "positions", label: "Jabatan", desc: "Daftar jabatan pegawai instansi", type: "position",
-    empty: "Belum ada jabatan", hint: "Tambahkan jabatan pertama untuk instansi Anda.", placeholder: "Nama jabatan, mis. Perawat", icon: BriefcaseIcon },
+    empty: "Belum ada jabatan", hint: "Tambahkan jabatan pertama untuk instansi Anda.", placeholder: "Nama jabatan, mis. Perawat", icon: Briefcase },
   { key: "statuses", label: "Status Kepegawaian", desc: "Daftar status pegawai instansi", type: "status",
-    empty: "Belum ada status", hint: "Tambahkan status pertama untuk instansi Anda.", placeholder: "Nama status, mis. PNS", icon: ClipboardIcon },
+    empty: "Belum ada status", hint: "Tambahkan status pertama untuk instansi Anda.", placeholder: "Nama status, mis. PNS", icon: ClipboardList },
   { key: "roles", label: "Role", desc: "Role pengguna sistem", type: "role", platformOnly: true,
-    empty: "Belum ada role", hint: "Tambahkan role baru.", placeholder: "Nama role", icon: ShieldIcon },
+    empty: "Belum ada role", hint: "Tambahkan role baru.", placeholder: "Nama role", icon: ShieldCheck },
 ];
-
-function BriefcaseIcon() {
-  return <svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/></svg>;
-}
-function ClipboardIcon() {
-  return <svg viewBox="0 0 24 24"><path d="M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m9 15 2 2 4-4"/></svg>;
-}
-function ShieldIcon() {
-  return <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>;
-}
 
 export default function MasterDataManagementPage() {
   const { user } = useAuth();
@@ -70,7 +60,7 @@ export default function MasterDataManagementPage() {
   };
 
   return (
-    <div className="p-6 md:p-8 text-slate-900 max-w-[1080px] mx-auto w-full">
+    <div className="p-6 md:p-8 text-slate-900 w-full">
       <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
         <div>
           <h1 className="text-[23px] font-extrabold tracking-tight leading-tight">Kelola Master Data</h1>
@@ -79,7 +69,7 @@ export default function MasterDataManagementPage() {
           </p>
         </div>
         <span className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3 py-2 text-[12px] font-extrabold text-blue-800 whitespace-nowrap">
-          <ShieldIcon width="13" height="13" stroke="currentColor" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          <ShieldCheck size={13} strokeWidth={2.2} />
           Hanya terlihat di instansi Anda
         </span>
       </div>
@@ -95,7 +85,7 @@ export default function MasterDataManagementPage() {
               <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-100">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span className="w-9 h-9 rounded-xl bg-blue-50 flex items-center justify-center shrink-0 text-blue-700">
-                    <SectionIcon width="17" height="17" stroke="currentColor" strokeWidth="2.1" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                    <SectionIcon size={17} strokeWidth={2.1} />
                   </span>
                   <div className="min-w-0">
                     <h2 className="text-[15px] font-extrabold leading-tight">{section.label}</h2>
@@ -111,7 +101,7 @@ export default function MasterDataManagementPage() {
                 {items.length === 0 ? (
                   <li className="flex flex-col items-center justify-center text-center py-6 min-h-[116px]">
                     <span className="w-11 h-11 rounded-xl bg-slate-100 flex items-center justify-center mb-2 text-slate-400">
-                      <SectionIcon width="20" height="20" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                      <SectionIcon size={20} strokeWidth={2} />
                     </span>
                     <b className="text-[13px] font-extrabold text-slate-700 leading-relaxed">{section.empty}</b>
                     <span className="text-[12px] font-semibold text-slate-500 mt-1 leading-relaxed">{section.hint}</span>
@@ -178,10 +168,8 @@ export default function MasterDataManagementPage() {
         })}
       </div>
 
-      <div className="mt-5 max-w-[1080px] flex items-start gap-2.5 rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3.5">
-        <span className="text-blue-700 mt-0.5 shrink-0">
-          <svg width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
-        </span>
+      <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3.5">
+        <span className="text-blue-700 mt-0.5 shrink-0"><Info size={16} /></span>
         <p className="text-[13px] font-semibold text-blue-900 leading-relaxed">
           Setiap jabatan dan status yang Anda tambahkan hanya muncul di instansi ini. Baris yang sudah dibuat bisa diedit atau dihapus lewat tombol pensil dan sampah di samping nama.
         </p>
