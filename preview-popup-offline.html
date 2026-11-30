@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Popup Offline — 3 Varian</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 22px 14px 40px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #E8E9EF; color: #0f172a; }
+  .stage { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+  .cap { text-align: center; font-size: 10px; font-weight: 800; letter-spacing: .08em;
+    text-transform: uppercase; margin: 0 0 7px; color: #64748b; }
+
+  .phone { width: 330px; height: 480px; border-radius: 20px; overflow: hidden; position: relative;
+    background: linear-gradient(160deg,#dfe9f7 0%,#eaf1fb 50%,#e3ecf8 100%);
+    box-shadow: 0 2px 8px rgba(15,23,42,.08); }
+  .dim { position: absolute; inset: 0; background: rgba(15,23,42,.35);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+
+  .dlg { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+    width: 268px; background: #fff; border-radius: 22px; padding: 20px 19px 19px;
+    text-align: center; box-shadow: 0 12px 32px -8px rgba(15,23,42,.28); }
+  .ic { width: 48px; height: 48px; border-radius: 14px; margin: 0 auto 11px;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, rgba(245,158,11,.16), rgba(217,119,6,.10));
+    border: 1px solid rgba(245,158,11,.28); }
+  .dlg h3 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
+  .dlg p { margin: 8px 0 0; font-size: 12.5px; line-height: 1.6; color: #475569; }
+  .dlg p.green { font-size: 11.5px; font-weight: 700; color: #059669; margin-top: 7px; }
+  .dlg button { margin-top: 16px; width: 100%; border: none; border-radius: 999px;
+    padding: 10px; font-size: 13px; font-weight: 700; color: #fff;
+    background: #2F8BF8; font-family: inherit; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <div>
+    <p class="cap">Belum absen</p>
+    <div class="phone">
+      <div class="dim"></div>
+      <div class="dlg">
+        <div class="ic">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B45309"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 2l20 20"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/>
+            <path d="M5 12.5a10 10 0 0 1 4-2.5"/><path d="M2 8.5a15 15 0 0 1 4-2.4"/>
+          </svg>
+        </div>
+        <h3>Tidak Ada Internet</h3>
+        <p>Absen masuk masih bisa. Datanya disimpan dulu, nanti terkirim sendiri kalau internet kembali.</p>
+        <button>Mengerti</button>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="cap">Sudah absen (antre)</p>
+    <div class="phone">
+      <div class="dim"></div>
+      <div class="dlg">
+        <div class="ic">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B45309"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 2l20 20"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/>
+            <path d="M5 12.5a10 10 0 0 1 4-2.5"/><path d="M2 8.5a15 15 0 0 1 4-2.4"/>
+          </svg>
+        </div>
+        <h3>Tidak Ada Internet</h3>
+        <p>Absen Anda sudah tersimpan. Nanti terkirim sendiri kalau internet kembali.</p>
+        <p class="green">Tidak perlu absen ulang.</p>
+        <button>Mengerti</button>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="cap">Belum pernah online</p>
+    <div class="phone">
+      <div class="dim"></div>
+      <div class="dlg">
+        <div class="ic">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B45309"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 2l20 20"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/>
+            <path d="M5 12.5a10 10 0 0 1 4-2.5"/><path d="M2 8.5a15 15 0 0 1 4-2.4"/>
+          </svg>
+        </div>
+        <h3>Tidak Ada Internet</h3>
+        <p>Absen tanpa internet belum bisa. Buka aplikasi sekali saat ada internet, setelah itu bisa.</p>
+        <button>Mengerti</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

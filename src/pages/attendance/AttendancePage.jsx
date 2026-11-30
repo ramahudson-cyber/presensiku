@@ -27,7 +27,7 @@ import { cancelCheckInReminder } from "../../services/pushNotificationService";
 import { getMondayFirstDayOfWeek, getWitaDateKey, getWitaParts, isShiftEnded, isCheckInWindowOpen } from "../../lib/shiftTime";
 import usePullToRefresh from "../../hooks/usePullToRefresh";
 import PullToRefreshIndicator from "../../components/PullToRefreshIndicator";
-import OfflineNoticeSheet from "../../components/OfflineNoticeSheet";
+import OfflineNoticeDialog from "../../components/OfflineNoticeDialog";
 
 const SHIFT_NAMES = { PG: "Pagi", SR: "Sore", SI: "Siang", ML: "Malam" };
 
@@ -1533,8 +1533,8 @@ export default function AttendancePage() {
         onRetry={handleGpsRetry}
       />
 
-      {/* ── SHEET SEDANG OFFLINE — muncul saat halaman dibuka tanpa koneksi ── */}
-      <OfflineNoticeSheet
+      {/* ── POPUP TENGAH: halaman dibuka tanpa koneksi ── */}
+      <OfflineNoticeDialog
         open={offlineNoticeOpen}
         onClose={() => setOfflineNoticeOpen(false)}
         hasQueued={offlineQueued}
