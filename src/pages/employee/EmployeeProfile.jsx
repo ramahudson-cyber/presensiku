@@ -214,7 +214,7 @@ export default function EmployeeProfile() {
         <div className="mt-9">
           <div
             className="w-[104px] h-[104px] rounded-[28px] p-1"
-            style={{ background: 'linear-gradient(135deg, #FFFFFF, rgba(255,255,255,0.55))', boxShadow: '0 12px 28px -10px rgba(23,84,168,0.45)' }}
+            style={{ background: 'linear-gradient(135deg, #FFFFFF, rgba(255,255,255,0.55))', boxShadow: '0 1px 2px rgba(23,84,168,0.12)' }}
           >
             <div
               className="w-full h-full rounded-[24px] overflow-hidden grid place-items-center"
@@ -253,7 +253,7 @@ export default function EmployeeProfile() {
       <div className="relative z-10 max-w-md mx-auto px-3 -mt-[46px]">
         <div
           className="rounded-t-[28px] bg-white pt-2 px-3 pb-2"
-          style={{ boxShadow: '0 -18px 44px -18px rgba(15,23,42,0.32), inset 0 1px 0 rgba(255,255,255,0.7)' }}
+          style={{ boxShadow: '0 -1px 2px rgba(15,23,42,0.05), inset 0 1px 0 rgba(255,255,255,0.06)' }}
         >
           <div className="w-10 h-1 rounded-full mx-auto mt-1 mb-1" style={{ background: 'rgba(15,23,42,0.14)' }} aria-hidden="true" />
           <div className="space-y-3.5 pt-1 pb-3">

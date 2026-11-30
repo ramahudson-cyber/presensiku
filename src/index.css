@@ -520,7 +520,8 @@ a.text-white { color: #ffffff !important; }
 .text-blue-400 { color: var(--accent); }
 .text-blue-500 { color: var(--accent-hover); }
 
-.text-green-yellow { color: #65a30d; }
+/* #65a30d hanya 3.09:1 di atas putih; lime-700 (#4d7c0f) = 4.99:1. */
+.text-green-yellow { color: #4d7c0f; }
 .text-sky-300 { color: #0284c7; }
 .text-rose-300 { color: #e11d48; }
 .text-blue-300 { color: #7c3aed; }
@@ -838,9 +839,18 @@ textarea::placeholder { color: #94a3b8; }
 .admin-light .text-emerald-300 { color: #059669 !important; }
 .admin-light .text-rose-300 { color: #e11d48 !important; }
 .admin-light .text-sky-300 { color: #0284c7 !important; }
+/* amber-300 (#fcd34d) hampir tak terbaca di atas putih (kontras ~1.5:1).
+   Di light mode pakai amber-700 (#b45309, ~4.6:1) — tetap terbaca sebagai
+   "peringatan" tapi tidak menyilaukan. */
+.admin-light .text-amber-300,
+.admin-light .text-amber-200,
+.admin-light .text-yellow-300 { color: #b45309 !important; }
 .admin-light .text-blue-300 { color: #7c3aed !important; }
 .admin-light .text-blue-400 { color: #8c00cc !important; }
-.admin-light .text-green-yellow { color: #65a30d !important; }
+.admin-light .text-green-yellow { color: #4d7c0f !important; }
+/* Gradien lama memakai lime neon #adff2f yang menyilaukan di light mode. */
+.admin-light .from-green-yellow { --tw-gradient-from: #84cc16 !important; }
+.admin-light .to-green-yellow { --tw-gradient-to: #4d7c0f !important; }
 .admin-light .text-periwinkle-glow { color: #5f4ff7 !important; }
 .admin-light .text-electric-violet { color: #2F8BF8 !important; }
 
