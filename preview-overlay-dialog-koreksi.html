@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Overlay Dialog — Sebelum vs Sesudah</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 26px 18px 50px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #EDEAF5; color: #0f172a;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  h1 { font-size: 19px; font-weight: 800; letter-spacing: -.02em; margin: 0 0 4px; }
+  .sub { font-size: 12.5px; color: #64748b; margin: 0 0 22px; line-height: 1.6; }
+  .pair { display: flex; gap: 22px; flex-wrap: wrap; }
+  .pane { flex: 1; min-width: 340px; }
+  .cap { font-size: 10.5px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; margin: 0 0 8px; }
+  .cap.bad { color: #dc2626; }
+  .cap.good { color: #15803d; }
+  .screen {
+    position: relative; height: 430px; border-radius: 14px; overflow: hidden;
+    background: #F4F2FB; border: 1px solid #e2e8f0;
+  }
+  /* konten belakang: meniru halaman admin koreksi */
+  .page { padding: 14px; }
+  .page-head {
+    background: linear-gradient(135deg, #39C0DF, #2F8BF8 55%, #4A7CFB);
+    border-radius: 14px; padding: 13px 15px; margin-bottom: 12px; color: #fff;
+  }
+  .page-head b { font-size: 13px; display: block; }
+  .page-head span { font-size: 9.5px; opacity: .8; }
+  .row {
+    background: #fff; border: 1px solid #e8edf5; border-radius: 12px;
+    padding: 11px 13px; margin-bottom: 9px; display: flex; align-items: center; gap: 10px;
+  }
+  .avatar { width: 30px; height: 30px; border-radius: 9px; background: #EEF6FF; flex: none;
+    display: grid; place-items: center; color: #2F8BF8; font-weight: 800; font-size: 11px; }
+  .row .txt { flex: 1; min-width: 0; }
+  .row .nm { font-size: 11.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .dt { font-size: 9.5px; color: #94a3b8; margin-top: 2px; }
+  .chip { font-size: 9px; font-weight: 800; padding: 3px 8px; border-radius: 999px; flex: none; }
+  .chip.blue { background: rgba(47,139,248,.12); color: #1D6FD0; }
+  .chip.amber { background: rgba(245,158,11,.14); color: #b45309; }
+  .acts { display: flex; gap: 6px; margin-top: 8px; }
+  .acts span { font-size: 9px; font-weight: 700; padding: 4px 9px; border-radius: 999px; }
+  .acts .ok { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+  .acts .no { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+
+  /* overlay varian */
+  .ov { position: absolute; inset: 0; }
+  .ov-old { background: #f1f5f9; }
+  .ov-new { background: rgba(15,23,42,.35); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+
+  /* dialog */
+  .dlg {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 18px;
+    padding: 18px; width: 300px; box-shadow: 0 12px 32px -8px rgba(15,23,42,.22);
+  }
+  .dlg-top { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .ic { width: 34px; height: 34px; border-radius: 11px; background: rgba(16,185,129,.1);
+    display: grid; place-items: center; flex: none; }
+  .dlg h3 { margin: 0; font-size: 12.5px; font-weight: 800; }
+  .dlg p.sm { margin: 2px 0 0; font-size: 9.5px; color: #64748b; }
+  .dlg p.emp { margin: 0 0 7px; font-size: 10px; color: #64748b; }
+  .dlg p.emp b { color: #0f172a; }
+  .flow { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .flow .chip { font-size: 8.5px; }
+  .flow .none { font-size: 9px; color: #64748b; margin-left: auto; }
+  .dlg-btns { display: flex; gap: 9px; }
+  .dlg-btns button {
+    flex: 1; border-radius: 999px; padding: 9px; font-size: 11px; font-weight: 700;
+    font-family: inherit; cursor: pointer; border: 1px solid #e2e8f0;
+    background: #fff; color: #475569;
+  }
+  .dlg-btns .go {
+    border: none; color: #fff; font-weight: 800;
+    background: linear-gradient(135deg, #10B981, #059669);
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  .note {
+    margin-top: 16px; font-size: 11.5px; line-height: 1.7; color: #475569;
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 13px 15px;
+  }
+  .note b { color: #0f172a; }
+  code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-size: 10.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Overlay Dialog Koreksi — Sebelum vs Sesudah</h1>
+  <p class="sub">Dialog "Setujui Koreksi?" di halaman admin koreksi absensi.</p>
+
+  <div class="pair">
+    <!-- SEBELUM -->
+    <div class="pane">
+      <p class="cap bad">Sebelum — overlay abu terang, tanpa blur</p>
+      <div class="screen">
+        <div class="page">
+          <div class="page-head"><b>Koreksi Absensi</b><span>Review koreksi absensi pegawai</span></div>
+          <div class="row">
+            <div class="avatar">LR</div>
+            <div class="txt"><div class="nm">Lalu Rama Jati Wijaya</div><div class="dt">Minggu, 29 November 2026</div></div>
+            <span class="chip blue">Koreksi</span>
+          </div>
+          <div class="row">
+            <div class="avatar">AW</div>
+            <div class="txt"><div class="nm">Ahmad Wibowo</div><div class="dt">Sabtu, 22 November 2026</div></div>
+            <span class="chip amber">Terlambat</span>
+          </div>
+          <div class="row">
+            <div class="avatar">SR</div>
+            <div class="txt"><div class="nm">Siti Rahmawati</div><div class="dt">Jumat, 21 November 2026</div></div>
+            <span class="chip blue">Koreksi</span>
+          </div>
+        </div>
+        <div class="ov ov-old"></div>
+        <div class="dlg">
+          <div class="dlg-top">
+            <div class="ic">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>
+            </div>
+            <div><h3>Setujui Koreksi?</h3><p class="sm">Status akan dikoreksi menjadi Koreksi</p></div>
+          </div>
+          <p class="emp">Pegawai: <b>Lalu Rama Jati Wijaya</b> · Minggu, 29 November 2026</p>
+          <div class="flow">
+            <span class="chip" style="background:rgba(244,63,94,.1);color:#e11d48">hadir</span>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.4" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+            <span class="chip blue">Koreksi</span>
+            <span class="none">tanpa potongan gaji</span>
+          </div>
+          <div class="dlg-btns">
+            <button>Batal</button>
+            <button class="go">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>
+              Setujui &amp; Koreksi
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SESUDAH -->
+    <div class="pane">
+      <p class="cap good">Sesudah — gelap lembut + blur</p>
+      <div class="screen">
+        <div class="page">
+          <div class="page-head"><b>Koreksi Absensi</b><span>Review koreksi absensi pegawai</span></div>
+          <div class="row">
+            <div class="avatar">LR</div>
+            <div class="txt"><div class="nm">Lalu Rama Jati Wijaya</div><div class="dt">Minggu, 29 November 2026</div></div>
+            <span class="chip blue">Koreksi</span>
+          </div>
+          <div class="row">
+            <div class="avatar">AW</div>
+            <div class="txt"><div class="nm">Ahmad Wibowo</div><div class="dt">Sabtu, 22 November 2026</div></div>
+            <span class="chip amber">Terlambat</span>
+          </div>
+          <div class="row">
+            <div class="avatar">SR</div>
+            <div class="txt"><div class="nm">Siti Rahmawati</div><div class="dt">Jumat, 21 November 2026</div></div>
+            <span class="chip blue">Koreksi</span>
+          </div>
+        </div>
+        <div class="ov ov-new"></div>
+        <div class="dlg">
+          <div class="dlg-top">
+            <div class="ic">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>
+            </div>
+            <div><h3>Setujui Koreksi?</h3><p class="sm">Status akan dikoreksi menjadi Koreksi</p></div>
+          </div>
+          <p class="emp">Pegawai: <b>Lalu Rama Jati Wijaya</b> · Minggu, 29 November 2026</p>
+          <div class="flow">
+            <span class="chip" style="background:rgba(244,63,94,.1);color:#e11d48">hadir</span>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.4" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+            <span class="chip blue">Koreksi</span>
+            <span class="none">tanpa potongan gaji</span>
+          </div>
+          <div class="dlg-btns">
+            <button>Batal</button>
+            <button class="go">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>
+              Setujui &amp; Koreksi
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>Akar masalah:</b> kelas <code>.bg-black/50</code> di <code>src/index.css</code> pernah dipakai sebagai nama kelas input light-mode, sehingga meng-override utility overlay Tailwind menjadi abu terang <code>#f1f5f9</code>.<br>
+    <b>Perbaikan:</b> <code>.bg-black/50</code> → <code>rgba(15,23,42,0.35)</code> + tambah <code>backdrop-blur-sm</code> (8px) di overlay.
+  </div>
+</div>
+</body>
+</html>

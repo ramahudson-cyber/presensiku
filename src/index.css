@@ -445,13 +445,12 @@ html, body, #root {
 .bg-white\/\[0\.12\],
 .bg-white\/\[0\.15\] { background-color: #ffffff; }
 
+/* Overlay dialog. Sebelumnya kelas ini ditimpa jadi abu terang (--bg-input,
+   #f1f5f9) sisa pemakaian lama sebagai nama kelas input, sehingga dialog
+   tampak melayang di halaman kosong tanpa latar gelap. */
 .bg-black\/50 {
-  background-color: var(--bg-input);
-  border-color: var(--border-color);
-  color: var(--text-primary);
+  background-color: rgba(15, 23, 42, 0.35);
 }
-.bg-black\/50:focus { border-color: var(--accent); }
-.bg-black\/50::placeholder { color: var(--text-muted); }
 
 .text-white { color: var(--text-primary) !important; }
 

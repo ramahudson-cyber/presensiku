@@ -371,7 +371,7 @@ export default function SanggahanPage() {
           dan data-no-ptr mematikan pull-to-refresh di dalam modal. */}
       {rejectModal && createPortal(
         <div className="fixed inset-0 z-[9999] flex items-end md:items-center justify-center animate-fade-in" onClick={() => !processing && setRejectModal(null)}>
-          <div className="absolute inset-0 bg-black/50" />
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
           <div onClick={(e) => e.stopPropagation()} data-no-ptr
             className="relative z-10 w-full max-w-md bg-white border border-slate-200 shadow-2xl rounded-t-[28px] md:rounded-3xl p-6 animate-slide-up md:animate-fade-in mt-auto md:mt-0 max-h-[92vh] overflow-y-auto">
             <div className="flex items-center gap-3 mb-4">
@@ -411,7 +411,7 @@ export default function SanggahanPage() {
       {/* Modal setujui sanggahan — tema terang sesuai layout admin */}
       {approveModal && createPortal(
         <div className="fixed inset-0 z-[9999] flex items-end md:items-center justify-center animate-fade-in" onClick={() => !processing && setApproveModal(null)}>
-          <div className="absolute inset-0 bg-black/50" />
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
           <div onClick={(e) => e.stopPropagation()} data-no-ptr
             className="relative z-10 w-full max-w-md bg-white border border-slate-200 shadow-2xl rounded-t-[28px] md:rounded-3xl p-6 animate-slide-up md:animate-fade-in mt-auto md:mt-0 max-h-[92vh] overflow-y-auto">
             <div className="flex items-center gap-3 mb-4">
@@ -456,7 +456,7 @@ export default function SanggahanPage() {
       {/* Modal batalkan persetujuan — tema terang sesuai layout admin */}
       {cancelModal && createPortal(
         <div className="fixed inset-0 z-[9999] flex items-end md:items-center justify-center animate-fade-in" onClick={() => !processing && setCancelModal(null)}>
-          <div className="absolute inset-0 bg-black/50" />
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
           <div onClick={(e) => e.stopPropagation()} data-no-ptr
             className="relative z-10 w-full max-w-md bg-white border border-slate-200 shadow-2xl rounded-t-[28px] md:rounded-3xl p-6 animate-slide-up md:animate-fade-in mt-auto md:mt-0 max-h-[92vh] overflow-y-auto">
             <div className="flex items-center gap-3 mb-4">
@@ -501,7 +501,7 @@ export default function SanggahanPage() {
       {/* Modal: admin sanggahkan pegawai — tema terang sesuai layout admin */}
       {createModal && createPortal(
         <div className="fixed inset-0 z-[9999] flex items-end md:items-center justify-center animate-fade-in" onClick={() => !creating && setCreateModal(false)}>
-          <div className="absolute inset-0 bg-black/50" />
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
           <div onClick={(e) => e.stopPropagation()} data-no-ptr
             className="relative z-10 w-full max-w-md bg-white border border-slate-200 shadow-2xl rounded-t-[28px] md:rounded-3xl p-6 animate-slide-up md:animate-fade-in mt-auto md:mt-0 max-h-[92vh] overflow-y-auto">
             <div className="flex items-center gap-3 mb-4">
