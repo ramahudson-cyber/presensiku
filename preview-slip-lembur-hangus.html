@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Slip Gaji — Lembur Hangus</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 26px 16px 50px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #E8E9EF; color: #0f172a; }
+  .stage { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; }
+  .colhead { text-align: center; font-size: 10.5px; font-weight: 800; letter-spacing: .09em;
+    text-transform: uppercase; margin: 0 0 8px; }
+  .bad { color: #dc2626; } .good { color: #15803d; }
+  .phone { width: 375px; background: #F4F2FB; border-radius: 20px; overflow: hidden;
+    box-shadow: 0 2px 8px rgba(15,23,42,.08); }
+  .hero { background: linear-gradient(148deg,#2E76F6 0%,#2F8BF8 50%,#3F93FD 100%);
+    padding: 16px; text-align: center; color: #fff; font-size: 14px; font-weight: 800; }
+  .body { padding: 14px; }
+  .card { background: #fff; border: 1px solid #EDF1F7; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0,0,0,.04); }
+  .ch { padding: 14px 18px 12px; border-bottom: 1px solid #F1F5F9;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .ch b { display: block; font-size: 15px; font-weight: 800; letter-spacing: -.02em; }
+  .ch span { display: block; font-size: 11px; color: #94A3B8; margin-top: 2px; }
+  .pdf { background: #EEF4FF; color: #2F8BF8; font-size: 11px; font-weight: 700;
+    padding: 7px 12px; border-radius: 999px; flex: none; white-space: nowrap; }
+  .rows { padding: 12px 18px; display: grid; gap: 7px; font-size: 12.5px; }
+  .r { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .r .l { color: #475569; }
+  .r .v { font-weight: 700; white-space: nowrap; }
+  .r.mut .l, .r.mut .v { color: #94A3B8; font-weight: 500; font-style: italic; font-size: 11.5px; }
+  .r.red .v { color: #EF4444; }
+  .r.green .v { color: #059669; }
+  .r.new { background: #FFFBEB; margin: 0 -8px; padding: 6px 8px; border-radius: 8px; }
+  .r.new .l { color: #92400E; }
+  .r.new .v { color: #B45309; font-style: italic; font-weight: 600; font-size: 11.5px; }
+  .tot { padding: 13px 18px; border-top: 1px solid #F1F5F9;
+    display: flex; align-items: center; justify-content: space-between; }
+  .tot .l { font-size: 13px; font-weight: 800; }
+  .tot .v { font-size: 17px; font-weight: 800; color: #059669; }
+  .note { max-width: 860px; margin: 22px auto 0; font-size: 11.5px; line-height: 1.75;
+    color: #475569; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; }
+  .note b { color: #0f172a; }
+  code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-size: 10.5px; }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <div>
+    <p class="colhead bad">Sebelum — baris lembur hilang begitu saja</p>
+    <div class="phone">
+      <div class="hero">Slip Gaji</div>
+      <div class="body">
+        <div class="card">
+          <div class="ch">
+            <div><b>November 2026</b><span>Status: Draft</span></div>
+            <span class="pdf">Unduh PDF</span>
+          </div>
+          <div class="rows">
+            <div class="r"><span class="l">Gaji / Komponen</span><span class="v">Rp500.000</span></div>
+            <div class="r mut"><span class="l">Hadir 2 dari 3 hari</span><span class="v"></span></div>
+            <div class="r red"><span class="l">Terlambat 1× (4 mnt)</span><span class="v">− Rp5.000</span></div>
+            <div class="r red"><span class="l">Alpha 1 hari</span><span class="v">− Rp5.000</span></div>
+            <div class="r red"><span class="l">Tidak absen pulang 1 hari</span><span class="v">− Rp5.000</span></div>
+            <div class="r mut"><span class="l">Izin 0 hari · Sakit 0 hari</span><span class="v">tidak dipotong</span></div>
+          </div>
+          <div class="tot"><span class="l">DITERIMA</span><span class="v">Rp485.000</span></div>
+        </div>
+        <p style="font-size:11px;color:#DC2626;text-align:center;margin:10px 0 0;font-weight:600">
+          Lembur 12 jam tidak muncul — pegawai bingung ke mana perginya
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="colhead good">Sesudah — lembur hangus tercatat &amp; dijelaskan</p>
+    <div class="phone">
+      <div class="hero">Slip Gaji</div>
+      <div class="body">
+        <div class="card">
+          <div class="ch">
+            <div><b>November 2026</b><span>Status: Draft</span></div>
+            <span class="pdf">Unduh PDF</span>
+          </div>
+          <div class="rows">
+            <div class="r"><span class="l">Gaji / Komponen</span><span class="v">Rp500.000</span></div>
+            <div class="r mut"><span class="l">Hadir 2 dari 3 hari</span><span class="v"></span></div>
+            <div class="r new"><span class="l">Lembur 12 jam — hangus (tidak absen pulang)</span><span class="v">tidak dibayar</span></div>
+            <div class="r red"><span class="l">Terlambat 1× (4 mnt)</span><span class="v">− Rp5.000</span></div>
+            <div class="r red"><span class="l">Alpha 1 hari</span><span class="v">− Rp5.000</span></div>
+            <div class="r red"><span class="l">Tidak absen pulang 1 hari</span><span class="v">− Rp5.000</span></div>
+            <div class="r mut"><span class="l">Izin 0 hari · Sakit 0 hari</span><span class="v">tidak dipotong</span></div>
+          </div>
+          <div class="tot"><span class="l">DITERIMA</span><span class="v">Rp485.000</span></div>
+        </div>
+        <p style="font-size:11px;color:#15803D;text-align:center;margin:10px 0 0;font-weight:600">
+          Pegawai tahu persis: 12 jam lembur hangus, dan kenapa
+        </p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="note">
+  <b>Aturan tetap sama:</b> lembur hanya dibayar bila pegawai absen pulang di tanggal selesai lembur (tanggal+1 untuk lintas tengah malam). Yang berubah hanya <b>kejelasan</b> — sebelumnya baris lembur hilang tanpa penjelasan, sehingga tidak bisa dibedakan dari "tidak ada lembur bulan ini".<br>
+  <b>Tidak mengubah uang:</b> <code>total_received</code> tetap sama (Rp485.000). Lembur hangus disimpan sebagai snapshot terpisah (<code>overtime_forfeited_hours</code>, <code>overtime_forfeited_amount</code>) semata untuk keterangan.<br>
+  <b>Data nyata:</b> November 12 jam/Rp150.000 hangus · Oktober 22,98 jam/Rp50.000 hangus.
+</div>
+</body>
+</html>

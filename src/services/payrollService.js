@@ -82,6 +82,7 @@ const PAYROLL_COLS = [
   "no_checkout_days", "no_checkout_deduction",
   "early_leave_days", "early_leave_deduction",
   "overtime_hours", "overtime_amount",
+  "overtime_forfeited_hours", "overtime_forfeited_amount",
   "total_deduction", "total_received", "status", "generated_at",
 ].join(", ");
 

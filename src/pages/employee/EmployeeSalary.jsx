@@ -138,6 +138,12 @@ function EmployeeSalaryPage() {
             "+ " + rupiah(line.overtime_amount),
           ]]
         : []),
+      ...(Number(line.overtime_forfeited_amount || 0) > 0
+        ? [[
+            `Lembur hangus — tidak absen pulang (${Number(line.overtime_forfeited_hours || 0).toLocaleString("id-ID")} jam)`,
+            "tidak dibayar",
+          ]]
+        : []),
       ["Terlambat", `${line.terlambat} kali (${line.late_minutes_total} menit)`],
       ["Alpha", `${line.alpha_days} hari`],
       ["Izin / Sakit", `${line.izin_days} / ${line.sakit_days} hari`],
@@ -305,6 +311,13 @@ function EmployeeSalaryPage() {
                     label={`Lembur ${Number(line.overtime_hours || 0).toLocaleString("id-ID")} jam`}
                     value={"+" + rupiah(line.overtime_amount)}
                     green
+                  />
+                )}
+                {Number(line.overtime_forfeited_amount || 0) > 0 && (
+                  <Row
+                    label={`Lembur ${Number(line.overtime_forfeited_hours || 0).toLocaleString("id-ID")} jam — hangus (tidak absen pulang)`}
+                    value="tidak dibayar"
+                    muted
                   />
                 )}
                 <Row label={`Terlambat ${line.terlambat}× (${line.late_minutes_total} mnt)`} value={"− " + rupiah(line.late_deduction)} red />
