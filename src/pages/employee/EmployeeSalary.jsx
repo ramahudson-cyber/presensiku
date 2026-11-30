@@ -134,13 +134,17 @@ function EmployeeSalaryPage() {
       ["Hadir", `${line.hadir} hari`],
       ...(Number(line.overtime_amount || 0) > 0
         ? [[
-            `Lembur (${Number(line.overtime_hours || 0).toLocaleString("id-ID")} jam)`,
+            Number(line.overtime_hours || 0) > 0
+              ? `Lembur (${Number(line.overtime_hours).toLocaleString("id-ID")} jam)`
+              : "Lembur",
             "+ " + rupiah(line.overtime_amount),
           ]]
         : []),
       ...(Number(line.overtime_forfeited_amount || 0) > 0
         ? [[
-            `Lembur hangus — tidak absen pulang (${Number(line.overtime_forfeited_hours || 0).toLocaleString("id-ID")} jam)`,
+            Number(line.overtime_forfeited_hours || 0) > 0
+              ? `Lembur hangus — tidak absen pulang (${Number(line.overtime_forfeited_hours).toLocaleString("id-ID")} jam)`
+              : "Lembur hangus — tidak absen pulang",
             "tidak dibayar",
           ]]
         : []),
@@ -308,14 +312,18 @@ function EmployeeSalaryPage() {
                 <Row label={`Hadir ${line.hadir} dari ${line.work_days} hari`} value="" muted />
                 {Number(line.overtime_amount || 0) > 0 && (
                   <Row
-                    label={`Lembur ${Number(line.overtime_hours || 0).toLocaleString("id-ID")} jam`}
+                    label={Number(line.overtime_hours || 0) > 0
+                      ? `Lembur ${Number(line.overtime_hours).toLocaleString("id-ID")} jam`
+                      : "Lembur"}
                     value={"+" + rupiah(line.overtime_amount)}
                     green
                   />
                 )}
                 {Number(line.overtime_forfeited_amount || 0) > 0 && (
                   <Row
-                    label={`Lembur ${Number(line.overtime_forfeited_hours || 0).toLocaleString("id-ID")} jam — hangus (tidak absen pulang)`}
+                    label={Number(line.overtime_forfeited_hours || 0) > 0
+                      ? `Lembur ${Number(line.overtime_forfeited_hours).toLocaleString("id-ID")} jam — hangus (tidak absen pulang)`
+                      : "Lembur — hangus (tidak absen pulang)"}
                     value="tidak dibayar"
                     muted
                   />
