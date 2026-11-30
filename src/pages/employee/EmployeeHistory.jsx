@@ -247,7 +247,8 @@ export default function EmployeeHistory() {
 
   const BAR_GRAD = {
     hadir: "linear-gradient(180deg,#5FAEFF 0%,#2F8BF8 62%,#1F74E0 100%)",
-    izin:  "linear-gradient(180deg,#FCD77A 0%,#F59E0B 62%,#D97706 100%)",
+    terlambat: "linear-gradient(180deg,#FCD77A 0%,#F59E0B 62%,#D97706 100%)",
+    izin:  "linear-gradient(180deg,#C4B5FD 0%,#8B5CF6 62%,#7C3AED 100%)",
     sakit: "linear-gradient(180deg,#5EE0B0 0%,#10B981 62%,#059669 100%)",
     alpha: "linear-gradient(180deg,#FCA5A5 0%,#EF4444 62%,#DC2626 100%)",
   };
@@ -260,9 +261,13 @@ export default function EmployeeHistory() {
     setMonthPicker(false);
   };
 
+  // Terlambat dipisah dari Hadir: sebelumnya keduanya digabung pada bar
+  // "Hadir" sehingga keterlambatan tidak pernah terlihat di grafik.
+  // pctHadir (tingkat kehadiran) tetap memakai totalHadir = hadir + terlambat.
   const cols = [
-    { key: "hadir", label: "Hadir", value: totalHadir, color: "#2F8BF8", icon: "check" },
-    { key: "izin", label: "Izin", value: izin, color: "#F59E0B", icon: "clock" },
+    { key: "hadir", label: "Hadir", value: hadir, color: "#2F8BF8", icon: "check" },
+    { key: "terlambat", label: "Terlambat", value: terlambat, color: "#F59E0B", icon: "clock" },
+    { key: "izin", label: "Izin", value: izin, color: "#8B5CF6", icon: "clock" },
     { key: "sakit", label: "Sakit", value: sakit, color: "#10B981", icon: "plus" },
     { key: "alpha", label: "Alpha", value: alphaCount, color: "#EF4444", icon: "close" },
   ];
@@ -382,8 +387,8 @@ export default function EmployeeHistory() {
                     <Skeleton width="64%" height={10} />
                   </div>
                 </div>
-                <div className="grid grid-cols-4 mt-4" style={{ gap: 8 }}>
-                  {[0, 1, 2, 3].map((i) => (
+                <div className="grid grid-cols-5 mt-4" style={{ gap: 8 }}>
+                  {[0, 1, 2, 3, 4].map((i) => (
                     <div key={i} style={{ display: 'grid', gap: 6, justifyItems: 'center' }}>
                       <Skeleton width={18} height={18} radius={999} />
                       <Skeleton width="70%" height={8} />
@@ -464,7 +469,7 @@ export default function EmployeeHistory() {
                       <div className="absolute inset-x-0 top-0 border-t border-dashed" style={{ borderColor: "#E9EEF6" }} />
                       <div className="absolute inset-x-0 border-t border-dashed" style={{ top: "50%", borderColor: "#E9EEF6" }} />
                       <div className="absolute inset-x-0 bottom-0 border-t" style={{ borderColor: "#EDF1F7" }} />
-                      <div className="absolute inset-0 grid grid-cols-4" style={{ gap: 6, alignItems: "end", padding: "0 3px" }}>
+                      <div className="absolute inset-0 grid grid-cols-5" style={{ gap: 6, alignItems: "end", padding: "0 3px" }}>
                         {chartBars.map((c, i) => (
                           <div key={c.key} className="relative flex items-end justify-center h-full min-w-0">
                             <span className="absolute left-1/2 -translate-x-1/2 text-[11px] font-extrabold tabular-nums"
@@ -487,7 +492,7 @@ export default function EmployeeHistory() {
                   </div>
                   <div className="grid" style={{ gridTemplateColumns: "32px 1fr", gap: 8 }}>
                     <span />
-                    <div className="grid grid-cols-4" style={{ gap: 6, padding: "0 3px" }}>
+                    <div className="grid grid-cols-5" style={{ gap: 6, padding: "0 3px" }}>
                       {chartBars.map((c) => (
                         <div key={c.key} className="flex flex-col items-center min-w-0 pt-2">
                           <span className="inline-flex items-center gap-1 text-[9.5px] font-extrabold whitespace-nowrap" style={{ color: "#475569" }}>

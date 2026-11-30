@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Grafik Riwayat Absensi — Dengan Terlambat</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; padding: 26px 16px 50px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #E8E9EF; color: #0f172a; }
+  .stage { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; }
+  .colhead { text-align: center; font-size: 10.5px; font-weight: 800; letter-spacing: .09em;
+    text-transform: uppercase; margin: 0 0 8px; }
+  .bad { color: #dc2626; } .good { color: #15803d; }
+  .phone { width: 375px; background: #EEF3FB; border-radius: 20px; overflow: hidden;
+    box-shadow: 0 2px 8px rgba(15,23,42,.08); }
+  .hero { background: linear-gradient(148deg,#2E76F6 0%,#2F8BF8 50%,#3F93FD 100%);
+    padding: 14px 16px 40px; color: #fff; position: relative; }
+  .hero b { font-size: 14px; font-weight: 800; display: block; }
+  .hero span { font-size: 10px; opacity: .8; }
+
+  .body { padding: 0 14px 22px; margin-top: -28px; }
+  .month { background: #fff; border-radius: 999px; padding: 9px 16px; display: inline-flex;
+    align-items: center; gap: 7px; font-size: 12px; font-weight: 800;
+    box-shadow: 0 2px 6px rgba(15,23,42,.07); margin-left: 6px; }
+  h2 { font-size: 13.5px; font-weight: 800; letter-spacing: -.01em; margin: 16px 0 9px; }
+
+  .card { background: #fff; border-radius: 18px; padding: 15px;
+    box-shadow: 0 2px 4px rgba(0,0,0,.04); border: 1px solid #EDF1F7; }
+  .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .pct { font-size: 34px; font-weight: 800; line-height: 1; letter-spacing: -.045em;
+    font-variant-numeric: tabular-nums; }
+  .pct i { font-size: 16px; font-weight: 800; color: #94A3B8; font-style: normal; }
+  .ptitle { font-size: 11.5px; font-weight: 800; color: #475569; margin: 0; }
+  .psub { font-size: 10.5px; font-weight: 600; color: #64748B; margin: 2px 0 0; }
+  .pred { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 4px;
+    border-radius: 999px; font-size: 11px; font-weight: 800; flex: none;
+    background: #FEF2F2; color: #DC2626; }
+  .pred i { width: 15px; height: 15px; border-radius: 999px; background: #DC2626; color: #fff;
+    display: grid; place-items: center; font-style: normal; font-size: 9px; }
+
+  /* chart */
+  .chart { display: grid; grid-template-columns: 30px 1fr; gap: 8px; margin-top: 20px; }
+  .yaxis { display: flex; flex-direction: column; justify-content: space-between;
+    align-items: flex-end; height: 120px; font-size: 8.5px; font-weight: 800; color: #94A3B8;
+    font-variant-numeric: tabular-nums; }
+  .plot { position: relative; height: 120px; }
+  .gridline { position: absolute; left: 0; right: 0; border-top: 1px dashed #E9EEF6; }
+  .gridline.base { border-top: 1px solid #EDF1F7; bottom: 0; border-style: solid; }
+  .bars { position: absolute; inset: 0; display: grid; align-items: end; padding: 0 3px; gap: 6px; }
+  .bars.g4 { grid-template-columns: repeat(4,1fr); }
+  .bars.g5 { grid-template-columns: repeat(5,1fr); }
+  .barwrap { position: relative; display: flex; align-items: flex-end; justify-content: center;
+    height: 100%; min-width: 0; }
+  .bval { position: absolute; left: 50%; transform: translateX(-50%);
+    font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .bar { width: 100%; max-width: 40px; border-radius: 12px 12px 7px 7px; }
+  .xlabels { display: grid; gap: 8px; padding: 0 3px; margin-top: 8px; margin-left: 38px; }
+  .xlabels.g4 { grid-template-columns: repeat(4,1fr); }
+  .xlabels.g5 { grid-template-columns: repeat(5,1fr); gap: 6px; }
+  .xl { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+  .xl b { display: inline-flex; align-items: center; gap: 3px; font-size: 9.5px; font-weight: 800;
+    color: #475569; white-space: nowrap; }
+  .xl b i { width: 5px; height: 5px; border-radius: 999px; flex: none; }
+  .xl span { font-size: 9px; font-weight: 700; color: #64748B; font-variant-numeric: tabular-nums; }
+  .flow { margin-top: 13px; padding-top: 11px; border-top: 1px solid #EDF1F7;
+    display: flex; align-items: center; gap: 8px; }
+  .flow i { width: 19px; height: 19px; border-radius: 7px; background: #EEF6FF; color: #2F8BF8;
+    display: grid; place-items: center; flex: none; font-style: normal; font-size: 10px; }
+  .flow p { margin: 0; font-size: 10px; font-weight: 600; line-height: 1.6; color: #64748B; }
+
+  .note { max-width: 800px; margin: 22px auto 0; font-size: 11.5px; line-height: 1.75;
+    color: #475569; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; }
+  .note b { color: #0f172a; }
+  code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-size: 10.5px; }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- SEBELUM: 4 kolom, terlambat tergabung di Hadir -->
+  <div>
+    <p class="colhead bad">Sebelum — Terlambat tak terlihat</p>
+    <div class="phone">
+      <div class="hero"><b>Riwayat Absensi</b><span>Pantau kehadiran Anda dengan mudah</span></div>
+      <div class="body">
+        <div class="month">🗓 November 2026 ⌄</div>
+        <h2>Ringkasan Kehadiran</h2>
+        <div class="card">
+          <div class="top">
+            <div style="display:flex;align-items:flex-end;gap:9px">
+              <div class="pct">67<i>%</i></div>
+              <div style="padding-bottom:3px">
+                <p class="ptitle">Tingkat kehadiran</p>
+                <p class="psub">2 dari 3 hari kerja</p>
+              </div>
+            </div>
+            <span class="pred"><i>✓</i>Perlu perhatian</span>
+          </div>
+          <div class="chart">
+            <div class="yaxis"><span>100%</span><span>50%</span><span>0%</span></div>
+            <div class="plot">
+              <div class="gridline" style="top:0"></div>
+              <div class="gridline" style="top:50%"></div>
+              <div class="gridline base"></div>
+              <div class="bars g4">
+                <div class="barwrap"><span class="bval" style="bottom:calc(66% + 5px);color:#0F172A">2</span>
+                  <div class="bar" style="height:66%;background:linear-gradient(180deg,#5FAEFF 0%,#2F8BF8 62%,#1F74E0 100%)"></div></div>
+                <div class="barwrap"><span class="bval" style="bottom:11px;color:#94A3B8">0</span>
+                  <div class="bar" style="height:6px;background:#E7EDF5"></div></div>
+                <div class="barwrap"><span class="bval" style="bottom:11px;color:#94A3B8">0</span>
+                  <div class="bar" style="height:6px;background:#E7EDF5"></div></div>
+                <div class="barwrap"><span class="bval" style="bottom:calc(33% + 5px);color:#0F172A">1</span>
+                  <div class="bar" style="height:33%;background:linear-gradient(180deg,#FCA5A5 0%,#EF4444 62%,#DC2626 100%)"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="xlabels g4">
+            <div class="xl"><b><i style="background:#2F8BF8"></i>Hadir</b><span>67%</span></div>
+            <div class="xl"><b><i style="background:#F59E0B"></i>Izin</b><span>0%</span></div>
+            <div class="xl"><b><i style="background:#10B981"></i>Sakit</b><span>0%</span></div>
+            <div class="xl"><b><i style="background:#EF4444"></i>Alpha</b><span>33%</span></div>
+          </div>
+          <div class="flow"><i>▥</i><p>Kehadiran dihitung dari hari kerja yang tercatat pada bulan berjalan.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SESUDAH: 5 kolom, terlambat dipisah -->
+  <div>
+    <p class="colhead good">Sesudah — bar Terlambat sendiri</p>
+    <div class="phone">
+      <div class="hero"><b>Riwayat Absensi</b><span>Pantau kehadiran Anda dengan mudah</span></div>
+      <div class="body">
+        <div class="month">🗓 November 2026 ⌄</div>
+        <h2>Ringkasan Kehadiran</h2>
+        <div class="card">
+          <div class="top">
+            <div style="display:flex;align-items:flex-end;gap:9px">
+              <div class="pct">67<i>%</i></div>
+              <div style="padding-bottom:3px">
+                <p class="ptitle">Tingkat kehadiran</p>
+                <p class="psub">2 dari 3 hari kerja</p>
+              </div>
+            </div>
+            <span class="pred"><i>✓</i>Perlu perhatian</span>
+          </div>
+          <div class="chart">
+            <div class="yaxis"><span>100%</span><span>50%</span><span>0%</span></div>
+            <div class="plot">
+              <div class="gridline" style="top:0"></div>
+              <div class="gridline" style="top:50%"></div>
+              <div class="gridline base"></div>
+              <div class="bars g5">
+                <div class="barwrap"><span class="bval" style="bottom:calc(33% + 5px);color:#0F172A">1</span>
+                  <div class="bar" style="height:33%;background:linear-gradient(180deg,#5FAEFF 0%,#2F8BF8 62%,#1F74E0 100%)"></div></div>
+                <div class="barwrap"><span class="bval" style="bottom:calc(33% + 5px);color:#0F172A">1</span>
+                  <div class="bar" style="height:33%;background:linear-gradient(180deg,#FCD77A 0%,#F59E0B 62%,#D97706 100%)"></div></div>
+                <div class="barwrap"><span class="bval" style="bottom:11px;color:#94A3B8">0</span>
+                  <div class="bar" style="height:6px;background:#E7EDF5"></div></div>
+                <div class="barwrap"><span class="bval" style="bottom:11px;color:#94A3B8">0</span>
+                  <div class="bar" style="height:6px;background:#E7EDF5"></div></div>
+                <div class="barwrap"><span class="bval" style="bottom:calc(33% + 5px);color:#0F172A">1</span>
+                  <div class="bar" style="height:33%;background:linear-gradient(180deg,#FCA5A5 0%,#EF4444 62%,#DC2626 100%)"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="xlabels g5">
+            <div class="xl"><b><i style="background:#2F8BF8"></i>Hadir</b><span>33%</span></div>
+            <div class="xl"><b><i style="background:#F59E0B"></i>Terlambat</b><span>33%</span></div>
+            <div class="xl"><b><i style="background:#8B5CF6"></i>Izin</b><span>0%</span></div>
+            <div class="xl"><b><i style="background:#10B981"></i>Sakit</b><span>0%</span></div>
+            <div class="xl"><b><i style="background:#EF4444"></i>Alpha</b><span>33%</span></div>
+          </div>
+          <div class="flow"><i>▥</i><p>Kehadiran dihitung dari hari kerja yang tercatat pada bulan berjalan.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="note">
+  <b>Yang berubah:</b> bar <b>Terlambat</b> dipisah dari <b>Hadir</b> — sebelumnya keduanya digabung sehingga keterlambatan tidak pernah muncul di grafik. Variabel <code>terlambat</code> sudah dihitung sejak awal (<code>EmployeeHistory.jsx:150</code>), hanya belum dipakai.<br>
+  <b>Tingkat kehadiran tetap 67%</b> — <code>pctHadir</code> masih memakai <code>hadir + terlambat</code>, jadi predikat tidak berubah. Yang berubah hanya rincian visualnya.<br>
+  <b>Warna Izin</b> digeser ke ungu agar tidak bentrok dengan Terlambat (sebelumnya keduanya amber dan kini tampil bersebelahan).
+</div>
+</body>
+</html>
