@@ -481,10 +481,10 @@ export default function SanggahPage() {
         </div>
 
         {/* ═══ HALAMAN RIWAYAT ═══ */}
-        <div style={{ display: view === "riwayat" ? "block" : "none" }}>
+        <div style={{ display: view === "riwayat" ? "block" : "none", marginTop: -10 }}>
 
           {/* ── Pencarian ── */}
-          <div style={{ paddingTop: 16 }}>
+          <div style={{ paddingTop: 0 }}>
             <label
               className="flex items-center gap-2 rounded-full px-3.5"
               style={{
