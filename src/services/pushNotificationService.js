@@ -102,7 +102,7 @@ export async function scheduleShiftReminders(serverNow, employeeSchedule, shiftD
               notifications: [{
                 id: hashId(`ot_in_${otToday}`),
                 title: "Pengingat Absen Masuk Lembur",
-                body: `Lembur Anda dimulai pukul ${overtimeSlots.start} WITA. Jangan lupa absen masuk!`,
+                body: `Lembur Anda dimulai pukul ${overtimeSlots.start} Wita. Jangan lupa absen masuk!`,
                 schedule: { at: targetDate },
                 channelId: CHANNEL_ID,
                 sound: "default",
@@ -131,7 +131,7 @@ export async function scheduleShiftReminders(serverNow, employeeSchedule, shiftD
               notifications: [{
                 id: hashId(`ot_out_${otToday}`),
                 title: "Pengingat Absen Pulang Lembur",
-                body: `Lembur Anda berakhir pukul ${endStr} WITA. Jangan lupa absen pulang!`,
+                body: `Lembur Anda berakhir pukul ${endStr} Wita. Jangan lupa absen pulang!`,
                 schedule: { at: targetDate },
                 channelId: CHANNEL_ID,
                 sound: "default",
@@ -217,7 +217,7 @@ export async function scheduleShiftReminders(serverNow, employeeSchedule, shiftD
               {
                 id: hashId(`out_${today}_${shiftCode}`),
                 title: "🔔 Pengingat Absen Pulang",
-                body: `Shift Anda berakhir pukul ${endStr} WITA. Segera absen pulang!`,
+                body: `Shift Anda berakhir pukul ${endStr} Wita. Segera absen pulang!`,
                 schedule: { at: targetDate },
                 channelId: CHANNEL_ID,
                 sound: "default",

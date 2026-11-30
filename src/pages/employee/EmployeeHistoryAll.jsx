@@ -458,11 +458,11 @@ export default function EmployeeHistoryAll() {
               <div className="grid grid-cols-2 gap-2.5 my-4">
                 <div className="rounded-2xl p-3 border border-slate-100" style={{ background: "#FFFFFF" }}>
                   <p className="text-[11px] text-slate-400 font-medium">Jam Masuk</p>
-                  <p className="text-[15px] font-extrabold text-slate-800 mt-0.5">{detail.clockIn === "-" ? "—" : `${detail.clockIn} WITA`}</p>
+                  <p className="text-[15px] font-extrabold text-slate-800 mt-0.5">{detail.clockIn === "-" ? "—" : `${detail.clockIn} Wita`}</p>
                 </div>
                 <div className="rounded-2xl p-3 border border-slate-100" style={{ background: "#FFFFFF" }}>
                   <p className="text-[11px] text-slate-400 font-medium">Jam Pulang</p>
-                  <p className="text-[15px] font-extrabold text-slate-800 mt-0.5">{detail.clockOut === "-" ? "—" : `${detail.clockOut} WITA`}</p>
+                  <p className="text-[15px] font-extrabold text-slate-800 mt-0.5">{detail.clockOut === "-" ? "—" : `${detail.clockOut} Wita`}</p>
                 </div>
               </div>
 

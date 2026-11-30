@@ -95,7 +95,7 @@ export default function AttendanceReadySheet({
           </div>
           <div className="pb-2">
             <p className="text-[14px] font-extrabold leading-tight" style={{ color: checkInLabel ? T.text : T.textMuted }}>
-              {checkInLabel || "--.-- WITA"}
+              {checkInLabel || "--.-- Wita"}
             </p>
             <p className="text-[12.5px] font-bold mt-0.5 leading-tight"
               style={{ color: checkInLabel ? (checkInStatus?.startsWith("Terlambat") ? T.amber : "#047857") : T.textMuted }}>
@@ -109,9 +109,11 @@ export default function AttendanceReadySheet({
           </div>
           <div>
             <p className="text-[14px] font-extrabold leading-tight" style={{ color: checkOutLabel ? T.text : T.textMuted }}>
-              {checkOutLabel || "--.-- WITA"}
+              {checkOutLabel || "--.-- Wita"}
             </p>
-            <p className="text-[12.5px] font-bold mt-0.5 leading-tight" style={{ color: T.textMuted }}>Check Out</p>
+            <p className="text-[12.5px] font-bold mt-0.5 leading-tight" style={{ color: checkOutLabel ? "#047857" : T.textMuted }}>
+              Check Out • {checkOutLabel ? "Sudah absen" : "Belum absen"}
+            </p>
           </div>
         </div>
       </div>

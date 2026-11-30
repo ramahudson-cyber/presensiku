@@ -36,7 +36,7 @@ export function getShiftReminderInfo(serverNow, employeeSchedule, shiftDefinitio
     return {
       show: true,
       message: otDiff > 0
-        ? `Lembur Anda dimulai pukul ${overtimeSlots.start} WITA (${otDiff} menit lagi). Jangan lupa absen masuk!`
+        ? `Lembur Anda dimulai pukul ${overtimeSlots.start} Wita (${otDiff} menit lagi). Jangan lupa absen masuk!`
         : `Jadwal lembur Anda sudah dimulai. Segera absen masuk!`,
       minutesUntil: otDiff,
       shiftStartFormatted: overtimeSlots.start,
@@ -83,7 +83,7 @@ export function getShiftReminderInfo(serverNow, employeeSchedule, shiftDefinitio
 
   let message;
   if (diff > 0) {
-    message = `Shift ${shiftLabel} Anda dimulai pukul ${shiftStartFormatted} WITA (${diff} menit lagi). Jangan lupa absen!`;
+    message = `Shift ${shiftLabel} Anda dimulai pukul ${shiftStartFormatted} Wita (${diff} menit lagi). Jangan lupa absen!`;
   } else {
     message = `Shift ${shiftLabel} Anda sudah mulai! Segera absen masuk.`;
   }
@@ -143,7 +143,7 @@ export function getShiftEndReminderInfo(serverNow, employeeSchedule, shiftDefini
       if (otDiff === 0) {
         return {
           show: true,
-          message: `Lembur Anda berakhir pukul ${overtimeSlots.plain} WITA. Segera absen pulang!`,
+          message: `Lembur Anda berakhir pukul ${overtimeSlots.plain} Wita. Segera absen pulang!`,
           minutesUntil: 0,
           shiftEndFormatted: overtimeSlots.plain,
           shiftLabel: "Lembur",
@@ -157,7 +157,7 @@ export function getShiftEndReminderInfo(serverNow, employeeSchedule, shiftDefini
       if (yDiff === 0) {
         return {
           show: true,
-          message: `Lembur Anda berakhir pukul ${overtimeSlots.yesterdayCross} WITA. Segera absen pulang!`,
+          message: `Lembur Anda berakhir pukul ${overtimeSlots.yesterdayCross} Wita. Segera absen pulang!`,
           minutesUntil: 0,
           shiftEndFormatted: overtimeSlots.yesterdayCross,
           shiftLabel: "Lembur",
@@ -188,7 +188,7 @@ export function getShiftEndReminderInfo(serverNow, employeeSchedule, shiftDefini
     const shiftEndFormatted = `${String(endH).padStart(2, "0")}:${String(endM).padStart(2, "0")}`;
     return {
       show: true,
-      message: `Shift ${shiftLabel} Anda berakhir pukul ${shiftEndFormatted} WITA. Segera absen pulang!`,
+      message: `Shift ${shiftLabel} Anda berakhir pukul ${shiftEndFormatted} Wita. Segera absen pulang!`,
       minutesUntil: 0,
       shiftEndFormatted,
       shiftLabel,

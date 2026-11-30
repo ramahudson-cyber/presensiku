@@ -179,7 +179,7 @@ export function getZonaWaktuLabel() {
   try {
     tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
   } catch { /* Intl tidak tersedia */ }
-  if (tz === "Asia/Jakarta") return "WIB";
-  if (tz === "Asia/Jayapura") return "WIT";
-  return "WITA";
+  if (tz === "Asia/Jakarta") return "Wib";
+  if (tz === "Asia/Jayapura") return "Wit";
+  return "Wita";
 }
