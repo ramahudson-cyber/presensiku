@@ -72,7 +72,7 @@ const EmployeesPage = () => {
     await fetchMasterData();
     try {
       // Kolom eksplisit: daftar pegawai memuat seluruh profil org.
-      let query = supabase.from('profiles').select('id, username, full_name, role, employee_status, position, department, avatar_url, created_at');
+      let query = supabase.from('profiles').select('id, username, full_name, email, role, employee_status, position, department, avatar_url, created_at');
       if (user?.role !== 'super_admin') query = query.neq('role', 'super_admin');
       const { data, error } = await query;
       if (error) {
@@ -230,6 +230,7 @@ const EmployeesPage = () => {
   const filtered = employees.filter(emp =>
     (emp.full_name || '').toLowerCase().includes(search.toLowerCase()) ||
     (emp.username || '').toLowerCase().includes(search.toLowerCase()) ||
+    (emp.email || '').toLowerCase().includes(search.toLowerCase()) ||
     (emp.position || '').toLowerCase().includes(search.toLowerCase())
   );
 
@@ -305,7 +306,7 @@ const EmployeesPage = () => {
         <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-mist" />
         <input
           type="text"
-          placeholder="Cari nama atau username..."
+          placeholder="Cari nama, username, atau email..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="design-input pl-10"
@@ -532,6 +533,7 @@ const EmployeesPage = () => {
                   <tr>
                     <th className="text-left px-4 py-3 font-semibold text-slate-mist text-xs uppercase tracking-wider">Nama</th>
                     <th className="text-left px-4 py-3 font-semibold text-slate-mist text-xs uppercase tracking-wider hidden xl:table-cell">Username</th>
+                    <th className="text-left px-4 py-3 font-semibold text-slate-mist text-xs uppercase tracking-wider hidden xl:table-cell">Email</th>
                     <th className="text-left px-4 py-3 font-semibold text-slate-mist text-xs uppercase tracking-wider">Role</th>
                     <th className="text-left px-4 py-3 font-semibold text-slate-mist text-xs uppercase tracking-wider hidden lg:table-cell">Status</th>
                     <th className="text-left px-4 py-3 font-semibold text-slate-mist text-xs uppercase tracking-wider hidden xl:table-cell">Jabatan</th>
@@ -557,6 +559,7 @@ const EmployeesPage = () => {
                         </div>
                       </td>
                       <td className="px-4 py-3 text-pure-white/60 font-mono text-xs hidden xl:table-cell">{emp.username || '-'}</td>
+                      <td className="px-4 py-3 text-pure-white/60 text-xs hidden xl:table-cell">{emp.email || '-'}</td>
                       <td className="px-4 py-3">
                         <span className={`inline-flex px-2.5 py-1 rounded-full text-xs font-medium ring-1 ${roleBadge(emp.role)}`}>
                           {roleLabel(emp.role)}
@@ -607,6 +610,7 @@ const EmployeesPage = () => {
                         <div className="min-w-0">
                           <p className="font-semibold text-pure-white truncate">{emp.full_name || '-'}</p>
                           <p className="text-xs text-slate-mist font-mono">@{emp.username || '-'}</p>
+                          <p className="text-xs text-slate-mist truncate">{emp.email || '-'}</p>
                         </div>
                         <div className="flex gap-1.5 shrink-0">
                           <button onClick={() => handleEdit(emp)}

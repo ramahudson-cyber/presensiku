@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id" data-zcode-design>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview — Kolom Email Pegawai</title>
+<style>
+  :root{
+    --bg:#fbe9ef;
+    --card:#ffffff;
+    --ink:#111827;
+    --muted:#94a3b8;
+    --line:rgba(15,23,42,.07);
+    --blue:#2563eb;
+    --violet:#7c3aed;
+    --radius:14px;
+    --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14px}
+  .shell{display:flex;min-height:100vh}
+  .side{width:264px;flex:0 0 264px;background:#fff;border-right:1px solid var(--line);padding:18px 16px;display:flex;flex-direction:column;gap:18px}
+  .brand{display:flex;align-items:center;gap:10px;padding:2px 6px 14px;border-bottom:1px solid var(--line)}
+  .avatar{width:34px;height:34px;border-radius:50%;background:#2563eb;color:#fff;display:grid;place-items:center;font-weight:700}
+  .brand b{display:block;font-size:14px}
+  .brand span{font-size:11px;color:var(--muted)}
+  .cap{font-size:10px;letter-spacing:.12em;color:var(--muted);font-weight:700;text-transform:uppercase;padding-left:10px}
+  .nav{display:grid;gap:3px}
+  .nav a{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:9px;color:#475569;text-decoration:none;font-size:13px}
+  .nav a.on{background:#eff6ff;color:#1d4ed8;font-weight:600;box-shadow:inset 0 0 0 1px #bfdbfe}
+  .nav svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;flex:0 0 auto}
+  .main{flex:1;min-width:0;padding:22px 30px 40px}
+  .hero{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(100deg,#2563eb,#3b82f6);color:#fff;padding:18px 24px;border-radius:var(--radius);box-shadow:0 8px 22px rgba(37,99,235,.18)}
+  .hero h1{margin:0;font-size:20px;display:flex;align-items:center;gap:10px}
+  .hero p{margin:4px 0 0 30px;font-size:11px;opacity:.85;letter-spacing:.06em;text-transform:uppercase}
+  .hero svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.8}
+  .hero-actions{display:flex;gap:8px}
+  .iconbtn{width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.18);display:grid;place-items:center;cursor:pointer}
+  .iconbtn svg{width:16px;height:16px}
+  .toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:22px 0 14px}
+  .total{color:#64748b;font-size:13px;display:flex;align-items:center;gap:7px}
+  .total b{color:var(--ink)}
+  .add{background:var(--violet);color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:600;font-size:13px;display:flex;align-items:center;gap:8px;cursor:pointer}
+  .add svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2}
+  .search{position:relative;margin-bottom:14px}
+  .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:#94a3b8;fill:none;stroke-width:2}
+  .search input{width:100%;background:#fff;border:1px solid #e2e8f0;border-radius:9px;padding:11px 14px 11px 38px;font:inherit;color:#334155}
+  .search input::placeholder{color:#94a3b8}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 6px 18px rgba(15,23,42,.05);overflow:hidden}
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:#94a3b8;font-weight:700;padding:13px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:12px 16px;border-bottom:1px solid var(--line);font-size:13px;color:#334155;white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  .who{display:flex;align-items:center;gap:10px}
+  .ini{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:11px;flex:0 0 auto}
+  .ini.a{background:#2563eb}.ini.b{background:#0ea5e9}.ini.c{background:#e11d48}.ini.d{background:#7c3aed}
+  .who b{display:block;color:#111827;font-size:13px}
+  .pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:600}
+  .pill.admin{background:#eff6ff;color:#2563eb;border:1px solid #bfdbfe}
+  .pill.pegawai{background:#ecfdf5;color:#059669;border:1px solid #a7f3d0}
+  .newcol{background:rgba(124,58,237,.07)}
+  th.newcol{color:#6d28d9;box-shadow:inset 3px 0 0 #7c3aed}
+  td.newcol{color:#4c1d95;font-weight:500;text-decoration:none}
+  .act{text-align:center}
+  .act button{border:0;background:transparent;cursor:pointer;padding:5px;border-radius:7px}
+  .act button:hover{background:#f1f5f9}
+  .act svg{width:15px;height:15px;stroke:#0ea5e9;fill:none;stroke-width:2}
+  .act .del svg{stroke:#f43f5e}
+  .note{margin-top:12px;color:#64748b;font-size:11px;display:flex;align-items:center;gap:7px}
+  .note i{width:10px;height:10px;background:rgba(124,58,237,.18);border-left:3px solid #7c3aed;display:inline-block}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="brand"><div class="avatar">a</div><div><b>awilys</b><span>Admin</span></div></div>
+    <div class="cap">Menu utama</div>
+    <nav class="nav">
+      <a href="#"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Dashboard</a>
+      <a class="on" href="#"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><path d="M17 11v6M14 14h6"/></svg>Pegawai</a>
+      <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Riwayat Absensi</a>
+      <a href="#"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>Keamanan Absensi</a>
+      <a href="#"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Jadwal Kerja</a>
+      <a href="#"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg>Izin, Sakit, Cuti</a>
+      <a href="#"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg>Koreksi Absensi</a>
+      <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg>Lembur</a>
+      <a href="#"><svg viewBox="0 0 24 24"><path d="M3 7h18v13H3zM3 7l3-4h12l3 4"/></svg>Gaji</a>
+      <a href="#"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9c1 1 1 5 0 6"/></svg>Pengumuman</a>
+      <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Pengaturan</a>
+    </nav>
+  </aside>
+  <main class="main">
+    <div class="hero">
+      <div>
+        <h1><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><path d="M17 11v6M14 14h6"/></svg>Pegawai</h1>
+        <p>Kelola data pegawai puskesmas</p>
+      </div>
+      <div class="hero-actions">
+        <button class="iconbtn" aria-label="Notifikasi"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 5 2 6 2 6H4s2-1 2-6M10 20h4"/></svg></button>
+        <button class="iconbtn" aria-label="Keluar"><svg viewBox="0 0 24 24"><path d="M14 4H5v16h9M16 16l4-4-4-4M9 12h11"/></svg></button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div class="total"><svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:#64748b;fill:none;stroke-width:2"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/></svg>Total: <b>4</b> pegawai</div>
+      <button class="add"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><path d="M18 8v6M15 11h6"/></svg>Tambah Pegawai</button>
+    </div>
+    <div class="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16 16l4 4"/></svg>
+      <input type="text" placeholder="Cari nama, username, atau email..." aria-label="Cari pegawai">
+    </div>
+    <div class="card">
+      <table>
+        <thead><tr>
+          <th>Nama</th><th>Username</th><th class="newcol">Email</th><th>Role</th><th>Status</th><th>Jabatan</th><th class="act">Aksi</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td><div class="who"><div class="ini a">A</div><div><b>awilys</b></div></div></td>
+            <td>awilys</td>
+            <td class="newcol">awilys@puskesmas-ampenan.go.id</td>
+            <td><span class="pill admin">admin</span></td><td>-</td><td>-</td>
+            <td class="act"><button aria-label="Edit"><svg viewBox="0 0 24 24"><path d="M4 20h4L20 8l-4-4L4 16z"/></svg></button></td>
+          </tr>
+          <tr>
+            <td><div class="who"><div class="ini b">LA</div><div><b>lalu rama jalil wijaya A.Md.Kom</b></div></div></td>
+            <td>awu101</td>
+            <td class="newcol">awu101@puskesmas-ampenan.go.id</td>
+            <td><span class="pill pegawai">pegawai</span></td><td>-</td><td>Dokter Spesialis Gigi</td>
+            <td class="act"><button aria-label="Edit"><svg viewBox="0 0 24 24"><path d="M4 20h4L20 8l-4-4L4 16z"/></svg></button><button class="del" aria-label="Hapus"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></td>
+          </tr>
+          <tr>
+            <td><div class="who"><div class="ini c">R</div><div><b>rakim</b></div></div></td>
+            <td>awu102</td>
+            <td class="newcol">awu102@puskesmas-ampenan.go.id</td>
+            <td><span class="pill pegawai">pegawai</span></td><td>-</td><td>-</td>
+            <td class="act"><button aria-label="Edit"><svg viewBox="0 0 24 24"><path d="M4 20h4L20 8l-4-4L4 16z"/></svg></button><button class="del" aria-label="Hapus"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></td>
+          </tr>
+          <tr>
+            <td><div class="who"><div class="ini d">DA</div><div><b>Dini Aspiani</b></div></div></td>
+            <td>awu103</td>
+            <td class="newcol">awu103@puskesmas-ampenan.go.id</td>
+            <td><span class="pill pegawai">pegawai</span></td><td>-</td><td>-</td>
+            <td class="act"><button aria-label="Edit"><svg viewBox="0 0 24 24"><path d="M4 20h4L20 8l-4-4L4 16z"/></svg></button><button class="del" aria-label="Hapus"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note"><i></i>Kolom ungu = penambahan baru. Alamat email di preview ini adalah data contoh, diambil dari <code>profiles.email</code> di aplikasi.</div>
+  </main>
+</div>
+</body>
+</html>
