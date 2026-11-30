@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tes Anti-Manipulasi Jam</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px 16px 60px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #F4F2FB; color: #0f172a; }
+  .wrap { max-width: 560px; margin: 0 auto; }
+  h1 { font-size: 18px; font-weight: 800; letter-spacing: -.02em; margin: 0 0 4px; }
+  .sub { font-size: 12px; color: #64748b; margin: 0 0 18px; line-height: 1.6; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px;
+    padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
+  .card h2 { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+    color: #94a3b8; margin: 0 0 12px; }
+  .row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0;
+    border-bottom: 1px solid #f1f5f9; font-size: 12.5px; }
+  .row:last-child { border-bottom: none; }
+  .row .k { color: #475569; flex: none; }
+  .row .v { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right;
+    word-break: break-all; }
+  .ok { color: #059669; }
+  .bad { color: #dc2626; }
+  .warn { color: #b45309; }
+  .muted { color: #94a3b8; font-weight: 500; }
+  .verdict { padding: 14px; border-radius: 12px; font-size: 13px; font-weight: 700;
+    text-align: center; margin-bottom: 12px; }
+  .verdict.good { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+  .verdict.warn { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+  .verdict.bad  { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+  button { width: 100%; border: none; border-radius: 999px; padding: 13px;
+    font-size: 13.5px; font-weight: 800; color: #fff; cursor: pointer;
+    background: linear-gradient(135deg, #2F8BF8, #1F74E0); font-family: inherit;
+    margin-top: 6px; }
+  button:active { transform: scale(.98); }
+  .hint { font-size: 11.5px; color: #64748b; line-height: 1.7; margin: 8px 0 0; }
+  .hint b { color: #0f172a; }
+  code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-size: 11px; }
+  .step { counter-increment: s; padding-left: 26px; position: relative; margin-bottom: 6px; }
+  .step::before { content: counter(s); position: absolute; left: 0; top: 0;
+    width: 18px; height: 18px; border-radius: 999px; background: #EEF6FF; color: #2F8BF8;
+    font-size: 10px; font-weight: 800; display: grid; place-items: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Tes Anti-Manipulasi Jam</h1>
+  <p class="sub">Halaman ini membaca sinyal waktu yang sama dengan aplikasi, lalu menilai dengan aturan yang sama seperti server (ambang 5 menit).</p>
+
+  <div id="verdict" class="verdict warn">Membaca sinyal…</div>
+
+  <div class="card">
+    <h2>Sinyal Waktu Perangkat</h2>
+    <div id="signals"></div>
+  </div>
+
+  <div class="card">
+    <h2>Penilaian (logika server)</h2>
+    <div id="eval"></div>
+  </div>
+
+  <button id="btn">Baca Ulang Sinyal</button>
+
+  <div class="card" style="margin-top:16px">
+    <h2>Cara Menguji</h2>
+    <div style="counter-reset:s">
+      <p class="step hint">Buka halaman ini <b>di HP</b> (bukan desktop) lewat APK Presensiku atau browser HP.</p>
+      <p class="step hint">Catat nilai <b>Selisih jam</b> di atas — seharusnya kecil (di bawah 5 menit).</p>
+      <p class="step hint">Buka <b>Pengaturan HP → Tanggal &amp; waktu</b>, matikan <b>otomatis</b>, lalu <b>mundurkan jam 2 jam</b>.</p>
+      <p class="step hint">Kembali ke halaman ini dan tekan <b>Baca Ulang Sinyal</b>.</p>
+      <p class="step hint">Hasilnya harus <b>DITOLAK</b> dengan selisih ±120 menit — artinya manipulasi terdeteksi.</p>
+      <p class="step hint">Kembalikan jam HP ke otomatis, lalu tes absen di aplikasi: harus berhasil lagi.</p>
+    </div>
+    <p class="hint" style="margin-top:12px;padding-top:10px;border-top:1px solid #f1f5f9">
+      <b>Catatan:</b> pada browser/PWA hanya lapis "sesi" yang aktif (tanpa akses jam kernel).
+      Untuk hasil penuh, tes lewat <b>APK</b> yang memuat <code>TimeGuardPlugin</code>.
+    </p>
+  </div>
+</div>
+
+<script type="module">
+const fmtMin = (ms) => (ms === null || ms === undefined) ? "—" : (ms / 60000).toFixed(1) + " menit";
+const fmtNum = (v) => (v === null || v === undefined) ? "—" : String(v);
+const row = (k, v, cls = "") => `<div class="row"><span class="k">${k}</span><span class="v ${cls}">${v}</span></div>`;
+
+let anchor = null;
+
+async function readNative() {
+  // Capacitor tersedia di window saat dibuka dari dalam APK (WebView).
+  const Cap = window.Capacitor;
+  if (!Cap?.isNativePlatform?.()) return null;
+  try {
+    const plugin = Cap.registerPlugin("TimeGuardPlugin");
+    return await plugin.read();
+  } catch (e) {
+    return { error: e?.message || String(e) };
+  }
+}
+
+async function evaluate() {
+  const signalsEl = document.getElementById("signals");
+  const evalEl = document.getElementById("eval");
+  const verdictEl = document.getElementById("verdict");
+
+  // Acuan sesi: kalau belum ada, ambil sekali (mensimulasikan get_server_time).
+  if (!anchor) anchor = { wallMs: Date.now(), perfMs: performance.now() };
+  const drift = Date.now() - (anchor.wallMs + (performance.now() - anchor.perfMs));
+
+  const native = await readNative();
+  const MAX = 5 * 60 * 1000;
+
+  let source = "none", skew = null, autoTime = null, trusted = null, wall = Date.now();
+
+  if (native && !native.error && native.wallMs) {
+    wall = native.wallMs;
+    trusted = native.trustedWallMs ?? null;
+    autoTime = native.autoTimeOn === null || native.autoTimeOn === undefined
+      ? null : Number(native.autoTimeOn) === 1;
+    if (trusted !== null) { source = "kernel"; skew = wall - trusted; }
+    else { source = "session"; skew = drift; }
+  } else {
+    source = "session"; skew = drift;
+  }
+
+  const tooBig = skew !== null && Math.abs(skew) > MAX;
+
+  signalsEl.innerHTML =
+    row("Runtime", native && !native.error ? "APK (native)" : "Web / PWA", "muted") +
+    row("Jam perangkat", new Date(wall).toLocaleString("id-ID"), "") +
+    row("Jam jaringan (kernel)", trusted === null ? "tidak tersedia" : new Date(trusted).toLocaleString("id-ID"),
+        trusted === null ? "muted" : "") +
+    row("Monotonic sejak boot", native?.elapsedMs ? fmtMin(native.elapsedMs) : "tidak tersedia",
+        native?.elapsedMs ? "" : "muted") +
+    row("Jam otomatis aktif", autoTime === null ? "tidak diketahui" : (autoTime ? "Ya" : "Tidak"),
+        autoTime === false ? "warn" : "") +
+    (native?.error ? row("Plugin", "error: " + native.error, "bad") : "");
+
+  evalEl.innerHTML =
+    row("Sumber verifikasi", source, source === "kernel" ? "ok" : "warn") +
+    row("Selisih jam", fmtMin(skew), tooBig ? "bad" : "ok") +
+    row("Ambang", fmtMin(MAX), "muted") +
+    row("Keputusan", tooBig ? "DITOLAK" : "LOLOS", tooBig ? "bad" : "ok");
+
+  if (tooBig) {
+    verdictEl.className = "verdict bad";
+    verdictEl.textContent = "❌ DITOLAK — jam perangkat menyimpang " + fmtMin(Math.abs(skew));
+  } else if (skew === null) {
+    verdictEl.className = "verdict warn";
+    verdictEl.textContent = "⚠️ Tidak ada sinyal pembanding — server meloloskan, tapi tidak terverifikasi";
+  } else {
+    verdictEl.className = "verdict good";
+    verdictEl.textContent = "✅ LOLOS — selisih " + fmtMin(Math.abs(skew)) + " masih dalam ambang";
+  }
+}
+
+document.getElementById("btn").addEventListener("click", evaluate);
+evaluate();
+setInterval(evaluate, 2000);
+</script>
+</body>
+</html>
