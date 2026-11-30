@@ -12,5 +12,6 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(MockLocationPlugin.class);
         registerPlugin(PlayIntegrityPlugin.class);
         registerPlugin(LocationSettingsPlugin.class);
+        registerPlugin(TimeGuardPlugin.class);
     }
 }

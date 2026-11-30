@@ -13,6 +13,7 @@ import GpsDisabledSheet from "../../components/GpsDisabledSheet";
 import BottomNav from "../../components/BottomNav";
 import { getCurrentPosition, isLocationDisabledError } from "../../services/geoService";
 import { detectMockLocation, mockBlockMessage } from "../../services/mockLocationService";
+import { readTimeSignals, setTimeAnchor, timeTamperMessage } from "../../services/timeGuardService";
 import { buildIntegritySignal, attachIntegrity, logSecurityEvent, fetchIntegrityVerdict } from "../../services/integrityService";
 import { getPuskesmasLocation, getNearestLocation, verifyLocationServer } from "../../services/attendanceService";
 import { getApprovedOvertimeSlots } from "../../services/overtimeService";
@@ -129,6 +130,8 @@ export default function AttendancePage() {
       const offset = serverMs - (t0 + (t1 - t0) / 2);
       setServerOffset(offset);
       setServerTime(new Date(serverMs));
+      // Acuan deteksi manipulasi jam selama sesi (performance.now monotonic).
+      setTimeAnchor(serverMs);
     } catch (err) {
       console.error("Server time sync failed:", err);
     }
@@ -742,6 +745,33 @@ export default function AttendancePage() {
         return;
       }
 
+      // Integritas waktu perangkat: deteksi jam HP dimundurkan/dimajukan.
+      // Sinyal juga dikirim ke server (server = otoritas akhir); pemeriksaan
+      // di sini hanya agar pegawai dapat pesan cepat tanpa round-trip.
+      const timeSignals = await readTimeSignals();
+      if (timeSignals.needsUpdate) {
+        setIsFakeGPS(true);
+        setError(timeTamperMessage(timeSignals));
+        logSecurityOnce("time-guard-missing", 5 * 60 * 1000, "TIME_TAMPER_REJECTED", {
+          severity: "warning",
+          location: { ...(currentCoords || {}), ...timeSignals.signal },
+          violations: ["plugin_missing"],
+        });
+        setSaving(false);
+        return;
+      }
+      if (timeSignals.skewMs !== null && Math.abs(timeSignals.skewMs) > 5 * 60 * 1000) {
+        setIsFakeGPS(true);
+        setError(timeTamperMessage(timeSignals));
+        logSecurityEvent("TIME_TAMPER_REJECTED", {
+          severity: "critical",
+          location: { ...(currentCoords || {}), ...timeSignals.signal },
+          violations: [`clock_skew_${Math.round(Math.abs(timeSignals.skewMs) / 60000)}_menit`],
+        });
+        setSaving(false);
+        return;
+      }
+
       const freshLoc = await getCurrentPosition();
       const isFake = (freshLoc.accuracy < 3) && (freshLoc.altitude === null || freshLoc.altitude === 0);
       if (isFake) {
@@ -865,6 +895,8 @@ export default function AttendancePage() {
           accuracy: freshLoc.accuracy,
           altitude: freshLoc.altitude,
           distance_from_puskesmas: serverCheck.distance,
+          // Sinyal waktu perangkat — dibaca server lewat evaluate_time_integrity.
+          ...timeSignals.signal,
         }, integritySignal),
         location_out: null,
         selfie_in_url: null,
@@ -1219,6 +1251,9 @@ export default function AttendancePage() {
               windowRemaining={windowRemainingStr}
               windowNote={isCheckoutMode && overtimeExtendsDeadline ? `Batas pulang diperpanjang karena lembur disetujui sampai ${fmtJamTitik(overtimeEndAtMs)} WITA.` : null}
               rows={sheetRows}
+              checkOutLabel={todayAttendance?.clock_out_time
+                ? fmtJamTitik(new Date(todayAttendance.clock_out_time).getTime()) + " WITA"
+                : null}
               detail={sheetDetail}
               deviceLabel={isFakeGPS ? "Lokasi palsu terdeteksi" : locationStatus === "valid" ? "GPS asli terdeteksi" : "Menunggu verifikasi lokasi"}
               deviceTone={isFakeGPS ? "red" : locationStatus === "valid" ? "green" : "amber"}

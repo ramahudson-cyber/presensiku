@@ -45,6 +45,7 @@ const EVENT_LABEL = {
   APP_INTEGRITY_MISSING: "Aplikasi perlu diperbarui",
   VELOCITY_FLAGGED: "Kecepatan tidak wajar",
   BINDING_REJECTED: "Perangkat tidak terdaftar",
+  TIME_TAMPER_REJECTED: "Manipulasi jam terdeteksi",
 };
 
 const EVENT_OPTIONS = [

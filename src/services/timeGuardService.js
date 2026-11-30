@@ -1,0 +1,166 @@
+// Sinyal waktu perangkat untuk deteksi manipulasi jam (anti-fraud absensi).
+//
+// Tiga lapis, dari yang paling kuat:
+//   1. KERNEL (APK Android) — wallMs vs trustedWallMs dari TimeGuardPlugin.
+//      trustedWallMs berasal dari jam jaringan yang tidak bisa diubah pengguna.
+//   2. SESI (semua platform) — performance.now() monotonic; mendeteksi jam
+//      yang diubah di tengah sesi meski tanpa plugin.
+//   3. SERVER — otoritas akhir. Klien hanya melaporkan; server menolak.
+//
+// PENTING (anti-fail-open, sama seperti mockLocationService): bila APK native
+// TAPI plugin tidak tersedia/error, hasilnya BUKAN "aman" melainkan
+// supported:false + needsUpdate:true. Client wajib mengirim sinyal ini ke
+// server; server yang memutuskan (lihat assert_time_integrity).
+
+let cachedPlugin = null;
+
+// Pasangan acuan untuk deteksi drift sesi. Diisi setiap kali jam server
+// berhasil disinkronkan (get_server_time).
+let sessionAnchor = null; // { serverMs, wallMs, perfMs }
+
+const getPlugin = async () => {
+  if (cachedPlugin) return cachedPlugin;
+  const { registerPlugin } = await import("@capacitor/core");
+  cachedPlugin = registerPlugin("TimeGuardPlugin");
+  return cachedPlugin;
+};
+
+/**
+ * Simpan acuan waktu setiap kali jam server didapat.
+ * @param {number} serverMs - waktu server (ms epoch)
+ */
+export function setTimeAnchor(serverMs) {
+  if (!Number.isFinite(serverMs)) return;
+  sessionAnchor = {
+    serverMs,
+    wallMs: Date.now(),
+    perfMs: typeof performance !== "undefined" ? performance.now() : null,
+  };
+}
+
+/**
+ * Deteksi jam diubah selama sesi. performance.now() monotonic, jadi:
+ *   jam_wajar = serverMs + (perf_now - perf_anchor)
+ * Bila Date.now() menyimpang jauh dari nilai wajar, jam berubah.
+ *
+ * @param {number} maxSkewMs - ambang penyimpangan yang ditoleransi
+ */
+export function checkSessionDrift(maxSkewMs = 5 * 60 * 1000) {
+  if (!sessionAnchor || sessionAnchor.perfMs === null) {
+    return { available: false, driftMs: null, suspicious: false };
+  }
+  const nowPerf = performance.now();
+  const expected = sessionAnchor.serverMs + (nowPerf - sessionAnchor.perfMs);
+  const driftMs = Date.now() - expected;
+  return {
+    available: true,
+    driftMs,
+    expectedWallMs: expected,
+    suspicious: Math.abs(driftMs) > maxSkewMs,
+  };
+}
+
+/**
+ * Baca sinyal waktu perangkat.
+ * @returns {{ supported: boolean, runtime: string, platform: string,
+ *             needsUpdate?: boolean, wallMs: number|null,
+ *             trustedWallMs: number|null, skewMs: number|null,
+ *             autoTimeOn: boolean|null, elapsedMs?: number|null,
+ *             sessionDriftMs: number|null, signal: object }}
+ */
+export async function readTimeSignals() {
+  const { isNativePlatform, getDeviceType } = await import("../lib/devicePlatform");
+  const native = isNativePlatform();
+  const platform = getDeviceType();
+  const drift = checkSessionDrift();
+
+  if (!native) {
+    // Web/PWA: tidak ada akses jam kernel. Hanya drift sesi yang tersedia.
+    return {
+      supported: false,
+      runtime: "web",
+      platform,
+      wallMs: Date.now(),
+      trustedWallMs: null,
+      skewMs: null,
+      autoTimeOn: null,
+      sessionDriftMs: drift.driftMs,
+      signal: {
+        runtime: "web",
+        platform,
+        session_drift_ms: drift.driftMs,
+      },
+    };
+  }
+
+  try {
+    const plugin = await getPlugin();
+    const res = await plugin.read();
+    const wallMs = Number(res.wallMs) || null;
+    const trustedWallMs = res.trustedWallMs == null ? null : Number(res.trustedWallMs);
+    // Skew = selisih jam dinding perangkat dengan jam jaringan.
+    const skewMs = wallMs !== null && trustedWallMs !== null
+      ? wallMs - trustedWallMs
+      : null;
+    const autoTimeOn = res.autoTimeOn == null ? null : Number(res.autoTimeOn) === 1;
+
+    return {
+      supported: true,
+      runtime: "native",
+      platform,
+      needsUpdate: false,
+      wallMs,
+      trustedWallMs,
+      skewMs,
+      autoTimeOn,
+      elapsedMs: res.elapsedMs == null ? null : Number(res.elapsedMs),
+      uptimeMs: res.uptimeMs == null ? null : Number(res.uptimeMs),
+      timeZone: res.timeZone || null,
+      sdkInt: res.sdkInt == null ? null : Number(res.sdkInt),
+      sessionDriftMs: drift.driftMs,
+      signal: {
+        runtime: "native",
+        platform,
+        wall_ms: wallMs,
+        trusted_wall_ms: trustedWallMs,
+        elapsed_ms: res.elapsedMs == null ? null : Number(res.elapsedMs),
+        skew_ms: skewMs,
+        auto_time_on: autoTimeOn,
+        session_drift_ms: drift.driftMs,
+        time_zone: res.timeZone || null,
+        sdk_int: res.sdkInt == null ? null : Number(res.sdkInt),
+      },
+    };
+  } catch (err) {
+    console.warn("⚠️ TimeGuardPlugin tidak tersedia:", err?.message);
+    // Fail-SAFE: APK native tanpa plugin = APK lama/dimodifikasi.
+    // Jangan anggap aman — tandai butuh update & kirim sinyal ke server.
+    return {
+      supported: false,
+      runtime: "native",
+      platform,
+      needsUpdate: true,
+      wallMs: Date.now(),
+      trustedWallMs: null,
+      skewMs: null,
+      autoTimeOn: null,
+      sessionDriftMs: drift.driftMs,
+      signal: {
+        runtime: "native",
+        platform,
+        plugin_missing: true,
+        session_drift_ms: drift.driftMs,
+      },
+    };
+  }
+}
+
+export function timeTamperMessage(signals) {
+  if (signals?.needsUpdate) {
+    return "Aplikasi perlu diperbarui untuk memverifikasi waktu absensi. Perbarui Presensiku lalu coba lagi.";
+  }
+  if (signals?.autoTimeOn === false) {
+    return "Aktifkan 'Tanggal & waktu otomatis' di pengaturan HP, lalu coba absen lagi.";
+  }
+  return "Waktu perangkat tidak wajar. Sinkronkan tanggal & jam HP Anda (aktifkan otomatis), lalu coba lagi.";
+}
