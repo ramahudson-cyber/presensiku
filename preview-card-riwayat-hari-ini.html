@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="id" data-zcode-design>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview — Card Riwayat Hari Ini di Halaman Presensi</title>
+<style>
+  :root{
+    --brand:#2F8BF8; --deep:#1F74E0; --ink:#0F172A; --sec:#475569;
+    --muted:#64748B; --line:#E2E8F0; --green:#10B981; --green-ink:#047857;
+    --paper:#F4F2FB;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Urbanist',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:radial-gradient(880px 420px at 8% -10%, #E6EFFF 0%, rgba(230,239,255,0) 62%), var(--paper);
+    padding:32px 20px 60px;min-height:100%;color:var(--ink);
+  }
+  .wrap{max-width:1120px;margin:0 auto;min-width:0}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#1E3A8A;background:#E0ECFF;border:1px solid #BFDBFE;border-radius:999px;padding:5px 12px}
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 3px rgba(47,139,248,.18)}
+  h1{font-size:clamp(1.3rem,2.3vw,1.6rem);font-weight:800;letter-spacing:-.03em;line-height:1.35;margin-top:14px}
+  .lead{max-width:78ch;margin-top:10px;font-size:14px;line-height:1.7;color:#54657D}
+  .lead b{color:#1E2A3D}
+
+  .stage{display:flex;flex-wrap:wrap;gap:26px;margin-top:26px;align-items:flex-start}
+  .col{width:390px;max-width:100%}
+  .cap{font-size:14px;font-weight:800;color:#334155;text-align:center;margin-top:12px;line-height:1.5}
+  .cap span{color:#64748B;font-weight:600}
+
+  .phone{position:relative;width:390px;max-width:100%;height:780px;border-radius:30px;overflow:hidden;
+    background:#DCE8F5;border:1px solid rgba(15,23,42,.08);box-shadow:0 20px 50px -24px rgba(15,23,42,.4)}
+  .hdr{position:relative;z-index:3;background:linear-gradient(150deg,#4A9BFA 0%,#2F8BF8 48%,#1F74E0 100%);
+    padding:34px 18px 18px;color:#fff}
+  .hdrrow{display:flex;align-items:center;gap:12px}
+  .fpi{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;flex:none;color:#fff}
+  .fpi svg{width:26px;height:26px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .hdrrow h2{font-size:21px;font-weight:800;line-height:1.25}
+  .hdrrow p{font-size:13px;font-weight:700;color:rgba(255,255,255,.86);margin-top:2px;line-height:1.4}
+  .bell{margin-left:auto;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;position:relative;flex:none}
+  .bell svg{width:18px;height:18px;stroke:#fff;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .bell::after{content:"";position:absolute;top:7px;right:8px;width:7px;height:7px;border-radius:50%;background:#EF4444;border:2px solid #2F8BF8}
+
+  .shiftcard{position:relative;z-index:3;margin:14px 16px 0;background:#FFFFFF;border:1px solid rgba(255,255,255,.3);
+    border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:12px;backdrop-filter:blur(6px)}
+  .shiftcard .cal{width:38px;height:38px;border-radius:11px;background:#EEF6FF;display:grid;place-items:center;flex:none}
+  .shiftcard .cal svg{width:20px;height:20px;stroke:#1F74E0;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .shiftcard .t{font-size:14.5px;font-weight:800;line-height:1.5;color:#0F172A}
+  .shiftcard .s{font-size:12px;font-weight:700;color:#475569;margin-top:2px;line-height:1.4}
+  .aktif{color:#166534;margin-left:auto;display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:#DCFCE7;
+    border:1px solid rgba(255,255,255,.35);padding:6px 10px;font-size:12px;font-weight:800;white-space:nowrap}
+  .aktif i{width:7px;height:7px;border-radius:50%;background:#34D399;display:block}
+
+  .map{position:absolute;inset:172px 0 0;overflow:hidden;background:#E8F0F7}
+  .map .sea{position:absolute;left:-40px;top:0;width:120px;height:100%;background:#BFDDF3;transform:skewY(-8deg)}
+  .map .road{position:absolute;width:26px;height:150%;background:#F7D27A;transform:rotate(16deg);right:70px;top:-30px;border-left:2px solid #E5B44C;border-right:2px solid #E5B44C}
+  .map .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(148,163,184,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.14) 1px,transparent 1px);background-size:34px 34px;opacity:.65}
+  .map .park{position:absolute;left:30px;top:60px;width:70px;height:50px;border-radius:10px;background:#D6EAC9;opacity:.9}
+  .marker{position:absolute;display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:800;color:#1D4ED8;text-shadow:0 1px 2px #fff}
+  .marker svg{width:20px;height:20px;stroke:#2563EB;fill:#fff;stroke-width:2}
+  .marker.m1{left:150px;top:58px}.marker.m2{left:46px;top:120px;color:#15803D}.marker.m2 svg{stroke:#16A34A}
+  .radius{position:absolute;left:50%;top:290px;transform:translateX(-50%);width:118px;height:118px;border-radius:50%;
+    background:rgba(47,139,248,.18);border:2px solid rgba(47,139,248,.35);display:grid;place-items:center}
+  .radius .dot{width:26px;height:26px;border-radius:50%;background:var(--brand);border:5px solid #fff;box-shadow:0 2px 6px rgba(15,23,42,.2)}
+  .bubble{position:absolute;left:50%;top:250px;transform:translateX(-50%);display:flex;align-items:center;gap:7px;
+    background:#fff;border-radius:999px;padding:8px 12px;box-shadow:0 6px 16px -8px rgba(15,23,42,.3);font-size:12.5px;font-weight:800;white-space:nowrap}
+  .bubble svg{width:15px;height:15px;stroke:var(--brand);stroke-width:2.3;fill:none}
+  .bubble .ok{width:16px;height:16px;border-radius:50%;background:var(--brand);display:grid;place-items:center}
+  .bubble .ok svg{width:10px;height:10px;stroke:#fff;stroke-width:3}
+  .locbtn{position:absolute;left:16px;bottom:292px;display:inline-flex;align-items:center;gap:7px;background:#fff;border-radius:999px;
+    padding:9px 13px;box-shadow:0 6px 16px -8px rgba(15,23,42,.3);font-size:13px;font-weight:800;color:var(--deep)}
+  .locbtn svg{width:15px;height:15px;stroke:var(--deep);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .zoom{position:absolute;right:16px;bottom:268px;display:grid;gap:8px}
+  .zoom span{width:38px;height:38px;border-radius:11px;background:#fff;box-shadow:0 4px 12px -6px rgba(15,23,42,.3);display:grid;place-items:center;font-size:20px;font-weight:700;color:var(--ink)}
+
+  /* ── kartu bawah: desain sesuai referensi ── */
+  .card{position:absolute;z-index:5;left:12px;right:12px;bottom:84px;background:#fff;border-radius:20px;
+    box-shadow:0 10px 30px -14px rgba(15,23,42,.35);border:1px solid rgba(15,23,42,.06);padding:15px 16px;
+    display:flex;gap:12px;min-height:158px;overflow:hidden}
+  .card::after{content:"";position:absolute;right:-30px;bottom:-60px;width:210px;height:190px;border-radius:50%;
+    background:linear-gradient(135deg,rgba(219,234,254,.55),rgba(239,246,255,.15));pointer-events:none}
+  .cardmain{position:relative;z-index:2;flex:1;min-width:0}
+  .chead{display:flex;align-items:center;gap:9px}
+  .chead .ic{width:30px;height:30px;border-radius:9px;background:var(--brand);display:grid;place-items:center;flex:none}
+  .chead .ic svg{width:17px;height:17px;stroke:#fff;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .chead h3{font-size:15px;font-weight:800;line-height:1.35;white-space:nowrap}
+  .lihat{margin-left:auto;font-size:12.5px;font-weight:800;color:var(--brand);white-space:nowrap;display:inline-flex;align-items:center;gap:2px}
+  .lihat svg{width:12px;height:12px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .deadline{margin-top:10px;padding:7px 10px;border-radius:9px;background:#EEF6FF;font-size:12.5px;font-weight:700;color:#1E40AF;line-height:1.4}
+  .timeline{margin-top:13px;padding-left:4px}
+  .tlrow{display:flex;gap:11px;min-height:47px;position:relative}
+  .tlrow .rail{width:18px;flex:none;display:flex;flex-direction:column;align-items:center}
+  .tlrow .bullet{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;flex:none}
+  .tlrow .bullet.on{background:var(--green)}
+  .tlrow .bullet.on svg{width:11px;height:11px;stroke:#fff;stroke-width:3.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .tlrow .bullet.off{width:10px;height:10px;background:#CBD5E1;margin-top:4px}
+  .tlrow .line{width:2px;flex:1;background:#E2E8F0;margin:3px 0}
+  .tlrow:last-child .line{display:none}
+  .tlrow .info{padding-bottom:8px}
+  .tlrow .time{font-size:14px;font-weight:800;line-height:1.35;color:var(--ink)}
+  .tlrow .time.muted{color:#94A3B8}
+  .tlrow .desc{font-size:12.5px;font-weight:700;margin-top:2px;line-height:1.4;color:var(--green-ink)}
+  .tlrow .desc.muted{color:var(--muted)}
+
+  .notes{flex:1;min-width:300px;max-width:560px}
+  .notes .k{font-size:12.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#64748B}
+  .notes h2{font-size:1.08rem;font-weight:800;letter-spacing:-.02em;margin-top:8px;color:#0F172A;line-height:1.4}
+  .notes ul{list-style:none;margin-top:14px;display:grid;gap:11px}
+  .notes li{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.68;color:#4A5A70}
+  .notes li .n{width:21px;height:21px;border-radius:7px;background:#fff;border:1px solid #E2E8F0;display:grid;place-items:center;flex:none;font-size:12px;font-weight:800;color:#1E3A8A;margin-top:1px}
+  .notes li b{color:#0F172A}
+  .divider{height:1px;background:#E2E8F0;margin:18px 0}
+  .cmp{display:grid;gap:8px;margin-top:8px}
+  .cmp .r{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:7px 0;border-bottom:1px solid #EDF1F7;line-height:1.4}
+  .cmp .r span{color:#64748B;font-weight:700}
+  .cmp .r b{font-weight:800;color:#0F172A}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="eyebrow"><span class="dot"></span>Preview · Halaman Presensi</span>
+  <h1>Card "Riwayat Hari Ini" Sesuai Referensi</h1>
+  <p class="lead">Kartu bawah halaman Presensi mengikuti referensi Anda: judul <b>Riwayat Hari Ini</b> + tautan <b>Lihat Semua</b>, linimasa <b>Check In / Check Out</b> dengan titik hijau–abu, dan ilustrasi kalender+jam di sisi kanan. Isi kartu tetap diambil dari data absensi hari ini di database.</p>
+
+  <div class="stage">
+    <div class="col">
+      <div class="phone">
+        <div class="hdr">
+          <div class="hdrrow">
+            <span class="fpi"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 14a4 4 0 0 1 8 0M10 19a2 2 0 0 1 4 0M9 7c0-1.1.9-2 2-2s2 .9 2 2v3M9 12v3M15 12v3"/></svg></span>
+            <div><h2>Presensi</h2><p>Puskesmas Ampenan</p></div>
+            <span class="bell"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>
+          </div>
+        </div>
+
+        <div class="shiftcard">
+          <span class="cal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span>
+          <div><div class="t">Senin, 1 Desember 2025</div><div class="s">Shift Pagi • 07.30 – 14.00</div></div>
+          <span class="aktif"><i></i>Aktif</span>
+        </div>
+
+        <div class="map">
+          <div class="grid"></div><div class="sea"></div><div class="park"></div><div class="road"></div>
+          <span class="marker m1"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-4.6-6.5-10A6.5 6.5 0 0 1 18.5 11c0 5.4-6.5 10-6.5 10z"/><circle cx="12" cy="10.6" r="2.3"/></svg>Puskesmas Ampenan</span>
+          <span class="marker m2"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-4.6-6.5-10A6.5 6.5 0 0 1 18.5 11c0 5.4-6.5 10-6.5 10z"/><circle cx="12" cy="10.6" r="2.3"/></svg>Pantai Ampenan</span>
+          <div class="radius"><span class="dot"></span></div>
+          <div class="bubble"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-4.6-6.5-10A6.5 6.5 0 0 1 18.5 11c0 5.4-6.5 10-6.5 10z"/><circle cx="12" cy="10.6" r="2.3"/></svg>Dalam Radius ± 50 m<span class="ok"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span></div>
+          <span class="locbtn"><svg viewBox="0 0 24 24"><path d="m3 11 18-8-8 18-2-8-8-2Z"/></svg>Lokasi Saya</span>
+          <div class="zoom"><span>+</span><span>−</span></div>
+        </div>
+
+        <div class="card">
+          <div class="cardmain">
+            <div class="chead">
+              <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>
+              <h3>Riwayat Hari Ini</h3>
+              <span class="lihat">Lihat Semua <svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+            </div>
+            <div class="timeline">
+              <div class="tlrow">
+                <div class="rail"><span class="bullet on"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span><span class="line"></span></div>
+                <div class="info"><div class="time">08.02 WIB</div><div class="desc">Check In • Tepat Waktu</div></div>
+              </div>
+              <div class="tlrow">
+                <div class="rail"><span class="bullet off"></span></div>
+                <div class="info"><div class="time muted">--.-- WIB</div><div class="desc muted">Check Out</div></div>
+              </div>
+            </div>
+            <div class="deadline">Batas pulang 14.00 WITA</div>
+          </div>
+        </div>
+
+        <div class="nav">
+          <div class="nv on"><span class="pill"></span><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 14a4 4 0 0 1 8 0M9 7c0-1.1.9-2 2-2s2 .9 2 2v3"/></svg><span>Presensi</span></div>
+          <div class="nv"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Ringkasan</span></div>
+          <div class="nv"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span>Riwayat</span></div>
+          <div class="nv"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Profil</span></div>
+        </div>
+      </div>
+      <p class="cap">HALAMAN PRESENSI — <span>kartu bawah mengikuti referensi Anda</span></p>
+    </div>
+
+    <aside class="notes">
+      <div class="k">Yang diubah</div>
+      <h2>Kartu ringkas, data tetap nyata</h2>
+      <ul>
+        <li><span class="n">1</span><span><b>Judul + Lihat Semua.</b> Header kartu memakai ikon jam biru, teks "Riwayat Hari Ini", dan tautan ke halaman riwayat penuh.</span></li>
+        <li><span class="n">2</span><span><b>Linimasa check-in/out.</b> Titik hijau bertanda centang untuk Check In, titik abu untuk Check Out yang belum diisi — persis seperti referensi.</span></li>
+        <li><span class="n">3</span><span><b>Ilustrasi kalender + jam.</b> Dibuat SVG (bukan emoji/gambar luar) dengan warna biru muda senada header.</span></li>
+        <li><span class="n">4</span><span><b>Data dari database.</b> Jam Check In, status Tepat Waktu/Terlambat, dan jam Check Out dibaca dari absensi hari ini — bukan data karangan.</span></li>
+        <li><span class="n">5</span><span><b>Kontrol absen tidak hilang.</b> Tombol sidik jari, jendela waktu, alasan terkunci, dan detail guard tetap tersedia lewat panel yang bisa dibuka.</span></li>
+      </ul>
+
+      <div class="divider"></div>
+      <div class="k">Perbandingan</div>
+      <div class="cmp">
+        <div class="r"><span>Kartu lama</span><b>Panel besar + banyak baris</b></div>
+        <div class="r"><span>Kartu baru</span><b>Ringkas: Check In / Check Out + Lihat Semua</b></div>
+        <div class="r"><span>Sumber jam</span><b>Absensi hari ini (Supabase)</b></div>
+        <div class="r"><span>Guard absen</span><b>Tidak diubah</b></div>
+      </div>
+    </aside>
+  </div>
+</div>
+</body>
+</html>

@@ -30,13 +30,9 @@ function Ico({ children, size = 16, className = "" }) {
     </svg>
   );
 }
-const PinIco = (p) => <Ico {...p}><path d="M12 21s-6.5-4.6-6.5-10A6.5 6.5 0 0 1 18.5 11c0 5.4-6.5 10-6.5 10z" /><circle cx="12" cy="10.6" r="2.3" /></Ico>;
 const ClockIco = (p) => <Ico {...p}><circle cx="12" cy="12" r="8.6" /><path d="M12 7.6V12l3 1.8" /></Ico>;
-const TimerIco = (p) => <Ico {...p}><path d="M12 3.6a8.4 8.4 0 0 1 8.4 8.4" /><path d="M12 7.4a4.6 4.6 0 0 1 4.6 4.6" /><path d="M12 3.6v8.2l5.6 5.6" /><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" /></Ico>;
 const ShieldIco = (p) => <Ico {...p}><path d="M12 3l7 2.8v5.6c0 4.3-2.9 7.7-7 9.6-4.1-1.9-7-5.3-7-9.6V5.8L12 3z" /><path d="M9.2 12.2l2 2 3.6-3.9" /></Ico>;
 const ChevronIco = (p) => <Ico {...p}><path d="M6 9.5l6 6 6-6" /></Ico>;
-
-const ROW_ICON = { pin: PinIco, clock: ClockIco, timer: TimerIco, shield: ShieldIco };
 
 const TONE = {
   green: { bg: T.greenTint, fg: "#0B7A59" },
@@ -67,12 +63,10 @@ function Badge({ children, tone = "green" }) {
  */
 export default function AttendanceReadySheet({
   mode = "checkin",           // checkin | checkout
-  title,
-  subtitle,
   windowLabel,
-  windowRemaining,
   windowNote,
   rows = [],
+  checkOutLabel,
   detail = [],
   deviceLabel,
   deviceTone = "green",
@@ -88,11 +82,8 @@ export default function AttendanceReadySheet({
 }) {
   const [expanded, setExpanded] = useState(false);
 
-  // Peek dijaga clamp agar tetap muat di layar pendek. Tingginya dipilih agar
-  // judul + jendela absen + tiga baris ringkasan tampil utuh tanpa terpotong;
-  // animasi tetap lewat transform (bukan height) sesuai aturan animasi.
-  // Catatan tambahan (mis. lembur) menambah tinggi agar baris tidak terpotong.
-  const peek = windowNote ? "clamp(392px, 54vh, 468px)" : "clamp(352px, 50vh, 424px)";
+  // Peek hanya menampilkan kartu "Riwayat Hari Ini" — ringkas, tanpa ilustrasi.
+  const peek = "clamp(272px, 38vh, 320px)";
 
   return (
     <div
@@ -152,73 +143,68 @@ export default function AttendanceReadySheet({
       </button>
 
       <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 pb-5 pt-11 scrollbar-thin">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h2 className="text-[19px] leading-tight font-extrabold tracking-[-0.02em]" style={{ color: T.text }}>
-              {title}
-            </h2>
-            {subtitle && (
-              <p className="text-[12px] mt-1 flex items-center gap-1.5 flex-wrap" style={{ color: T.textSec }}>
-                {subtitle}
-              </p>
-            )}
-          </div>
-          <Badge tone={blockedReason ? (closedLabel ? "red" : "amber") : "green"}>
-            <span className="w-1.5 h-1.5 rounded-full" style={{ background: "currentColor" }} />
-            {blockedReason ? (closedLabel || "Tertunda") : mode === "checkout" ? "Siap pulang" : "Dibuka"}
-          </Badge>
+        {/* Kartu "Riwayat Hari Ini" — sources dari data absensi nyata */}
+        <div className="flex items-center gap-2.5">
+          <span className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0"
+            style={{ background: T.blue, color: "#fff" }}>
+            <ClockIco size={17} />
+          </span>
+          <h2 className="text-[15px] leading-tight font-extrabold tracking-[-0.01em] whitespace-nowrap" style={{ color: T.text }}>
+            Riwayat Hari Ini
+          </h2>
+          <button type="button" onClick={() => window.location.assign("#/employee/history/all")}
+            className="ml-auto inline-flex items-center gap-0.5 text-[12.5px] font-extrabold shrink-0"
+            style={{ color: T.blue }}>
+            Lihat Semua
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="m9 5 7 7-7 7" /></svg>
+          </button>
         </div>
 
-        {/* Sisa waktu / jendela absen */}
-        {windowLabel && (
-          <div className="mt-3.5 flex items-center gap-3 p-3 rounded-[16px]"
-            style={{ background: T.blueTint, border: "1px solid rgba(47,139,248,0.14)" }}>
-            <span className="w-8 h-8 rounded-[10px] bg-white flex items-center justify-center shrink-0"
-              style={{ color: T.blueDeep, boxShadow: "0 1px 2px rgba(0,0,0,0.05)" }}>
-              <ClockIco size={15} />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-[10.5px] font-bold" style={{ color: T.blueDeep, opacity: 0.85 }}>Jendela absen</p>
-              <p className="text-[12.5px] font-bold mt-0.5 tracking-[-0.01em]" style={{ color: T.text }}>{windowLabel}</p>
-            </div>
-            {windowRemaining && (
-              <span className="font-mono tabular-nums text-[11.5px] font-semibold px-2 py-1 rounded-[9px] whitespace-nowrap"
-                style={{ color: T.blueDeep, background: "rgba(255,255,255,0.72)" }}>
-                {windowRemaining}
+        {/* Linimasa Check In / Check Out */}
+        <div className="mt-3.5">
+          <div className="flex gap-2.5 min-h-[46px]">
+            <div className="w-[18px] flex-none flex flex-col items-center">
+              <span className="w-[18px] h-[18px] rounded-full grid place-items-center shrink-0" style={{ background: T.green }}>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 4 4L19 6" /></svg>
               </span>
-            )}
+              <span className="w-[2px] flex-1 my-[3px]" style={{ background: T.div }} />
+            </div>
+            <div className="pb-2">
+              <p className="text-[14px] font-extrabold leading-tight" style={{ color: T.text }}>
+                {rows.find((r) => r.label === "Waktu masuk")?.value || "--.-- WITA"}
+              </p>
+              <p className="text-[12.5px] font-bold mt-0.5 leading-tight" style={{ color: T.green === "#10B981" ? "#047857" : T.green }}>
+                Check In • {rows.find((r) => r.label === "Waktu masuk")?.badge || "Tepat Waktu"}
+              </p>
+            </div>
+          </div>
+          <div className="flex gap-2.5">
+            <div className="w-[18px] flex-none flex justify-center">
+              <span className="w-[10px] h-[10px] rounded-full mt-1" style={{ background: "#CBD5E1" }} />
+            </div>
+            <div>
+              <p className="text-[14px] font-extrabold leading-tight" style={{ color: "#94A3B8" }}>
+                {checkOutLabel || "--.-- WITA"}
+              </p>
+              <p className="text-[12.5px] font-bold mt-0.5 leading-tight" style={{ color: T.muted }}>Check Out</p>
+            </div>
+          </div>
+        </div>
+
+        {mode === "checkout" && rows.find((r) => r.label === "Batas absen pulang") && (
+          <div className="mt-2.5 rounded-[10px] px-2.5 py-2 text-[12.5px] font-bold"
+            style={{ background: T.blueTint, color: "#1E40AF" }}>
+            Batas pulang {rows.find((r) => r.label === "Batas absen pulang").value}
           </div>
         )}
 
-        {windowNote && (
-          <p className="text-[11px] mt-2 leading-relaxed" style={{ color: T.textSec }}>{windowNote}</p>
-        )}
-
-        {/* Ringkasan baris — data nyata dari jadwal & titik lokasi */}
-        {rows.length > 0 && (
-          <ul className="mt-1">
-            {rows.map((r, i) => {
-              const Icon = ROW_ICON[r.icon] || PinIco;
-              return (
-                <li key={i} className="flex items-center gap-3 py-2.5"
-                  style={{ borderBottom: i === rows.length - 1 ? "none" : `1px solid ${T.div}` }}>
-                  <span className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0"
-                    style={{ background: "#F7F9FD", border: "1px solid rgba(15,23,42,0.05)", color: T.textSec }}>
-                    <Icon size={15} />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[11px] font-semibold" style={{ color: T.textSec }}>{r.label}</p>
-                    <p className="text-[12.5px] font-bold mt-0.5 tracking-[-0.01em] flex items-center gap-2 flex-wrap"
-                      style={{ color: T.text }}>
-                      <span className={r.mono ? "font-mono tabular-nums" : ""}>{r.value}</span>
-                      {r.badge && <Badge tone={r.badgeTone || "neutral"}>{r.badge}</Badge>}
-                    </p>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+        {/* Detail guard bisa dibuka — aturan absen tidak diubah */}
+        <Badge tone={blockedReason ? (closedLabel ? "red" : "amber") : "green"}>
+          <span className="w-1.5 h-1.5 rounded-full" style={{ background: "currentColor" }} />
+          {blockedReason ? (closedLabel || "Tertunda") : mode === "checkout" ? "Siap pulang" : "Dibuka"}
+        </Badge>
+        {windowLabel && <p className="text-[11px] mt-2" style={{ color: T.textSec }}>{windowLabel}</p>}
+        {windowNote && <p className="text-[11px] mt-1 leading-relaxed" style={{ color: T.textSec }}>{windowNote}</p>}
 
         {/* Detail teknis — disembunyikan agar peek tetap ringkas */}
         <button
