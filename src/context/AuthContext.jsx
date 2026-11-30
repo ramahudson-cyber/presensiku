@@ -17,6 +17,33 @@ function withTimeout(promise, ms) {
 
 const AuthContext = createContext(null);
 
+// Baca sesi langsung dari localStorage. Dipakai HANYA saat offline, ketika
+// getSession() mengembalikan null karena access token sudah lewat masa berlaku
+// dan refresh token tidak bisa diperbarui tanpa internet.
+//
+// Kunci Supabase berbentuk `sb-<project-ref>-auth-token`. Nilainya bisa
+// berbentuk objek sesi langsung, atau dibungkus. Token di sini TIDAK
+// diverifikasi ulang di klien — server tetap menolak setiap request yang
+// tokennya tidak sah, jadi ini hanya menjaga tampilan tetap terbuka.
+function readStoredSession() {
+  try {
+    const prefix = "sb-";
+    const suffix = "-auth-token";
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key || !key.startsWith(prefix) || !key.endsWith(suffix)) continue;
+      const raw = localStorage.getItem(key);
+      if (!raw) continue;
+      const parsed = JSON.parse(raw);
+      const session = parsed?.access_token ? parsed : parsed?.currentSession;
+      if (session?.access_token && session?.user) return session;
+    }
+  } catch {
+    /* storage rusak/diblokir — anggap tidak ada sesi */
+  }
+  return null;
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [session, setSession] = useState(null);
@@ -134,10 +161,32 @@ export function AuthProvider({ children }) {
       try {
         const { data: { session } } = await withTimeout(supabase.auth.getSession(), PROFILE_TIMEOUT_MS);
         if (cancelled) return;
+
+        // Saat offline, getSession() mengembalikan null meski sesi masih
+        // tersimpan: access token lewat 1 jam dan refresh gagal tanpa internet.
+        // auth-js sengaja TIDAK menghapus sesi (AuthRetryableFetchError),
+        // jadi baca langsung dari storage agar pegawai tidak terlempar ke login
+        // dan absen offline tetap bisa dipakai.
+        if (!session) {
+          const offlineSession = readStoredSession();
+          if (offlineSession) {
+            await applySession(offlineSession, false);
+            return;
+          }
+        }
+
         await applySession(session, false);
       } catch (err) {
         console.warn("⚠️ Session init failed or timed out:", err.message);
-        if (!cancelled) setLoading(false);
+        // getSession() bisa reject saat offline — coba storage sebelum menyerah.
+        if (!cancelled) {
+          const offlineSession = readStoredSession();
+          if (offlineSession) {
+            await applySession(offlineSession, false);
+            return;
+          }
+          setLoading(false);
+        }
       }
     };
 
@@ -148,6 +197,14 @@ export function AuthProvider({ children }) {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (cancelled) return;
       if (event === "SIGNED_OUT") {
+        // Saat offline, refresh token gagal dan Supabase memancarkan
+        // SIGNED_OUT meski sesi masih tersimpan di perangkat. Jangan tendang
+        // pegawai ke login — biarkan sesi lokal dipakai sampai sinyal kembali.
+        const offlineSession = navigator.onLine === false ? readStoredSession() : null;
+        if (offlineSession) {
+          applySession(offlineSession, true);
+          return;
+        }
         setSession(null);
         setUser(null);
         setProfileError(null);
