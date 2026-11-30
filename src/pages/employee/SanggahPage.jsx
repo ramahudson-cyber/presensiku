@@ -144,8 +144,13 @@ const SecHead = ({ title }) => (
 // Preselect jenis otomatis dari data absensi tanggal terpilih:
 // terlambat → keterlambatan; hadir tanpa pulang (sudah bisa disanggah) →
 // tidak_absen_pulang; alpha → user memilih sendiri.
-const autoJenis = (row, date, disputable) => {
+// Preselect jenis koreksi. `clickedStatus` = attendance_status baris yang
+// diketuk pegawai; wajib diprioritaskan karena satu tanggal bisa punya dua
+// masalah (terlambat + tidak absen pulang) dan keduanya tampil terpisah.
+const autoJenis = (row, date, disputable, clickedStatus) => {
   if (!date) return null;
+  if (clickedStatus === "tanpa_pulang") return "tidak_absen_pulang";
+  if (clickedStatus === "terlambat") return "keterlambatan";
   if (row?.is_late || row?.attendance_status === "terlambat") return "keterlambatan";
   if (
     row && row.attendance_status === "hadir" && row.clock_in_time && !row.clock_out_time
@@ -164,6 +169,9 @@ export default function SanggahPage() {
   const [filter, setFilter] = useState("semua");
   const [query, setQuery] = useState("");
   const [selectedDate, setSelectedDate] = useState(null);
+  // attendance_status baris yang diketuk: menentukan preselect jenis karena
+  // satu tanggal bisa punya dua masalah (terlambat + tidak absen pulang).
+  const [clickedStatus, setClickedStatus] = useState(null);
   const [attendanceInfo, setAttendanceInfo] = useState(null);
   const [attLoading, setAttLoading] = useState(false);
   const [jenis, setJenis] = useState(null);
@@ -255,7 +263,7 @@ export default function SanggahPage() {
       .then((row) => {
         if (cancelled) return;
         setAttendanceInfo(row);
-        setJenis(autoJenis(row, selectedDate, disputableRef.current));
+        setJenis(autoJenis(row, selectedDate, disputableRef.current, clickedStatus));
       })
       .catch((err) => {
         console.error(err);
@@ -263,7 +271,7 @@ export default function SanggahPage() {
       })
       .finally(() => { if (!cancelled) setAttLoading(false); });
     return () => { cancelled = true; };
-  }, [user?.id, selectedDate]);
+  }, [user?.id, selectedDate, clickedStatus]);
 
   // Koreksi dinilai per (tanggal, jenis): telat dan tidak-absen-pulang pada
   // tanggal yang sama adalah dua masalah berbeda dan boleh diajukan sekaligus.
@@ -379,6 +387,7 @@ export default function SanggahPage() {
 
   const openSheet = (item) => {
     setSelectedDate(item.date);
+    setClickedStatus(item.attendance_status);
     setReason("");
     setFile(null);
     setJenis(null);
