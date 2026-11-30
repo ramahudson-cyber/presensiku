@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Riwayat Koreksi — Sebelum vs Sesudah</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #E8E9EF;
+  }
+  .stage { display: flex; gap: 28px; justify-content: center; padding: 28px 20px 60px; flex-wrap: wrap; }
+  .phone {
+    width: 375px; background: #F4F2FB; border-radius: 22px; overflow: hidden;
+    box-shadow: 0 2px 8px rgba(15,23,42,.08);
+  }
+  .cap { text-align: center; font-size: 11px; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; color: #64748b; padding: 10px 0 0; }
+  .bar {
+    background: #2F8BF8; padding: 14px 16px 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .back { width: 40px; height: 40px; border-radius: 12px; border: 1px solid rgba(255,255,255,.35);
+    background: rgba(255,255,255,.18); display: grid; place-items: center; color: #fff; }
+  .bar h1 { font-size: 14.5px; font-weight: 800; color: #fff; margin: 0; letter-spacing: -.01em; }
+  .spacer { width: 40px; }
+  .body { padding: 0 16px 28px; }
+
+  /* search */
+  .search {
+    display: flex; align-items: center; gap: 8px; height: 40px; margin-top: 16px;
+    border-radius: 999px; padding: 0 14px; background: #fff;
+    border: 1px solid rgba(31,41,55,.08); box-shadow: 0 2px 4px rgba(0,0,0,.04);
+  }
+  .search svg { flex: none; color: #94A3B8; }
+  .search span { flex: 1; font-size: 12.5px; font-weight: 500; color: #94A3B8; }
+  .chips { display: flex; gap: 6px; margin-top: 12px; margin-bottom: 16px; overflow: hidden; }
+  .chip {
+    flex: none; border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 700;
+    background: #fff; border: 1px solid rgba(31,41,55,.08); color: #475569;
+  }
+  .chip.on { background: #2F8BF8; border-color: #2F8BF8; color: #fff; }
+
+  /* cards */
+  .card { background: #fff; border: 1px solid rgba(31,41,55,.08); border-radius: 20px;
+    padding: 14px 15px; box-shadow: 0 2px 4px rgba(0,0,0,.04); margin-bottom: 14px; }
+  .top { display: flex; align-items: flex-start; gap: 11px; }
+  .tile { width: 44px; height: 44px; border-radius: 14px; background: #EEF6FF; color: #2F8BF8;
+    display: grid; place-items: center; flex: none; }
+  .main { flex: 1; min-width: 0; }
+  .title { font-size: 13px; font-weight: 800; letter-spacing: -.01em; color: #0F172A;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .date { display: flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 600;
+    color: #475569; margin-top: 5px; }
+  .badge { flex: none; display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px;
+    font-weight: 800; padding: 5px 11px; border-radius: 999px; white-space: nowrap;
+    background: rgba(47,139,248,.12); color: #1D6FD0; }
+  .reason { font-size: 11.5px; font-weight: 500; line-height: 1.55; color: #475569; margin: 10px 0 0; }
+  .div { border-top: 1px solid #F1F5F9; margin: 12px 0 10px; }
+  .foot { display: flex; align-items: center; gap: 8px; font-size: 10.5px; font-weight: 600; color: #94A3B8; }
+  .att { display: flex; align-items: center; gap: 5px; min-width: 0; max-width: 45%;
+    color: #2F8BF8; font-weight: 700; }
+  .att span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .when { margin-left: auto; flex: none; font-weight: 500; }
+  .cancel { flex: none; font-size: 10px; font-weight: 700; border-radius: 999px; padding: 4px 10px;
+    background: rgba(239,68,68,.06); border: 1px solid rgba(239,68,68,.2); color: #DC2626; font-family: inherit; }
+  /* legacy footer cell for BEFORE */
+  .foot-old { display: flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 600; color: #475569; }
+  .foot-old .when { color: #94A3B8; font-weight: 500; }
+  .oldmeta { display: flex; align-items: center; gap: 12px; margin-top: 5px; }
+  .oldmeta span { display: flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 600; color: #475569; }
+  .chev { flex: none; color: #94A3B8; }
+  .btn-old { margin-top: 8px; font-size: 10px; font-weight: 700; border-radius: 999px;
+    padding: 6px 12px; background: rgba(239,68,68,.06); border: 1px solid rgba(239,68,68,.2);
+    color: #DC2626; font-family: inherit; }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- SEBELUM -->
+  <div>
+    <p class="cap" style="color:#dc2626">Sebelum</p>
+    <div class="phone">
+      <div class="bar">
+        <div class="back"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 19l-7-7m0 0 7-7m-7 7h18"/></svg></div>
+        <h1>Riwayat Koreksi</h1>
+        <div class="spacer"></div>
+      </div>
+      <div class="body" style="padding-top:16px">
+        <div class="chips">
+          <div class="chip on">Semua</div><div class="chip">Diproses</div><div class="chip">Disetujui</div><div class="chip">Ditolak</div>
+        </div>
+
+        <div class="card">
+          <div class="top">
+            <div class="tile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9m0 0 4-4m-4 4-4-4"/><path d="M4.3 14.3A8 8 0 1 0 20 13"/></svg></div>
+            <div class="main">
+              <div class="title">Tidak Absen Pulang</div>
+              <div class="oldmeta">
+                <span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/></svg>29 Nov<br>2026</span>
+                <span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>08.19</span>
+              </div>
+            </div>
+            <span class="badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Diproses</span>
+            <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+          </div>
+          <p class="reason" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">gangguan sistem</p>
+          <button class="btn-old">Batalkan</button>
+          <div class="div"></div>
+          <div class="foot-old">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2F8BF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>
+            <span>Dilampirkan: <b style="color:#2F8BF8">17959979…</b></span>
+            <span class="when" style="margin-left:auto">Diajukan: 30 Nov 2026 08.19</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SESUDAH -->
+  <div>
+    <p class="cap" style="color:#15803d">Sesudah</p>
+    <div class="phone">
+      <div class="bar">
+        <div class="back"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 19l-7-7m0 0 7-7m-7 7h18"/></svg></div>
+        <h1>Riwayat Koreksi</h1>
+        <div class="spacer"></div>
+      </div>
+      <div class="body" style="padding-top:0">
+        <div class="search">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <span>Cari jenis koreksi atau alasan…</span>
+        </div>
+        <div class="chips">
+          <div class="chip on">Semua</div><div class="chip">Diproses</div><div class="chip">Disetujui</div><div class="chip">Ditolak</div>
+        </div>
+
+        <div class="card">
+          <div class="top">
+            <div class="tile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9m0 0 4-4m-4 4-4-4"/><path d="M4.3 14.3A8 8 0 1 0 20 13"/></svg></div>
+            <div class="main">
+              <div class="title">Tidak Absen Pulang</div>
+              <div class="date"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/></svg>29 Nov 2026</div>
+            </div>
+            <span class="badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Diproses</span>
+          </div>
+          <p class="reason">gangguan sistem</p>
+          <div class="div"></div>
+          <div class="foot">
+            <a class="att">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>
+              <span>17959979…</span>
+            </a>
+            <span class="when">30 Nov 2026 08.19</span>
+            <button class="cancel">Batalkan</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="top">
+            <div class="tile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+            <div class="main">
+              <div class="title">Keterlambatan</div>
+              <div class="date"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/></svg>27 Nov 2026</div>
+            </div>
+            <span class="badge" style="background:rgba(16,185,129,.12);color:#059669"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>Disetujui</span>
+          </div>
+          <p class="reason">Terjebak macet di Jalan Pejanggik, tiba 07.42 WITA.</p>
+          <div class="div"></div>
+          <div class="foot">
+            <a class="att"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg><span>bukti-macet.jpg</span></a>
+            <span class="when">28 Nov 2026 09.10</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -162,6 +162,7 @@ export default function SanggahPage() {
   const [loading, setLoading] = useState(true);
   const [view, setView] = useState("form"); // "form" | "riwayat"
   const [filter, setFilter] = useState("semua");
+  const [query, setQuery] = useState("");
   const [selectedDate, setSelectedDate] = useState(null);
   const [attendanceInfo, setAttendanceInfo] = useState(null);
   const [attLoading, setAttLoading] = useState(false);
@@ -337,10 +338,17 @@ export default function SanggahPage() {
     setSheetOpen(true);
   };
 
-  // Data riwayat sesuai filter aktif
-  const filteredSanggahan = filter === "semua"
+  // Data riwayat sesuai filter aktif + kata kunci pencarian
+  const q = query.trim().toLowerCase();
+  const filteredSanggahan = (filter === "semua"
     ? sanggahan
-    : sanggahan.filter((s) => s.status === FILTER_STATUS[filter]);
+    : sanggahan.filter((s) => s.status === FILTER_STATUS[filter])
+  ).filter((s) => {
+    if (!q) return true;
+    const label = jenisRiwayatLabel(s.jenis);
+    const tanggal = fmtDateMeta(s.tanggal);
+    return `${label} ${s.reason || ""} ${tanggal} ${s.status}`.toLowerCase().includes(q);
+  });
 
   return (
     <div ref={rootRef} className="min-h-screen w-full font-sans absolute top-0 left-0 right-0" style={{ background: T.bg, color: T.text }}>
@@ -475,9 +483,44 @@ export default function SanggahPage() {
         {/* ═══ HALAMAN RIWAYAT ═══ */}
         <div style={{ display: view === "riwayat" ? "block" : "none" }}>
 
+          {/* ── Pencarian ── */}
+          <div style={{ paddingTop: 16 }}>
+            <label
+              className="flex items-center gap-2 rounded-full px-3.5"
+              style={{
+                background: T.surface, border: `1px solid ${T.border}`,
+                height: 40, boxShadow: T.shadow,
+              }}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={T.textMuted} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+                <circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" />
+              </svg>
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Cari jenis koreksi atau alasan…"
+                aria-label="Cari riwayat koreksi"
+                className="flex-1 min-w-0 bg-transparent outline-none text-[12.5px] font-medium"
+                style={{ border: "none", color: T.text, fontFamily: "inherit", WebkitAppearance: "none" }}
+              />
+              {query && (
+                <button
+                  type="button" onClick={() => setQuery("")} aria-label="Hapus pencarian"
+                  className="shrink-0 rounded-full transition-opacity active:opacity-60"
+                  style={{ background: "none", border: "none", padding: 2, cursor: "pointer", color: T.textMuted, lineHeight: 0 }}
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
+                    <path d="M18 6L6 18M6 6l12 12" />
+                  </svg>
+                </button>
+              )}
+            </label>
+          </div>
+
           {/* ── Filter chips ── */}
           <div className="relative">
-            <div className="sgg-chips flex gap-1.5 overflow-x-auto pt-4 pb-1 mb-4 px-4 -mx-4"
+            <div className="sgg-chips flex gap-1.5 overflow-x-auto pt-3 pb-1 mb-4 px-4 -mx-4"
               style={{ WebkitOverflowScrolling: "touch", overscrollBehaviorX: "contain", touchAction: "pan-x" }}>
               {FILTERS.map((f) => {
                 const on = filter === f.key;
@@ -537,9 +580,11 @@ export default function SanggahPage() {
                 <circle cx="78" cy="52" r="13" fill="#2F8BF8" stroke="#fff" strokeWidth="2.4" />
                 <path d="M72 52h4.5l2.5-4 3 8 2.5-4h4" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-              <b className="block text-[14px] font-extrabold mt-3.5" style={{ color: T.text }}>Tidak ada riwayat pada filter ini</b>
+              <b className="block text-[14px] font-extrabold mt-3.5" style={{ color: T.text }}>
+                {q ? "Tidak ada hasil pencarian" : "Tidak ada riwayat pada filter ini"}
+              </b>
               <p className="text-[11.5px] mt-1.5 max-w-[250px] mx-auto" style={{ lineHeight: 1.6, color: T.textMuted }}>
-                Pengajuan koreksi Anda akan muncul di sini setelah dikirim.
+                {q ? "Coba kata kunci lain atau ganti filter status." : "Pengajuan koreksi Anda akan muncul di sini setelah dikirim."}
               </p>
             </div>
           ) : (
@@ -549,11 +594,11 @@ export default function SanggahPage() {
                 return (
                   <div
                     key={s.id}
-                    className="rounded-[20px] px-[15px] py-[14px] transition-transform duration-200 active:scale-[0.985]"
+                    className="rounded-[20px] px-[15px] py-[14px]"
                     style={{ background: T.surface, border: `1px solid ${T.border}`, boxShadow: T.shadow }}
                   >
-                    {/* Baris atas: tile ikon + jenis + meta + badge + chevron */}
-                    <div className="flex items-center gap-[11px]">
+                    {/* Baris atas: tile ikon + jenis + status */}
+                    <div className="flex items-start gap-[11px]">
                       <div className="w-11 h-11 rounded-[14px] flex items-center justify-center shrink-0" style={{ background: T.iconBg, color: T.blue }}>
                         {RIWAYAT_ICONS[s.jenis] || RIWAYAT_ICONS.none}
                       </div>
@@ -561,16 +606,10 @@ export default function SanggahPage() {
                         <b className="block text-[13px] font-extrabold truncate" style={{ letterSpacing: "-0.01em", color: T.text }}>
                           {jenisRiwayatLabel(s.jenis)}
                         </b>
-                        <div className="flex items-center gap-3 mt-[5px]">
-                          <span className="flex items-center gap-[5px] text-[10.5px] font-semibold" style={{ color: T.textSec }}>
-                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke={T.textMuted} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><rect x="3" y="4.5" width="18" height="17" rx="3" /><path d="M8 2.5v4M16 2.5v4M3 10h18" /></svg>
-                            {fmtDateMeta(s.tanggal)}
-                          </span>
-                          <span className="flex items-center gap-[5px] text-[10.5px] font-semibold" style={{ color: T.textSec }}>
-                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke={T.textMuted} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
-                            {fmtTime(s.created_at)}
-                          </span>
-                        </div>
+                        <span className="flex items-center gap-[5px] text-[10.5px] font-semibold mt-[5px]" style={{ color: T.textSec }}>
+                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke={T.textMuted} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><rect x="3" y="4.5" width="18" height="17" rx="3" /><path d="M8 2.5v4M16 2.5v4M3 10h18" /></svg>
+                          {fmtDateMeta(s.tanggal)}
+                        </span>
                       </div>
                       <span
                         className="inline-flex items-center gap-[5px] text-[10.5px] font-extrabold px-[11px] py-[5px] rounded-full shrink-0"
@@ -578,15 +617,19 @@ export default function SanggahPage() {
                       >
                         {st.icon} {st.label}
                       </span>
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={T.textMuted} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><path d="M9 18l6-6-6-6" /></svg>
                     </div>
 
-                    {/* Alasan — excerpt 1 baris */}
-                    <p className="mt-[9px] text-[11px] font-medium overflow-hidden text-ellipsis whitespace-nowrap" style={{ lineHeight: 1.5, color: T.textSec }}>
+                    {/* Alasan — maksimal 2 baris */}
+                    <p
+                      className="mt-[10px] text-[11.5px] font-medium"
+                      style={{
+                        lineHeight: 1.55, color: T.textSec, margin: "10px 0 0",
+                        display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden",
+                      }}
+                    >
                       {s.reason}
                     </p>
 
-                    {/* Catatan admin / aksi batal — di dalam kartu, di atas divider */}
                     {s.status === "rejected" && s.rejection_reason && (
                       <div className="mt-2 rounded-lg px-3 py-2 text-[10px]" style={{ background: "rgba(239,68,68,0.06)", border: "1px solid rgba(239,68,68,0.15)", color: "#EF4444", lineHeight: 1.5 }}>
                         <b>Alasan ditolak:</b> {s.rejection_reason}
@@ -597,40 +640,40 @@ export default function SanggahPage() {
                         <b>Persetujuan dibatalkan admin:</b> {s.cancel_reason}
                       </div>
                     )}
-                    {s.status === "pending" && (
-                      <button
-                        type="button" onClick={() => handleCancel(s.id)}
-                        className="mt-2 text-[10px] font-bold rounded-full px-3 py-1.5 transition-colors duration-200"
-                        style={{ fontFamily: "inherit", cursor: "pointer", background: "rgba(239,68,68,0.06)", border: "1px solid rgba(239,68,68,0.2)", color: "#DC2626" }}
-                      >
-                        Batalkan
-                      </button>
-                    )}
 
                     {/* Divider */}
-                    <div style={{ borderTop: `1px solid ${T.div}`, margin: "11px 0 10px" }} />
+                    <div style={{ borderTop: `1px solid ${T.div}`, margin: "12px 0 10px" }} />
 
-                    {/* Footer: lampiran + waktu status */}
-                    <div className="flex items-center gap-1.5 text-[10.5px] font-semibold" style={{ color: T.textSec }}>
-                      {s.attachment_url && (
-                        <>
-                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke={T.blue} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6" /></svg>
-                          <span className="truncate">Dilampirkan:&nbsp;
-                            <a
-                              href={s.attachment_url} target="_blank" rel="noreferrer"
-                              onClick={(e) => e.stopPropagation()}
-                              className="font-bold" style={{ color: T.blue, textDecoration: "none" }}
-                            >
-                              {attachmentFileName(s.attachment_url)}
-                            </a>
-                          </span>
-                        </>
+                    {/* Footer: lampiran + waktu + aksi batal */}
+                    <div className="flex items-center gap-2 text-[10.5px] font-semibold" style={{ color: T.textMuted }}>
+                      {s.attachment_url ? (
+                        <a
+                          href={s.attachment_url} target="_blank" rel="noreferrer"
+                          className="flex items-center gap-[5px] min-w-0 max-w-[45%] font-bold"
+                          style={{ color: T.blue, textDecoration: "none" }}
+                        >
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6" /></svg>
+                          <span className="truncate">{attachmentFileName(s.attachment_url)}</span>
+                        </a>
+                      ) : (
+                        <span style={{ fontWeight: 500 }}>Tanpa lampiran</span>
                       )}
-                      <span className="ml-auto shrink-0" style={{ color: T.textMuted, fontWeight: 500 }}>
-                        {s.status === "pending" && `Diajukan: ${fmtDateTime(s.created_at)}`}
-                        {(s.status === "approved" || s.status === "rejected") && `Diputuskan: ${fmtDateTime(s.reviewed_at)}`}
-                        {s.status === "cancelled" && `Ditarik pada: ${fmtDateTime(s.updated_at || s.reviewed_at)}`}
+
+                      <span className="ml-auto shrink-0" style={{ fontWeight: 500 }}>
+                        {s.status === "pending" && fmtDateTime(s.created_at)}
+                        {(s.status === "approved" || s.status === "rejected") && fmtDateTime(s.reviewed_at)}
+                        {s.status === "cancelled" && `Ditarik ${fmtDateTime(s.cancelled_at || s.updated_at || s.reviewed_at)}`}
                       </span>
+
+                      {s.status === "pending" && (
+                        <button
+                          type="button" onClick={() => handleCancel(s.id)}
+                          className="shrink-0 text-[10px] font-bold rounded-full px-2.5 py-1 transition-colors duration-200"
+                          style={{ fontFamily: "inherit", cursor: "pointer", background: "rgba(239,68,68,0.06)", border: "1px solid rgba(239,68,68,0.2)", color: "#DC2626" }}
+                        >
+                          Batalkan
+                        </button>
+                      )}
                     </div>
                   </div>
                 );
