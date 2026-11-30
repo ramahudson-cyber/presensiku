@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#2F8BF8" />
+<title>Diagnosa Sesi Offline</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px 14px 40px;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+    background: #F4F2FB; color: #0f172a; -webkit-text-size-adjust: 100%; }
+  .wrap { max-width: 520px; margin: 0 auto; }
+  h1 { font-size: 17px; font-weight: 800; margin: 0 0 4px; }
+  .sub { font-size: 12px; color: #64748b; margin: 0 0 14px; line-height: 1.6; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px;
+    padding: 14px; margin-bottom: 11px; }
+  .card h2 { font-size: 10px; font-weight: 800; letter-spacing: .07em;
+    text-transform: uppercase; color: #94a3b8; margin: 0 0 9px; }
+  .row { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0;
+    border-bottom: 1px solid #f1f5f9; font-size: 12.5px; }
+  .row:last-child { border-bottom: none; }
+  .row .k { color: #475569; flex: none; }
+  .row .v { font-weight: 700; text-align: right; word-break: break-all; min-width: 0; }
+  .ok { color: #059669; } .bad { color: #dc2626; } .warn { color: #b45309; }
+  .muted { color: #94a3b8; font-weight: 500; }
+  .verdict { padding: 13px; border-radius: 12px; font-size: 12.5px; font-weight: 700;
+    line-height: 1.55; margin-bottom: 12px; }
+  .v-ok { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+  .v-bad { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+  .v-warn { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+  button { width: 100%; border: none; border-radius: 999px; padding: 12px;
+    font-size: 13px; font-weight: 800; color: #fff; cursor: pointer;
+    background: #2F8BF8; font-family: inherit; margin-top: 4px; }
+  code { background: #f1f5f9; padding: 1px 4px; border-radius: 3px;
+    font-size: 10.5px; font-family: ui-monospace, Menlo, monospace; word-break: break-all; }
+  .hint { font-size: 11.5px; color: #64748b; line-height: 1.7; margin: 6px 0 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Diagnosa Sesi Offline</h1>
+  <p class="sub">Membaca apa yang tersimpan di perangkat Anda. Buka halaman ini saat <b>offline</b> untuk melihat apakah sesi masih ada.</p>
+
+  <div id="verdict" class="verdict v-warn">Memeriksa…</div>
+
+  <div class="card">
+    <h2>Status Perangkat</h2>
+    <div id="net"></div>
+  </div>
+
+  <div class="card">
+    <h2>Sesi Tersimpan</h2>
+    <div id="sess"></div>
+  </div>
+
+  <div class="card">
+    <h2>Cache Aplikasi</h2>
+    <div id="cache"></div>
+  </div>
+
+  <button id="btn">Periksa Ulang</button>
+
+  <div class="card" style="margin-top:12px">
+    <h2>Artinya</h2>
+    <p class="hint"><b>Sesi ADA + sudah kedaluwarsa</b> → aplikasi tetap bisa dibuka offline (perbaikan sudah terpasang).</p>
+    <p class="hint"><b>Sesi TIDAK ADA</b> → Anda pernah logout, atau token sudah dibersihkan. Login sekali lagi saat online.</p>
+    <p class="hint"><b>Cache kosong</b> → halaman tidak bisa dibuka offline sama sekali; buka sekali saat online.</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var SB_KEY = null;
+
+  function fmt(ts) {
+    if (!ts) return "—";
+    return new Date(ts).toLocaleString("id-ID");
+  }
+  function row(k, v, cls) {
+    return '<div class="row"><span class="k">' + k +
+      '</span><span class="v ' + (cls || "") + '">' + v + '</span></div>';
+  }
+
+  // Cari kunci sesi Supabase: sb-<ref>-auth-token
+  function findSessionKey() {
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && /^sb-.*-auth-token$/.test(k)) return k;
+    }
+    return null;
+  }
+
+  function readSession() {
+    var key = findSessionKey();
+    if (!key) return { key: null, data: null };
+    try {
+      var raw = localStorage.getItem(key);
+      var parsed = JSON.parse(raw);
+      // Supabase bisa menyimpan langsung atau dibungkus
+      return { key: key, data: parsed && parsed.access_token ? parsed : (parsed && parsed.currentSession) || parsed };
+    } catch (e) {
+      return { key: key, data: null, err: e.message };
+    }
+  }
+
+  async function check() {
+    var verdictEl = document.getElementById("verdict");
+    var netEl = document.getElementById("net");
+    var sessEl = document.getElementById("sess");
+    var cacheEl = document.getElementById("cache");
+
+    var online = navigator.onLine !== false;
+    var sess = readSession();
+    var now = Date.now();
+
+    // ── Jaringan ──
+    netEl.innerHTML =
+      row("Status koneksi", online ? "Online" : "Offline", online ? "ok" : "warn") +
+      row("Mode tampilan", window.matchMedia("(display-mode: standalone)").matches
+          || window.navigator.standalone === true ? "PWA (home screen)" : "Tab browser", "muted") +
+      row("Platform", /iPad|iPhone|iPod/.test(navigator.userAgent) ? "iOS" : "Lainnya", "muted");
+
+    // ── Sesi ──
+    var hasSession = !!(sess.data && sess.data.access_token);
+    var expiresAt = sess.data && sess.data.expires_at ? sess.data.expires_at * 1000 : null;
+    var expired = expiresAt ? expiresAt < now : null;
+    var hasRefresh = !!(sess.data && sess.data.refresh_token);
+    var minsLeft = expiresAt ? Math.round((expiresAt - now) / 60000) : null;
+
+    sessEl.innerHTML =
+      row("Kunci penyimpanan", sess.key ? "ada" : "tidak ada", sess.key ? "ok" : "bad") +
+      row("Access token", hasSession ? "ada" : "tidak ada", hasSession ? "ok" : "bad") +
+      row("Refresh token", hasRefresh ? "ada" : "tidak ada", hasRefresh ? "ok" : "bad") +
+      row("Kedaluwarsa", expiresAt ? fmt(expiresAt) : "—", expired ? "warn" : "ok") +
+      row("Sisa waktu", minsLeft === null ? "—"
+          : minsLeft > 0 ? minsLeft + " menit" : "sudah lewat " + Math.abs(minsLeft) + " menit",
+          minsLeft !== null && minsLeft <= 0 ? "warn" : "ok") +
+      (sess.err ? row("Error baca", sess.err, "bad") : "");
+
+    // ── Cache PWA ──
+    var cacheNames = [];
+    try {
+      if (window.caches) cacheNames = await caches.keys();
+    } catch (e) { /* ignore */ }
+    var hasAppShell = false;
+    try {
+      if (window.caches && cacheNames.length) {
+        for (var i = 0; i < cacheNames.length; i++) {
+          var c = await caches.open(cacheNames[i]);
+          var match = await c.match("/index.html") || await c.match("/");
+          if (match) { hasAppShell = true; break; }
+        }
+      }
+    } catch (e) { /* ignore */ }
+
+    cacheEl.innerHTML =
+      row("Cache tersedia", cacheNames.length ? cacheNames.length + " cache" : "tidak ada",
+          cacheNames.length ? "ok" : "bad") +
+      row("Halaman aplikasi ter-cache", hasAppShell ? "ya" : "tidak", hasAppShell ? "ok" : "bad") +
+      row("Service Worker", navigator.serviceWorker && navigator.serviceWorker.controller ? "aktif" : "belum aktif",
+          navigator.serviceWorker && navigator.serviceWorker.controller ? "ok" : "warn");
+
+    // ── Kesimpulan ──
+    if (!hasSession && !hasRefresh) {
+      verdictEl.className = "verdict v-bad";
+      verdictEl.innerHTML = "Sesi tidak ada di perangkat. Aplikasi akan meminta login. " +
+        "Login sekali saat ada internet, setelah itu sesi tersimpan.";
+    } else if (expired && hasRefresh) {
+      verdictEl.className = "verdict v-ok";
+      verdictEl.innerHTML = "Sesi masih tersimpan meski token kedaluwarsa. " +
+        "Perbaikan offline sudah bekerja — aplikasi tetap bisa dibuka, dan sesi diperbarui otomatis saat ada sinyal.";
+    } else if (hasSession && !expired) {
+      verdictEl.className = "verdict v-ok";
+      verdictEl.innerHTML = "Sesi aktif" + (online ? "" : " dan berlaku") +
+        ". Aplikasi seharusnya bisa dibuka tanpa login ulang.";
+    } else {
+      verdictEl.className = "verdict v-warn";
+      verdictEl.innerHTML = "Sesi ada tapi tidak lengkap. Coba login sekali saat online.";
+    }
+  }
+
+  document.getElementById("btn").addEventListener("click", check);
+  check();
+})();
+</script>
+</body>
+</html>

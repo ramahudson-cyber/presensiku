@@ -317,15 +317,22 @@ export default function SignInPage() {
     } catch (err) {
       console.error("[Login] ERROR:", err);
       setDeviceDebug(`[${err.name}] ${err.message}`);
-      const msg = err.message?.includes("Invalid login credentials")
-        ? "Username/email atau password salah."
-        : err.message?.includes("Timeout")
-          ? "Login timeout — periksa koneksi internet"
-          : err.message?.includes("Email not confirmed")
-            ? "Email belum diverifikasi. Periksa email Anda."
-            : err.message?.includes("rate limit")
-              ? "Terlalu banyak percobaan. Tunggu beberapa saat."
-              : err.message || "Terjadi kesalahan. Coba lagi.";
+      // Pesan "Load failed" / "Failed to fetch" / "NetworkError" berasal dari
+      // permintaan yang tidak pernah sampai ke server (tidak ada sinyal).
+      const rawMsg = err.message || "";
+      const offline = navigator.onLine === false
+        || /load failed|failed to fetch|networkerror|network request failed/i.test(rawMsg);
+      const msg = offline
+        ? "Tidak ada koneksi internet. Login pertama memang butuh internet — sambungkan dulu, lalu setelah berhasil masuk Anda bisa memakai aplikasi tanpa sinyal."
+        : rawMsg.includes("Invalid login credentials")
+          ? "Username/email atau password salah."
+          : rawMsg.includes("Timeout")
+            ? "Login timeout — periksa koneksi internet"
+            : rawMsg.includes("Email not confirmed")
+              ? "Email belum diverifikasi. Periksa email Anda."
+              : rawMsg.includes("rate limit")
+                ? "Terlalu banyak percobaan. Tunggu beberapa saat."
+                : rawMsg || "Terjadi kesalahan. Coba lagi.";
       setError(msg);
     } finally {
       setLoading(false);
