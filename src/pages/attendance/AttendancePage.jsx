@@ -17,7 +17,7 @@ import { detectMockLocation, mockBlockMessage } from "../../services/mockLocatio
 import { readTimeSignals, setTimeAnchor, timeTamperMessage } from "../../services/timeGuardService";
 import {
   savePendingCheckIn, getPendingCheckIn, clearPendingCheckIn,
-  saveServerOffset, getEstimatedServerNow,
+  saveServerOffset, getEstimatedServerNow, getServerOffset,
 } from "../../lib/offlineQueue";
 import useOnlineStatus from "../../hooks/useOnlineStatus";
 import { buildIntegritySignal, attachIntegrity, logSecurityEvent, fetchIntegrityVerdict } from "../../services/integrityService";
@@ -27,6 +27,7 @@ import { cancelCheckInReminder } from "../../services/pushNotificationService";
 import { getMondayFirstDayOfWeek, getWitaDateKey, getWitaParts, isShiftEnded, isCheckInWindowOpen } from "../../lib/shiftTime";
 import usePullToRefresh from "../../hooks/usePullToRefresh";
 import PullToRefreshIndicator from "../../components/PullToRefreshIndicator";
+import OfflineNoticeSheet from "../../components/OfflineNoticeSheet";
 
 const SHIFT_NAMES = { PG: "Pagi", SR: "Sore", SI: "Siang", ML: "Malam" };
 
@@ -78,6 +79,12 @@ export default function AttendancePage() {
   // Antrean absen offline: true = ada absen tersimpan menunggu sinyal.
   const [offlineQueued, setOfflineQueued] = useState(() => !!getPendingCheckIn());
   const isOnline = useOnlineStatus();
+  // Popup penjelasan saat halaman dibuka dalam keadaan offline. Ditampilkan
+  // sekali per pemuatan (bukan berulang) agar tidak mengganggu.
+  const [offlineNoticeOpen, setOfflineNoticeOpen] = useState(false);
+  const offlineNoticeShownRef = useRef(false);
+  // Apakah jam server pernah tersinkron (syarat absen offline).
+  const [hasServerOffset, setHasServerOffset] = useState(() => getServerOffset() !== null);
   const [showCheckoutConfirm, setShowCheckoutConfirm] = useState(false);
   const [serverOffset, setServerOffset] = useState(0);
   const [displayTime, setDisplayTime] = useState(new Date());
@@ -143,6 +150,7 @@ export default function AttendancePage() {
       setTimeAnchor(serverMs);
       // Persist agar absen offline memakai acuan jam server, bukan jam HP mentah.
       saveServerOffset(offset);
+      setHasServerOffset(true);
     } catch (err) {
       console.error("Server time sync failed:", err);
     }
@@ -584,7 +592,7 @@ export default function AttendancePage() {
     if (locationStatus === "error") return "Lokasi belum terbaca. Aktifkan GPS lalu muat ulang halaman.";
     if (locationStatus === "invalid") return `Anda di luar radius ${radiusM ? radiusM + " m" : ""} dari ${locName}. Mendekat ke titik absensi untuk mengaktifkan tombol.`;
     if (!todayAttendance && !shiftDefinition) return "Tidak ada jadwal shift hari ini. Absen hanya dibuka bila ada lembur yang disetujui.";
-    if (!checkInGate.open) return `Waktu absen belum dibuka. Tombol aktif pukul ${gateOpensAt} WITA (${checkInGate.minutesUntil} menit lagi).`;
+    if (!checkInGate.open) return `Waktu absen belum dibuka. Tombol aktif pukul ${gateOpensAt} Wita (${checkInGate.minutesUntil} menit lagi).`;
     if (checkoutLateBlocked) return "Batas absen pulang sudah lewat, sehingga absen pulang tidak bisa dicatat lagi.";
     if (locationStatus === "checking" && !todayAttendance) return "Memverifikasi posisi Anda ke server…";
     return "";
@@ -609,7 +617,7 @@ export default function AttendancePage() {
       return [
         {
           icon: "clock", label: "Waktu masuk", mono: true,
-          value: todayAttendance.clock_in_time ? fmtJamTitik(new Date(todayAttendance.clock_in_time).getTime()) + " WITA" : "—",
+          value: todayAttendance.clock_in_time ? fmtJamTitik(new Date(todayAttendance.clock_in_time).getTime()) + " Wita" : "—",
           badge: todayAttendance.is_late ? `Telat ${todayAttendance.late_minutes || 0} mnt` : "Tepat waktu",
           badgeTone: todayAttendance.is_late ? "amber" : "green",
         },
@@ -624,13 +632,13 @@ export default function AttendancePage() {
         effectiveCheckoutDeadlineMs !== null
           ? {
               icon: "timer", label: "Batas absen pulang", mono: true,
-              value: `${fmtJamTitik(effectiveCheckoutDeadlineMs)} WITA`,
+              value: `${fmtJamTitik(effectiveCheckoutDeadlineMs)} Wita`,
               badge: overtimeExtendsDeadline ? "diperpanjang lembur" : "1 jam setelah shift",
               badgeTone: overtimeExtendsDeadline ? "amber" : "neutral",
             }
           : { icon: "clock", label: "Shift", value: shiftLabel || "Tanpa jadwal" },
         makeupTargetMs != null
-          ? { icon: "timer", label: "Pulang minimal", mono: true, value: `${fmtJamTitik(makeupTargetMs)} WITA`, badge: `hapus telat ${todayAttendance.late_minutes || 0} mnt`, badgeTone: "amber" }
+          ? { icon: "timer", label: "Pulang minimal", mono: true, value: `${fmtJamTitik(makeupTargetMs)} Wita`, badge: `hapus telat ${todayAttendance.late_minutes || 0} mnt`, badgeTone: "amber" }
           : null,
       ].filter(Boolean);
     }
@@ -644,12 +652,12 @@ export default function AttendancePage() {
         badgeTone: withinRadius ? "green" : "red",
       },
       shiftRangeStr
-        ? { icon: "clock", label: "Jam shift hari ini", mono: true, value: `${shiftRangeStr} WITA`, badge: shiftLabel, badgeTone: "neutral" }
+        ? { icon: "clock", label: "Jam shift hari ini", mono: true, value: `${shiftRangeStr} Wita`, badge: shiftLabel, badgeTone: "neutral" }
         : { icon: "clock", label: "Shift hari ini", value: shiftLabel || "Tanpa jadwal" },
       effectiveCheckoutDeadlineMs !== null
         ? {
             icon: "timer", label: "Batas absen pulang", mono: true,
-            value: `${fmtJamTitik(effectiveCheckoutDeadlineMs)} WITA`,
+            value: `${fmtJamTitik(effectiveCheckoutDeadlineMs)} Wita`,
             badge: overtimeExtendsDeadline ? "diperpanjang lembur" : "1 jam setelah shift",
             badgeTone: overtimeExtendsDeadline ? "amber" : "neutral",
           }
@@ -703,7 +711,7 @@ export default function AttendancePage() {
       return inTime ? <>Masuk <b>{inTime}</b> · {shiftLabel || "Tanpa jadwal"}</> : <>{shiftLabel || "Tanpa jadwal"}</>;
     }
     if (todaySchedule && shiftRangeStr) {
-      return <><b>{shiftLabel}</b> · {shiftRangeStr} WITA</>;
+      return <><b>{shiftLabel}</b> · {shiftRangeStr} Wita</>;
     }
     if (todayAttendance?.shift_code) return <>Shift {SHIFT_NAMES[todayAttendance.shift_code] || todayAttendance.shift_code}</>;
     return <>Belum ada jadwal untuk hari ini</>;
@@ -712,10 +720,10 @@ export default function AttendancePage() {
   const sheetWindowLabel = (() => {
     if (isCheckoutMode) {
       return effectiveCheckoutDeadlineMs !== null
-        ? `Ditutup pukul ${fmtJamTitik(effectiveCheckoutDeadlineMs)} WITA`
+        ? `Ditutup pukul ${fmtJamTitik(effectiveCheckoutDeadlineMs)} Wita`
         : null;
     }
-    if (shiftDefinition?.end_time) return `Ditutup pukul ${shiftEndStr} WITA`;
+    if (shiftDefinition?.end_time) return `Ditutup pukul ${shiftEndStr} Wita`;
     return null;
   })();
 
@@ -787,6 +795,15 @@ export default function AttendancePage() {
       flushOfflineQueue();
     }
   }, [isOnline, offlineQueued, flushOfflineQueue]);
+
+  // Popup "Sedang Offline" saat halaman dibuka tanpa koneksi.
+  // Hanya sekali per pemuatan; menutup dengan "Mengerti" tidak memunculkannya lagi.
+  useEffect(() => {
+    if (!isOnline && !offlineNoticeShownRef.current) {
+      offlineNoticeShownRef.current = true;
+      setOfflineNoticeOpen(true);
+    }
+  }, [isOnline]);
 
   const handleCheckIn = async () => {
     setError("");
@@ -1325,7 +1342,7 @@ export default function AttendancePage() {
                   {witaClockStr}
                 </div>
                 <div className="flex items-center justify-center gap-1.5 mt-2">
-                  <span className="text-[9px] font-bold text-white/70 uppercase tracking-[0.5px]">WITA</span>
+                  <span className="text-[9px] font-bold text-white/70 tracking-[0.5px]">Wita</span>
                   {serverTime ? (
                     <>
                       <span className="w-1.5 h-1.5 rounded-full bg-green-yellow shadow-[0_1px_2px_rgba(173,255,47,0.08)] animate-breathe"></span>
@@ -1416,16 +1433,16 @@ export default function AttendancePage() {
               subtitle={sheetSubtitle}
               windowLabel={sheetWindowLabel}
               windowRemaining={windowRemainingStr}
-              windowNote={isCheckoutMode && overtimeExtendsDeadline ? `Batas pulang diperpanjang karena lembur disetujui sampai ${fmtJamTitik(overtimeEndAtMs)} WITA.` : null}
+              windowNote={isCheckoutMode && overtimeExtendsDeadline ? `Batas pulang diperpanjang karena lembur disetujui sampai ${fmtJamTitik(overtimeEndAtMs)} Wita.` : null}
               rows={sheetRows}
               checkInLabel={todayAttendance?.clock_in_time
-                ? fmtJamTitik(new Date(todayAttendance.clock_in_time).getTime()) + " WITA"
+                ? fmtJamTitik(new Date(todayAttendance.clock_in_time).getTime()) + " Wita"
                 : null}
               checkInStatus={todayAttendance?.clock_in_time
                 ? (todayAttendance.is_late ? `Terlambat ${todayAttendance.late_minutes || 0} menit` : "Tepat Waktu")
                 : "Belum absen"}
               checkOutLabel={todayAttendance?.clock_out_time
-                ? fmtJamTitik(new Date(todayAttendance.clock_out_time).getTime()) + " WITA"
+                ? fmtJamTitik(new Date(todayAttendance.clock_out_time).getTime()) + " Wita"
                 : null}
               detail={sheetDetail}
               deviceLabel={isFakeGPS ? "Lokasi palsu terdeteksi" : locationStatus === "valid" ? "GPS asli terdeteksi" : "Menunggu verifikasi lokasi"}
@@ -1480,7 +1497,7 @@ export default function AttendancePage() {
           </div>
           <div className="grid grid-cols-2 gap-2.5 mb-5">
             <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3 text-center">
-              <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">Waktu WITA</p>
+              <p className="text-[9px] font-bold tracking-wider text-slate-400">Waktu Wita</p>
               <p className="text-sm font-bold text-slate-900 mt-0.5 tabular-nums">{syncTimeStr || "--:--"}</p>
             </div>
             <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3 text-center">
@@ -1514,6 +1531,14 @@ export default function AttendancePage() {
         open={gpsSheetOpen}
         onClose={() => { gpsSheetDismissedRef.current = true; setGpsSheetOpen(false); }}
         onRetry={handleGpsRetry}
+      />
+
+      {/* ── SHEET SEDANG OFFLINE — muncul saat halaman dibuka tanpa koneksi ── */}
+      <OfflineNoticeSheet
+        open={offlineNoticeOpen}
+        onClose={() => setOfflineNoticeOpen(false)}
+        hasQueued={offlineQueued}
+        canQueue={hasServerOffset}
       />
 
 {/* Premium Schedule Alert */}

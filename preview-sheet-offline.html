@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sheet Sedang Offline — 3 Varian</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 22px 14px 40px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #E8E9EF; color: #0f172a; }
+  .stage { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+  .cap { text-align: center; font-size: 10px; font-weight: 800; letter-spacing: .08em;
+    text-transform: uppercase; margin: 0 0 7px; color: #64748b; }
+  .phone { width: 340px; border-radius: 20px; overflow: hidden; position: relative;
+    background: #EEF3FB; box-shadow: 0 2px 8px rgba(15,23,42,.08); height: 560px; }
+  .mapbg { position: absolute; inset: 0;
+    background: linear-gradient(160deg,#dfe9f7 0%,#eaf1fb 50%,#e3ecf8 100%); }
+  .dim { position: absolute; inset: 0; background: rgba(0,0,0,.5); }
+
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #fff;
+    border-radius: 28px 28px 0 0; padding: 10px 20px 20px;
+    box-shadow: 0 -2px 12px rgba(15,23,42,.12); }
+  .handle { width: 40px; height: 8px; border-radius: 999px; background: rgba(0,0,0,.1);
+    margin: 0 auto 10px; }
+  .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .head h3 { margin: 0; font-size: 13.5px; font-weight: 800; }
+  .head p { margin: 2px 0 0; font-size: 11px; color: #64748b; }
+  .x { width: 28px; height: 28px; border-radius: 999px; border: 1px solid #e2e8f0;
+    background: #f8fafc; display: grid; place-items: center; color: #475569; flex: none; }
+
+  .center { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 11px; margin-bottom: 16px; }
+  .icon { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center;
+    background: linear-gradient(135deg, rgba(245,158,11,.16), rgba(217,119,6,.10));
+    border: 1px solid rgba(245,158,11,.28); }
+  .msg { font-size: 13px; line-height: 1.55; color: #374151; margin: 0; max-width: 300px; }
+  .msg b { color: #0f172a; }
+  .sub { font-size: 11.5px; line-height: 1.55; color: #6b7280; margin: 0; max-width: 295px; }
+
+  .okbox { display: flex; align-items: center; gap: 7px; border-radius: 12px; padding: 8px 11px;
+    background: #ecfdf5; border: 1px solid #a7f3d0; }
+  .okbox span { font-size: 11px; font-weight: 700; color: #047857; }
+
+  .scope { width: 100%; border-radius: 12px; padding: 10px 12px; background: #f8fafc;
+    border: 1px solid #e2e8f0; text-align: left; }
+  .scope .lbl { font-size: 9.5px; font-weight: 800; letter-spacing: .06em;
+    text-transform: uppercase; color: #94a3b8; margin: 0 0 2px; }
+  .scope .txt { font-size: 11px; color: #475569; line-height: 1.5; margin: 0; }
+  .scope .txt + .lbl { margin-top: 8px; }
+
+  .btn { width: 100%; border: none; border-radius: 999px; padding: 10px;
+    font-size: 13px; font-weight: 700; color: #fff; font-family: inherit; cursor: pointer;
+    background: #2F8BF8; }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- Varian 1: belum absen, bisa antre -->
+  <div>
+    <p class="cap">Belum absen — bisa antre</p>
+    <div class="phone">
+      <div class="mapbg"></div><div class="dim"></div>
+      <div class="sheet">
+        <div class="handle"></div>
+        <div class="head">
+          <div><h3>Sedang Offline</h3><p>Tidak ada koneksi internet saat ini</p></div>
+          <div class="x">✕</div>
+        </div>
+        <div class="center">
+          <div class="icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#B45309"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 2l20 20"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/>
+              <path d="M5 12.5a10 10 0 0 1 4-2.5"/><path d="M2 8.5a15 15 0 0 1 4-2.4"/>
+            </svg>
+          </div>
+          <p class="msg">Anda <b>tetap bisa absen masuk</b> sekarang. Data akan disimpan di perangkat dan terkirim otomatis saat sinyal kembali.</p>
+          <p class="sub">Waktu absen mengikuti saat tombol ditekan, bukan saat terkirim — jadi Anda tidak dihitung terlambat.</p>
+          <div class="scope">
+            <p class="lbl">Tetap berjalan offline</p>
+            <p class="txt">Absen masuk · lihat jadwal · riwayat yang sudah dimuat</p>
+            <p class="lbl">Perlu sinyal</p>
+            <p class="txt">Absen pulang · ajukan koreksi · lihat slip gaji terbaru</p>
+          </div>
+        </div>
+        <button class="btn">Mengerti</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Varian 2: sudah ada antrean -->
+  <div>
+    <p class="cap">Sudah ada antrean</p>
+    <div class="phone">
+      <div class="mapbg"></div><div class="dim"></div>
+      <div class="sheet">
+        <div class="handle"></div>
+        <div class="head">
+          <div><h3>Sedang Offline</h3><p>Tidak ada koneksi internet saat ini</p></div>
+          <div class="x">✕</div>
+        </div>
+        <div class="center">
+          <div class="icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#B45309"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 2l20 20"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/>
+              <path d="M5 12.5a10 10 0 0 1 4-2.5"/><path d="M2 8.5a15 15 0 0 1 4-2.4"/>
+            </svg>
+          </div>
+          <p class="msg">Absen Anda <b>sudah tersimpan</b> di perangkat dan akan terkirim otomatis begitu sinyal kembali.</p>
+          <div class="okbox">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#059669"
+              stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>
+            </svg>
+            <span>Menunggu sinyal — tidak perlu absen ulang</span>
+          </div>
+          <div class="scope">
+            <p class="lbl">Tetap berjalan offline</p>
+            <p class="txt">Absen masuk · lihat jadwal · riwayat yang sudah dimuat</p>
+            <p class="lbl">Perlu sinyal</p>
+            <p class="txt">Absen pulang · ajukan koreksi · lihat slip gaji terbaru</p>
+          </div>
+        </div>
+        <button class="btn">Mengerti</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Varian 3: belum pernah sinkron -->
+  <div>
+    <p class="cap">Belum pernah sinkron jam</p>
+    <div class="phone">
+      <div class="mapbg"></div><div class="dim"></div>
+      <div class="sheet">
+        <div class="handle"></div>
+        <div class="head">
+          <div><h3>Sedang Offline</h3><p>Tidak ada koneksi internet saat ini</p></div>
+          <div class="x">✕</div>
+        </div>
+        <div class="center">
+          <div class="icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#B45309"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 2l20 20"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/>
+              <path d="M5 12.5a10 10 0 0 1 4-2.5"/><path d="M2 8.5a15 15 0 0 1 4-2.4"/>
+            </svg>
+          </div>
+          <p class="msg">Absen offline belum bisa dipakai karena jam server belum pernah tersinkron di perangkat ini.</p>
+          <p class="sub">Buka aplikasi sekali saat ada sinyal, lalu absen offline tersedia.</p>
+          <div class="scope">
+            <p class="lbl">Tetap berjalan offline</p>
+            <p class="txt">Absen masuk · lihat jadwal · riwayat yang sudah dimuat</p>
+            <p class="lbl">Perlu sinyal</p>
+            <p class="txt">Absen pulang · ajukan koreksi · lihat slip gaji terbaru</p>
+          </div>
+        </div>
+        <button class="btn">Mengerti</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
