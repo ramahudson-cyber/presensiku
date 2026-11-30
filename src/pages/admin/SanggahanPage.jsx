@@ -40,6 +40,33 @@ const fmtDate = (dateKey) => {
 };
 const OLD_STATUS_LABEL = { alpha: "Alpha", terlambat: "Terlambat", belum: "Belum", tanpa_pulang: "Tidak Absen Pulang" };
 
+// Jenis koreksi — WAJIB tampil ke admin: `old_status` saja tidak cukup karena
+// satu status bisa dikoreksi dengan alasan berbeda (mis. 'terlambat' bisa
+// berarti minta maaf telat ATAU lupa absen pulang). Warna dipilih dari kelas
+// yang sudah punya override .admin-light agar tetap terbaca di tema terang.
+const JENIS_META = {
+  keterlambatan:      { label: "Keterlambatan",     cls: "bg-amber-500/15 text-amber-300 ring-amber-500/30", icon: Hourglass },
+  tidak_absen_pulang: { label: "Tidak Absen Pulang", cls: "bg-sky-500/15 text-sky-300 ring-sky-500/30",       icon: RotateCcw },
+  dinas_luar:         { label: "Dinas Luar",         cls: "bg-blue-500/15 text-blue-300 ring-blue-500/30",    icon: ChevronRight },
+  tidak_hadir:        { label: "Tidak Hadir",        cls: "bg-rose-500/15 text-rose-300 ring-rose-500/30",    icon: XCircle },
+  kendala_sistem:     { label: "Kendala Sistem",     cls: "bg-slate-500/15 text-slate-300 ring-slate-500/30", icon: MessageSquareWarning },
+};
+
+// Ikon hanya penanda visual; label teks selalu ikut tampil supaya admin tidak
+// bergantung pada warna/ikon saja.
+function JenisPill({ jenis, size = "sm" }) {
+  if (!jenis) return null;
+  const meta = JENIS_META[jenis] || { label: jenis, cls: "bg-slate-500/15 text-slate-300 ring-slate-500/30", icon: null };
+  const Icon = meta.icon;
+  const pad = size === "xs" ? "text-[9px] px-2 py-0.5 gap-1" : "text-[10px] px-2.5 py-1 gap-1.5";
+  return (
+    <span className={`inline-flex items-center font-bold rounded-full ring-1 ${pad} ${meta.cls}`}>
+      {Icon && <Icon size={size === "xs" ? 9 : 10} />}
+      {meta.label}
+    </span>
+  );
+}
+
 function StatusPill({ status }) {
   const meta = {
     pending:  { label: "MENUNGGU", cls: "bg-amber-500/15 text-amber-300 ring-amber-500/30", icon: Hourglass },
@@ -70,7 +97,12 @@ function SanggahanCard({ item, onApprove, onRejectClick, onCancelClick, processi
       </div>
 
       <div className="mt-3 rounded-xl bg-onyx/60 border border-white/[0.05] p-3">
-        <div className="flex items-center gap-2 mb-1.5">
+        {/* Jenis koreksi — informasi utama untuk admin sebelum memutuskan */}
+        <div className="flex items-center gap-2 mb-2 flex-wrap">
+          <span className="text-[9px] font-bold uppercase tracking-wider text-slate-mist">Jenis koreksi</span>
+          <JenisPill jenis={item.jenis} />
+        </div>
+        <div className="flex items-center gap-2 mb-1.5 flex-wrap">
           <span className="text-[9px] font-bold uppercase tracking-wider text-slate-mist">Status yang dikoreksi</span>
           <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-300">
             {OLD_STATUS_LABEL[item.old_status] || item.old_status || "-"}
@@ -386,6 +418,10 @@ export default function SanggahanPage() {
             <p className="text-[11px] text-slate-500 mb-2">
               Pegawai: <b className="text-slate-900">{rejectModal.profiles?.full_name || "–"}</b> · {fmtDate(rejectModal.tanggal)}
             </p>
+            <div className="flex items-center gap-2 mb-3 flex-wrap">
+              <span className="text-[10px] text-slate-500">Jenis:</span>
+              <JenisPill jenis={rejectModal.jenis} size="xs" />
+            </div>
             <textarea
               value={rejectionReason} onChange={(e) => setRejectionReason(e.target.value)}
               rows={3} maxLength={300} autoFocus
@@ -426,6 +462,10 @@ export default function SanggahanPage() {
             <p className="text-[11px] text-slate-500 mb-2">
               Pegawai: <b className="text-slate-900">{approveModal.profiles?.full_name || "–"}</b> · {fmtDate(approveModal.tanggal)}
             </p>
+            <div className="flex items-center gap-2 mb-2 flex-wrap">
+              <span className="text-[10px] text-slate-500">Jenis:</span>
+              <JenisPill jenis={approveModal.jenis} size="xs" />
+            </div>
             <div className="flex items-center gap-2 mb-3 flex-wrap">
               <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600">
                 {OLD_STATUS_LABEL[approveModal.old_status] || approveModal.old_status || "-"}

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Jenis Koreksi di Admin — Sesudah</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 26px 18px 50px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #EDEAF5; color: #0f172a;
+  }
+  .wrap { max-width: 940px; margin: 0 auto; }
+  h1 { font-size: 19px; font-weight: 800; letter-spacing: -.02em; margin: 0 0 4px; }
+  .sub { font-size: 12.5px; color: #64748b; margin: 0 0 20px; line-height: 1.6; }
+  .cap { font-size: 10.5px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; margin: 22px 0 9px; }
+  .cap.bad { color: #dc2626; }
+  .cap.good { color: #15803d; }
+
+  .card {
+    background: #fff; border: 1px solid #e8edf5; border-radius: 16px;
+    padding: 15px; margin-bottom: 11px; box-shadow: 0 2px 4px rgba(0,0,0,.04);
+  }
+  .top { display: flex; align-items: flex-start; gap: 11px; }
+  .av { width: 38px; height: 38px; border-radius: 999px; flex: none;
+    display: grid; place-items: center; font-size: 11px; font-weight: 800; color: #fff;
+    background: linear-gradient(135deg,#34d399,#059669); }
+  .nm { font-size: 13px; font-weight: 700; }
+  .dt { font-size: 10px; color: #94a3b8; margin-top: 2px; }
+  .st { margin-left: auto; font-size: 9px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+    background: rgba(245,158,11,.15); color: #b45309; display: inline-flex; align-items: center; gap: 4px; flex: none; }
+
+  .box { margin-top: 11px; border-radius: 12px; background: #f8fafc;
+    border: 1px solid #eef2f7; padding: 11px; }
+  .lbl { font-size: 9px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: #94a3b8; }
+  .line { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .line + .line { margin-top: 7px; }
+  .reason { font-size: 11.5px; color: #334155; line-height: 1.6; margin: 8px 0 0; }
+
+  .pill { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 800;
+    padding: 3px 9px; border-radius: 999px; border: 1px solid; }
+  .p-late   { background: rgba(245,158,11,.15); color: #b45309; border-color: rgba(245,158,11,.3); }
+  .p-nocheck{ background: rgba(14,165,233,.15); color: #0284c7; border-color: rgba(14,165,233,.3); }
+  .p-dinas  { background: rgba(47,139,248,.15); color: #1d6fd0; border-color: rgba(47,139,248,.3); }
+  .p-absent { background: rgba(239,68,68,.12); color: #dc2626; border-color: rgba(239,68,68,.25); }
+  .p-sys    { background: rgba(100,116,139,.15); color: #475569; border-color: rgba(100,116,139,.3); }
+  .p-old    { background: rgba(244,63,94,.1); color: #e11d48; border-color: transparent; font-size: 9px; padding: 2px 8px; }
+
+  .acts { display: flex; gap: 9px; margin-top: 12px; }
+  .acts button { flex: 1; border-radius: 999px; padding: 9px; font-size: 11px; font-weight: 700; font-family: inherit;
+    cursor: pointer; border: 1px solid #e2e8f0; background: #fff; color: #64748b; }
+  .acts .go { border: none; color: #fff; font-weight: 800;
+    background: linear-gradient(135deg,#10B981,#059669); }
+
+  .dlg { background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 17px;
+    max-width: 360px; box-shadow: 0 8px 24px -8px rgba(15,23,42,.18); }
+  .dtop { display: flex; gap: 10px; align-items: center; margin-bottom: 11px; }
+  .dic { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; flex: none; }
+  .dic.g { background: rgba(16,185,129,.1); }
+  .dic.r { background: rgba(244,63,94,.1); }
+  .dlg h3 { margin: 0; font-size: 12.5px; font-weight: 800; }
+  .dlg .dsm { margin: 2px 0 0; font-size: 9.5px; color: #64748b; }
+  .demp { margin: 0 0 7px; font-size: 10px; color: #64748b; }
+  .demp b { color: #0f172a; }
+  .flow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 11px; }
+  .flow .none { font-size: 9px; color: #64748b; margin-left: auto; }
+  .dbtns { display: flex; gap: 8px; }
+  .dbtns button { flex: 1; border-radius: 999px; padding: 9px; font-size: 11px; font-weight: 700;
+    font-family: inherit; cursor: pointer; border: 1px solid #e2e8f0; background: #fff; color: #475569; }
+  .dbtns .go { border: none; color: #fff; font-weight: 800; background: linear-gradient(135deg,#10B981,#059669); }
+  .dbtns .no { border: none; color: #fff; font-weight: 800; background: #f43f5e; }
+  .ta { width: 100%; border-radius: 11px; border: 1px solid #e2e8f0; background: #f8fafc;
+    padding: 9px 11px; font-size: 11px; font-family: inherit; color: #334155; resize: none; }
+  .note { margin-top: 20px; font-size: 11.5px; line-height: 1.7; color: #475569;
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 13px 15px; }
+  .note b { color: #0f172a; }
+  code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-size: 10.5px; }
+  .two { display: flex; gap: 16px; flex-wrap: wrap; }
+  .two > * { flex: 1; min-width: 320px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Jenis Koreksi Tampil ke Admin</h1>
+  <p class="sub">Sebelumnya hanya "Status yang dikoreksi" (hadir/terlambat/alpha) yang terlihat. Jenis koreksi sudah tersimpan di database tapi tidak pernah ditampilkan.</p>
+
+  <p class="cap bad">Sebelum — admin tidak tahu apa yang sebenarnya dikoreksi</p>
+  <div class="card">
+    <div class="top">
+      <div class="av">LA</div>
+      <div><div class="nm">lalu rama jati wijaya A.Md.Kom</div><div class="dt">Minggu, 29 November 2026</div></div>
+      <span class="st">⧗ MENUNGGU</span>
+    </div>
+    <div class="box">
+      <div class="line">
+        <span class="lbl">Status yang dikoreksi</span>
+        <span class="pill p-old">hadir</span>
+      </div>
+      <p class="reason">"buru buru"</p>
+    </div>
+    <div class="acts"><button class="go">✓ Setujui &amp; Koreksi</button><button>Tolak</button></div>
+  </div>
+
+  <p class="cap good">Sesudah — jenis koreksi tampil paling atas, dengan label teks + warna</p>
+  <div class="card">
+    <div class="top">
+      <div class="av">LA</div>
+      <div><div class="nm">lalu rama jati wijaya A.Md.Kom</div><div class="dt">Minggu, 29 November 2026</div></div>
+      <span class="st">⧗ MENUNGGU</span>
+    </div>
+    <div class="box">
+      <div class="line">
+        <span class="lbl">Jenis koreksi</span>
+        <span class="pill p-nocheck">↻ Tidak Absen Pulang</span>
+      </div>
+      <div class="line">
+        <span class="lbl">Status yang dikoreksi</span>
+        <span class="pill p-old">hadir</span>
+      </div>
+      <p class="reason">"buru buru"</p>
+    </div>
+    <div class="acts"><button class="go">✓ Setujui &amp; Koreksi</button><button>Tolak</button></div>
+  </div>
+
+  <p class="cap good">Varian jenis lain — setiap jenis punya warna berbeda</p>
+  <div class="card">
+    <div class="box" style="margin-top:0">
+      <div class="line"><span class="lbl">Jenis koreksi</span><span class="pill p-late">⧗ Keterlambatan</span></div>
+      <div class="line"><span class="lbl">Jenis koreksi</span><span class="pill p-dinas">› Dinas Luar</span></div>
+      <div class="line"><span class="lbl">Jenis koreksi</span><span class="pill p-absent">✕ Tidak Hadir</span></div>
+      <div class="line"><span class="lbl">Jenis koreksi</span><span class="pill p-sys">⚠ Kendala Sistem</span></div>
+    </div>
+  </div>
+
+  <p class="cap good">Dialog Setujui &amp; Tolak — jenis ikut tampil sebelum admin memutuskan</p>
+  <div class="two">
+    <div class="dlg">
+      <div class="dtop">
+        <div class="dic g"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></div>
+        <div><h3>Setujui Koreksi?</h3><p class="dsm">Status akan dikoreksi menjadi Koreksi</p></div>
+      </div>
+      <p class="demp">Pegawai: <b>Lalu Rama Jati Wijaya</b> · Minggu, 29 November 2026</p>
+      <div class="flow">
+        <span style="font-size:10px;color:#64748b">Jenis:</span>
+        <span class="pill p-nocheck">↻ Tidak Absen Pulang</span>
+      </div>
+      <div class="flow">
+        <span class="pill p-old">hadir</span>
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.4" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+        <span class="pill p-dinas" style="font-size:9px;padding:2px 8px">Koreksi</span>
+        <span class="none">tanpa potongan gaji</span>
+      </div>
+      <div class="dbtns"><button>Batal</button><button class="go">✓ Setujui &amp; Koreksi</button></div>
+    </div>
+
+    <div class="dlg">
+      <div class="dtop">
+        <div class="dic r"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2.2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <div><h3>Tolak Koreksi</h3><p class="dsm">Berikan alasan yang jelas untuk pegawai</p></div>
+      </div>
+      <p class="demp">Pegawai: <b>Lalu Rama Jati Wijaya</b> · Minggu, 29 November 2026</p>
+      <div class="flow">
+        <span style="font-size:10px;color:#64748b">Jenis:</span>
+        <span class="pill p-late">⧗ Keterlambatan</span>
+      </div>
+      <textarea class="ta" rows="3">Contoh: Bukti tidak jelas / sudah dicek dan absen memang tercatat benar.</textarea>
+      <div class="dbtns" style="margin-top:11px"><button>Batal</button><button class="no">Tolak</button></div>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>Kenapa perlu:</b> <code>old_status</code> saja menyesatkan — status <code>terlambat</code> bisa dikoreksi sebagai <em>minta maaf telat</em> ATAU <em>lupa absen pulang</em>. Dua-duanya mengubah kolom berbeda saat disetujui, jadi admin harus tahu jenisnya sebelum memutuskan.<br>
+    <b>Data sudah ada:</b> kolom <code>jenis</code> sudah diambil <code>getSanggahan()</code> sejak awal — hanya belum pernah dirender.
+  </div>
+</div>
+</body>
+</html>
