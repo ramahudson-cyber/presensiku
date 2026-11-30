@@ -904,7 +904,7 @@ function TabManajemenUser() {
                           ) : userDevices[u.id].length === 0 ? (
                             <div className="text-center py-4 text-slate-mist text-sm flex flex-col items-center gap-2">
                               <Smartphone size={28} className="opacity-40" />
-                              Belum ada device terdaftar. User belum pernah login.
+                              Belum ada device terdaftar untuk user ini.
                             </div>
                           ) : (
                             <div className="space-y-2">
@@ -1393,6 +1393,8 @@ function TabAuditLog() {
       RESET_PASSWORD: "bg-green-yellow/15 text-green-yellow ring-green-yellow/30",
       UPDATE_SETTING: "bg-blue-500/15 text-blue-300 ring-blue-500/30",
       SET_ACTIVE_LOCATION: "bg-cyan-500/15 text-cyan-300 ring-cyan-500/30",
+      LOGIN: "bg-indigo-500/15 text-indigo-300 ring-indigo-500/30",
+      RESET_DEVICE: "bg-rose-500/15 text-rose-300 ring-rose-500/30",
     };
 
     const prefix = action?.split("_")[0];

@@ -12,6 +12,7 @@ import {
   sendOtpEmail,
   verifyOtp,
   createDeviceRequest,
+  recordSelfDevice,
 } from "../../services/deviceService";
 import {
   saveCredentials, getCredentials, clearCredentials,
@@ -209,9 +210,34 @@ export default function SignInPage() {
       setUserName(profile.full_name || username);
       setUserId(authUser.id);
 
+      // Catat login untuk SEMUA role (termasuk admin yang melewati device
+      // binding) supaya jejak "login dari perangkat mana" terbaca di Audit Log.
+      const ua = navigator.userAgent;
+      const deviceLabel = /Android/i.test(ua) ? "Android"
+        : /iPhone|iPad|iPod/i.test(ua) ? "iOS"
+        : /Windows/i.test(ua) ? "Windows"
+        : /Mac/i.test(ua) ? "macOS"
+        : "Web";
+      const browserLabel = /Edg/i.test(ua) ? "Edge"
+        : /OPR|Opera/i.test(ua) ? "Opera"
+        : /Chrome/i.test(ua) ? "Chrome"
+        : /Firefox/i.test(ua) ? "Firefox"
+        : /Safari/i.test(ua) ? "Safari"
+        : "Unknown";
+      supabase.rpc("log_audit", {
+        p_action: "LOGIN",
+        p_description: `Login sebagai ${profile.role} dari ${deviceLabel} (${browserLabel})`,
+        p_entity_type: "profiles",
+        p_entity_id: authUser.id,
+      }).then(({ error }) => {
+        if (error) console.warn("Audit login gagal:", error.message);
+      });
+
       // Admin & super_admin skip device binding and OTP entirely.
       if (profile.role === "super_admin" || profile.role === "admin") {
         console.log(`[Login] ${profile.role} — skip device binding & OTP`);
+        // Tetap catat perangkatnya agar panel Device Terdaftar tidak kosong.
+        getDeviceInfo().then(recordSelfDevice).catch(() => {});
         setLoadingText("Memuat dashboard...");
         await withTimeout(refreshUser(), 15000, "refreshUser");
         setAuthLoading(false); // tutup spinner global sebelum navigasi
@@ -378,8 +404,6 @@ export default function SignInPage() {
       const res = await sendOtpEmail(userEmail, userName);
       if (!res.success) {
         setError("Gagal kirim ulang: " + (res.error || "Cek koneksi internet"));
-      } else {
-
       }
     } catch {
       setError("Gagal kirim ulang.");
@@ -393,7 +417,6 @@ export default function SignInPage() {
     await supabase.auth.signOut();
     setStep("login");
     setOtpCode("");
-    setGeneratedOtp("");
     setDeviceInfo(null);
     setError("");
   };

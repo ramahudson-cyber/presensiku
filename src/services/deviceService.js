@@ -433,6 +433,49 @@ export async function getUserDevices(userId) {
 }
 
 /**
+ * Catat device user TANPA gerbang OTP (dipakai admin/super_admin yang
+ * melewati device binding). Update dulu, insert kalau belum ada — pola ini
+ * lolos policy user_devices yang ada (self hanya SELECT, admin via org /
+ * platform FOR ALL). Tidak butuh migration baru.
+ */
+export async function recordSelfDevice(deviceInfo) {
+  try {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return false;
+
+    const row = {
+      user_id: user.id,
+      visitor_id: deviceInfo.visitorId,
+      device_name: deviceInfo.deviceName,
+      device_os: deviceInfo.deviceOs,
+      device_browser: deviceInfo.deviceBrowser,
+      device_type: deviceInfo.deviceType,
+      imei: deviceInfo.imei || null,
+      serial: deviceInfo.serial || null,
+      is_trusted: true,
+      is_active: true,
+      last_login_at: new Date().toISOString(),
+    };
+
+    const { data: updated, error: updErr } = await supabase
+      .from("user_devices")
+      .update(row)
+      .eq("user_id", user.id)
+      .eq("visitor_id", deviceInfo.visitorId)
+      .select("id");
+    if (updErr) throw updErr;
+    if (updated?.length) return true;
+
+    const { error: insErr } = await supabase.from("user_devices").insert(row);
+    if (insErr) throw insErr;
+    return true;
+  } catch (err) {
+    console.warn("⚠️ recordSelfDevice gagal:", err.message);
+    return false;
+  }
+}
+
+/**
  * Admin: Reset device user
  */
 export async function resetUserDevice(userId, visitorId = null) {
