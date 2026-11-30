@@ -4,7 +4,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 // ✅ Map path → nama modul
 const MODULE_NAMES = {
   "/admin/schedules": "Jadwal Kerja",
-  "/admin/leave": "Cuti & Izin",
+  "/admin/leave": "Izin, Sakit, Cuti",
   "/admin/announcements": "Pengumuman",
   "/admin/settings": "Pengaturan Sistem",
   "/admin/reports": "Laporan Bulanan",

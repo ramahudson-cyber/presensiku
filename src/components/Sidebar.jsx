@@ -53,7 +53,7 @@ export default function Sidebar({ menuOpen = false, setMenuOpen = () => {} }) {
     { path: "/employee", label: "Dashboard", icon: LayoutDashboard, end: true },
     { path: "/employee/attendance", label: "Absensi", icon: CalendarCheck },
     { path: "/employee/schedule", label: "Jadwal Shift", icon: CalendarDays },
-    { path: "/employee/leave", label: "Izin / Sakit", icon: ClipboardList },
+    { path: "/employee/leave", label: "Izin, Sakit, Cuti", icon: ClipboardList },
     { path: "/employee/sanggah", label: "Koreksi", icon: MessageSquareWarning },
     { path: "/employee/overtime", label: "Lembur", icon: Clock },
   ];
@@ -75,7 +75,7 @@ export default function Sidebar({ menuOpen = false, setMenuOpen = () => {} }) {
       ? [{ path: "/admin/keamanan-absensi", label: "Keamanan Absensi", icon: ShieldAlert }]
       : []),
     { path: "/admin/schedules", label: "Jadwal Kerja", icon: CalendarDays },
-    { path: "/admin/leave", label: "Cuti & Izin", icon: FileText },
+    { path: "/admin/leave", label: "Izin, Sakit, Cuti", icon: FileText },
     { path: "/admin/sanggahan", label: "Koreksi Absensi", icon: MessageSquareWarning },
     { path: "/admin/overtime", label: "Lembur", icon: Clock },
     ...(payrollOn ? [{ path: "/admin/payroll", label: "Gaji", icon: Wallet }] : []),

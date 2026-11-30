@@ -12,7 +12,7 @@ const PAGES = {
   "/admin/employees": { icon: Users, title: "Pegawai", desc: "Kelola data pegawai puskesmas" },
   "/admin/attendance-history": { icon: History, title: "Riwayat Absensi", desc: "Rekap kehadiran seluruh pegawai" },
   "/admin/schedules": { icon: CalendarDays, title: "Jadwal Kerja", desc: "Susun jadwal shift per bulan" },
-  "/admin/leave": { icon: FileText, title: "Cuti & Izin", desc: "Kelola pengajuan cuti, izin, dan sakit" },
+  "/admin/leave": { icon: FileText, title: "Izin, Sakit, Cuti", desc: "Kelola pengajuan izin, sakit, dan cuti" },
   "/admin/announcements": { icon: Megaphone, title: "Pengumuman", desc: "Berita untuk seluruh pegawai" },
   "/admin/organizations": { icon: Building2, title: "Kelola Instansi", desc: "Instansi platform Presensiku" },
   "/admin/settings": { icon: Settings, title: "Pengaturan", desc: "Konfigurasi aplikasi & instansi" },
