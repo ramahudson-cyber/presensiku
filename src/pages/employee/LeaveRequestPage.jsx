@@ -802,7 +802,7 @@ export default function LeaveRequestPage() {
               onClick={() => (riwayatQuery.trim() ? setRiwayatQuery("") : setView("form"))}
               style={{
                 marginTop: 18, display: "inline-flex", alignItems: "center", gap: 7,
-                background: `#D6FF00`, color: "#fff",
+                background: `#D6FF00`, color: "#000",
                 border: "none", borderRadius: 9999, padding: "11px 22px",
                 fontSize: 12.5, fontWeight: 700, fontFamily: "inherit", cursor: "pointer",
                 boxShadow: "0 1px 2px rgba(214,255,0,0.12)",

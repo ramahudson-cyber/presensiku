@@ -132,7 +132,7 @@ export default function Sidebar({ menuOpen = false, setMenuOpen = () => {} }) {
           <div className="flex items-center gap-3">
             <button type="button" onClick={() => setAccountOpen((open) => !open)} aria-label="Buka menu akun" aria-haspopup="menu" aria-expanded={accountOpen}
               className="shrink-0 cursor-pointer rounded-full outline-none transition-all duration-200 active:scale-95 hover:ring-2 hover:ring-white/30 focus-visible:ring-2 focus-visible:ring-white/40">
-              <div className="w-9 h-9 rounded-full bg-[#D6FF00] flex items-center justify-center text-xs font-bold shrink-0 text-pure-white overflow-hidden">
+              <div className="w-9 h-9 rounded-full bg-[#D6FF00] flex items-center justify-center text-xs font-bold shrink-0 text-black overflow-hidden">
                 {user?.avatar_url || user?.user_metadata?.avatar_url ? (
                   <img src={user?.avatar_url || user?.user_metadata?.avatar_url} alt="" className="w-full h-full object-cover" />
                 ) : (

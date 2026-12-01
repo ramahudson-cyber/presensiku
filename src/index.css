@@ -1461,36 +1461,19 @@ input:-webkit-autofill:active {
 }
 /* ═══════════════════ AKHIR TOAST — Clean Solid ═══════════════════ */
 /* ═══════════════════ RING ANIMASI CARD HEADER PEGAWAI ═══════════════════ */
-/* Dua garis komet biru & hijau design.md berjalan memutari tepi card header.
-   Ring dipotong via mask-composite sehingga konten card tidak tersentuh.
-   Yang berputar hanya lapisan conic-gradient lewat transform — tanpa repaint
-   gradien per frame. Ukuran: ring halus 1.5px, satu putaran 6 detik. */
+/* Ring kini hanya garis tepi tipis: lapisan ::after full-cover dihapus karena
+   menutupi seluruh kartu putih. */
 .ot-header-ring {
   position: absolute;
   inset: 0;
   border-radius: 26px;
   pointer-events: none;
-  overflow: hidden;
-  padding: 1.5px;
-  background: rgba(214,255,0,0.45);
-}
-
-.ot-header-ring::after {
-  content: "";
-  position: absolute;
-  inset: -60%; /* 200%+ supaya sudut tetap tertutup saat dirotasi */
-  background: #10B981;
-  opacity: 0.35;
-}
-
-@keyframes ot-ring-orbit { to { transform: rotate(1turn); } }
-
-@media (prefers-reduced-motion: reduce) {
-  .ot-header-ring::after { animation: none; opacity: 0.55; }
+  border: 1.5px solid rgba(16,185,129,0.35);
 }
 /* ═══════════════ AKHIR RING ANIMASI CARD HEADER PEGAWAI ═══════════════ */
 
-/* Permukaan hijau/lime: teks wajib hitam (permintaan desain) */
+/* Permukaan hijau/lime: SEMUA teks & ikon wajib hitam (permintaan desain).
+   Termasuk turunan, serta mengalahkan util text-white / text-pure-white. */
 .bg-\[\#D6FF00\], .bg-\[\#D6FF00\] *,
 .bg-\[\#B8E000\], .bg-\[\#B8E000\] *,
 .bg-\[\#E8FF66\], .bg-\[\#E8FF66\] *,
@@ -1498,5 +1481,28 @@ input:-webkit-autofill:active {
 .bg-\[\#A3CC00\], .bg-\[\#A3CC00\] *,
 .bg-green-yellow, .bg-green-yellow *,
 .bg-emerald-500, .bg-\[\#10B981\], .bg-\[\#10B981\] * {
-  color: #0F172A !important;
+  color: #000000 !important;
+}
+/* Elemen berlatar lime tetapi memakai style inline color putih */
+.bg-\[\#D6FF00\][style*="color:#fff"],
+.bg-\[\#D6FF00\][style*="color: #fff"] {
+  color: #000000 !important;
+}
+
+/* Utilitas teks putih di dalam permukaan lime harus kalah (spesifisitas 2 kelas,
+   termasuk saat elemen juga memakai .hero-card-bg). */
+.bg-\[\#D6FF00\] .text-white,
+.bg-\[\#D6FF00\] .text-pure-white,
+.bg-\[\#D6FF00\] .text-white\/90,
+.bg-\[\#D6FF00\] .text-white\/85,
+.bg-\[\#D6FF00\] .text-white\/80,
+.bg-\[\#D6FF00\] .text-white\/70,
+.bg-\[\#B8E000\] .text-white,
+.bg-\[\#B8E000\] .text-pure-white,
+.bg-\[\#E8FF66\] .text-white,
+.bg-\[\#BCE600\] .text-white,
+.bg-\[\#A3CC00\] .text-white,
+.hero-card-bg.bg-\[\#D6FF00\],
+.hero-card-bg.bg-\[\#D6FF00\] .text-white {
+  color: #000000 !important;
 }

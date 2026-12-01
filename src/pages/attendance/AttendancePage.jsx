@@ -1363,10 +1363,10 @@ export default function AttendancePage() {
           {todayAttendance && (todayAttendance.attendance_status === "izin" || todayAttendance.attendance_status === "sakit") && (
             <div className="pointer-events-auto flex flex-col items-center gap-3 mt-auto pb-16">
               <div className="w-[120px] h-[120px] rounded-full bg-[#D6FF00] flex flex-col items-center justify-center shadow-[0_1px_2px_rgba(214,255,0,0.08)]">
-                <span className="text-[22px] font-extrabold tracking-wide text-white hero-card-bg">
+                <span className="text-[22px] font-extrabold tracking-wide text-black">
                   {todayAttendance.attendance_status === "izin" ? "IZIN" : "SAKIT"}
                 </span>
-                <span className="text-[9px] text-white/70 mt-0.5">Disetujui</span>
+                <span className="text-[9px] text-black/70 mt-0.5">Disetujui</span>
               </div>
               <span className="text-[12px] font-semibold text-black text-center">
                 {todayAttendance.attendance_status === "izin"

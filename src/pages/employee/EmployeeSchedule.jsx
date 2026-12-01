@@ -434,7 +434,7 @@ export default function EmployeeSchedule() {
 
   return (
     <div className="min-h-screen w-full font-sans absolute top-0 left-0 right-0 pb-24 overflow-hidden"
-      style={{ background: "#D6FF00", color: "#fff" }}>
+      style={{ background: "#D6FF00", color: "#000" }}>
       <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
 
       {/* ── TOPBAR — kembali tanpa background, judul di tengah ── */}
