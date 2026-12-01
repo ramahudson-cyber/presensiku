@@ -819,6 +819,16 @@ export default function SignInPage() {
           {/* Footer */}
           <p className="text-center text-[10px] mt-5 tracking-[0.65px]" style={{ color: "#94A3B8" }}>
             Presensiku v{appVersion}
+            {/* Tautan bantuan: membuka diagnosa DI DALAM dokumen aplikasi ini.
+                Di iOS, PWA dan tab browser punya penyimpanan terpisah — membuka
+                tab baru akan membaca storage yang salah dan hasilnya menyesatkan. */}
+            <span style={{ margin: "0 6px", opacity: 0.5 }}>·</span>
+            <a
+              href="#/cek-sesi"
+              style={{ color: "#2F8BF8", textDecoration: "none", fontWeight: 600 }}
+            >
+              Cek sesi
+            </a>
           </p>
         </div>
       </div>

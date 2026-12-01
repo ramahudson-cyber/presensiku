@@ -33,6 +33,7 @@ import OrganizationsPage from "../pages/admin/OrganizationsPage";
 import UnauthorizedPage from "../pages/UnauthorizedPage";
 import BlockPage from "../pages/BlockPage";
 import NotFoundPage from "../pages/NotFoundPage";
+import DiagnosaSesiPage from "../pages/DiagnosaSesiPage";
 
 import ProtectedRoute from "./ProtectedRoute";
 import PlatformGuard from "../lib/PlatformGuard";
@@ -57,6 +58,9 @@ function AppRoutes() {
       <Route path="/login" element={<SignInPage />} />
       <Route path="/unauthorized" element={<UnauthorizedPage />} />
       <Route path="/block" element={<BlockPage />} />
+      {/* Diagnosa sesi: publik & tanpa proteksi supaya tetap bisa dibuka
+          walau sesi hilang — di sinilah masalahnya didiagnosis. */}
+      <Route path="/cek-sesi" element={<DiagnosaSesiPage />} />
 
       {/* ADMIN */}
       <Route
