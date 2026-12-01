@@ -94,7 +94,7 @@ const PREMIUM_STYLES = `
     font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     /* Palet biru dari desain referensi: turquoise → biru → ungu-biru.
        Hanya warna yang berubah; struktur, ukuran, jarak, dan animasi tetap. */
-    background: linear-gradient(160deg, #39C0DF 0%, #32ACFB 32%, #3F93FD 62%, #4A7CFB 100%);
+    background: linear-gradient(160deg, #4D7C0F 0%, #3F6212 32%, #65A800 62%, #3F6212 100%);
     -webkit-font-smoothing: antialiased;
   }
   .premium-frame::before {
@@ -293,9 +293,9 @@ const PREMIUM_STYLES = `
     width: 42px;
     height: 42px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #54E2D4 0%, #2F8BF8 100%);
+    background: linear-gradient(135deg, #3F6212 0%, #65A800 100%);
     color: #fff;
-    box-shadow: 0 1px 2px rgba(47,139,248,0.15);
+    box-shadow: 0 1px 2px rgba(214,255,0,0.15);
     transition: transform 0.45s cubic-bezier(0.32,0.72,0,1);
   }
   .btn:hover .ico { transform: translateX(3px); }

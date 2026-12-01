@@ -56,7 +56,7 @@ export default function OfflineNoticeDialog({ open, onClose, hasQueued, canQueue
           type="button"
           onClick={onClose}
           className="mt-4 w-full py-2.5 rounded-full text-white text-[13px] font-bold transition-all active:scale-[0.98]"
-          style={{ background: "#2F8BF8", border: "none", fontFamily: "inherit" }}
+          style={{ background: "#D6FF00", border: "none", fontFamily: "inherit" }}
         >
           Mengerti
         </button>

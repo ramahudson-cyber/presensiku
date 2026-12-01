@@ -223,7 +223,7 @@ export default function AnnouncementsPage() {
             <input
               type="checkbox" checked={form.is_active}
               onChange={(e) => setForm({ ...form, is_active: e.target.checked })}
-              className="w-4 h-4 accent-[#2F8BF8]"
+              className="w-4 h-4 accent-[#D6FF00]"
             />
             <span className="text-sm" style={{ color: T.text }}>Aktifkan (tampilkan di dashboard pegawai)</span>
           </label>

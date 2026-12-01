@@ -34,13 +34,13 @@ const T = {
   shadow: '0 2px 4px rgba(0,0,0,0.04)',
   rowBg: 'rgba(15,23,42,0.02)',
   rowShadow: '0 1px 2px rgba(0,0,0,0.05)',
-  iconBg: '#EEF6FF',
+  iconBg: '#F7FFE0',
 };
 
 // Header hero — gradasi 4 stop dari DESIGN.md (Turquoise → Bright → Blue → Indigo)
-const HERO_GRADIENT = 'linear-gradient(165deg, #39C0DF 0%, #32ACFB 34%, #3F93FD 68%, #4A7CFB 100%)';
+const HERO_GRADIENT = 'linear-gradient(165deg, #4D7C0F 0%, #3F6212 34%, #65A800 68%, #2F4A0E 100%)';
 
-// ── Lucide-compatible inline SVGs (stroke #2F8BF8) ──
+// ── Lucide-compatible inline SVGs (stroke #D6FF00) ──
 const icons = {
   user:       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>,
   atSign:     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 .6 2.2l1.6 1.6a4 4 0 0 1-2.8 1.2H17"/></svg>,
@@ -73,14 +73,14 @@ const InfoRow = ({ icon, label, value, active = true }) => (
   <div
     className="flex items-start gap-3 rounded-xl px-4 py-3.5 transition-all duration-300 hover:translate-x-1"
     style={{
-      background: active ? `linear-gradient(90deg, #2F8BF810, transparent)` : "transparent",
-      borderLeft: `2px solid ${active ? "transparent" : "#2F8BF833"}`,
+      background: active ? `linear-gradient(90deg, #D6FF0010, transparent)` : "transparent",
+      borderLeft: `2px solid ${active ? "transparent" : "#D6FF0033"}`,
       opacity: active ? 1 : 0.5,
       boxShadow: T.rowShadow,
     }}
   >
     <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: T.iconBg }}>
-      <div style={{ color: '#2F8BF8' }}>{icon}</div>
+      <div style={{ color: '#3F6212' }}>{icon}</div>
     </div>
     <div className="flex-1 min-w-0">
       <div className="text-sm font-semibold leading-tight" style={{ color: T.text }}>{label}</div>
@@ -100,7 +100,7 @@ const MenuRow = ({ icon, title, desc, right, onClick }) => (
     onKeyDown={(e) => e.key === 'Enter' && onClick?.()}
   >
     <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: T.iconBg }}>
-      <div style={{ color: '#2F8BF8' }}>{icon}</div>
+      <div style={{ color: '#3F6212' }}>{icon}</div>
     </div>
     <div className="flex-1 min-w-0">
       <div className="text-sm font-semibold" style={{ color: T.text }}>{title}</div>
@@ -126,7 +126,7 @@ const Card = ({ children }) => (
 const PrivacySection = ({ icon: Icon, title, children }) => (
   <div className="flex gap-3">
     <div className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0" style={{ background: T.iconBg }}>
-      <Icon size={15} strokeWidth={2} color="#2F8BF8" />
+      <Icon size={15} strokeWidth={2} color="#3F6212" />
     </div>
     <div className="min-w-0 flex-1 pb-5">
       <div className="text-[12px] font-bold leading-snug mb-1" style={{ color: T.text }}>{title}</div>
@@ -138,7 +138,7 @@ const PrivacySection = ({ icon: Icon, title, children }) => (
 // ── Kotak data terkumpul (dipakai di Kebijakan Privasi) ──
 const DataItem = ({ icon: Icon, nama, isi }) => (
   <div className="flex items-start gap-2.5 py-2">
-    <Icon size={14} strokeWidth={2} className="shrink-0 mt-0.5" color="#2F8BF8" />
+    <Icon size={14} strokeWidth={2} className="shrink-0 mt-0.5" color="#3F6212" />
     <div className="min-w-0">
       <span className="text-[11px] font-bold" style={{ color: T.text }}>{nama}</span>
       <p className="text-[11px] leading-relaxed" style={{ color: T.textSec }}>{isi}</p>
@@ -336,7 +336,7 @@ export default function EmployeeProfile() {
           <button
             type="button"
             onClick={() => setSheet('about')}
-            className="w-full border-t flex items-center justify-between px-5 py-3 transition-colors hover:bg-[rgba(47,139,248,0.03)]"
+            className="w-full border-t flex items-center justify-between px-5 py-3 transition-colors hover:bg-[rgba(214,255,0,0.03)]"
             style={{ borderColor: T.div }}
           >
             <span className="text-[9px] font-medium" style={{ color: T.sub }}>{APP.nama} v{APP.versi}</span>
@@ -358,7 +358,7 @@ export default function EmployeeProfile() {
               type="button"
               onClick={handleBack}
               aria-label="Kembali"
-              className="w-10 h-10 rounded-xl bg-white border flex items-center justify-center text-slate-600 hover:bg-[#EEF6FF] active:translate-y-px transition"
+              className="w-10 h-10 rounded-xl bg-white border flex items-center justify-center text-slate-600 hover:bg-[#F7FFE0] active:translate-y-px transition"
               style={{ borderColor: T.border }}
             >
               <ArrowLeft size={18} />
@@ -379,7 +379,7 @@ export default function EmployeeProfile() {
                 className="w-20 h-20 rounded-2xl object-cover" />
             ) : (
               <div className="w-20 h-20 rounded-2xl grid place-items-center text-[26px] font-extrabold"
-                style={{ background: T.iconBg, color: '#154E9C' }} aria-hidden="true">
+                style={{ background: T.iconBg, color: '#3F6212' }} aria-hidden="true">
                 {initial}
               </div>
             )}
@@ -388,7 +388,7 @@ export default function EmployeeProfile() {
                 {user?.full_name || '-'}
               </div>
               <div className="mt-2 inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold"
-                style={{ background: T.iconBg, color: '#154E9C' }}>
+                style={{ background: T.iconBg, color: '#3F6212' }}>
                 {user?.role === 'pegawai' ? 'Pegawai' : user?.role || '-'}
               </div>
               <div className="mt-2 text-sm" style={{ color: T.textSec }}>Unit kerja {unitKerja}</div>
@@ -397,7 +397,7 @@ export default function EmployeeProfile() {
               type="button"
               onClick={() => navigate(user?.role === 'pegawai' ? '/employee/profile/edit' : '/admin/profile/edit')}
               className="rounded-xl px-5 py-3 text-sm font-bold text-white transition hover:brightness-95 active:translate-y-px"
-              style={{ background: '#1F74E0' }}
+              style={{ background: '#B8E000' }}
             >
               Edit profil
             </button>
@@ -416,7 +416,7 @@ export default function EmployeeProfile() {
                 ].map(([icon, label, value], index) => (
                   <div key={label} className="grid grid-cols-[40px_minmax(0,1fr)] gap-3.5 py-3.5"
                     style={{ borderTop: index === 0 ? 'none' : `1px solid ${T.div}` }}>
-                    <div className="w-10 h-10 rounded-xl grid place-items-center" style={{ background: T.iconBg, color: '#1F74E0' }}>
+                    <div className="w-10 h-10 rounded-xl grid place-items-center" style={{ background: T.iconBg, color: '#4D7C0F' }}>
                       {icon}
                     </div>
                     <div className="min-w-0">
@@ -434,7 +434,7 @@ export default function EmployeeProfile() {
                 <div className="mt-3">
                   <button type="button" onClick={() => navigate(user?.role === 'pegawai' ? '/employee/profile/edit' : '/admin/profile/edit')}
                     className="w-full flex items-center gap-3.5 py-3.5 text-left rounded-xl hover:bg-[rgba(15,23,42,0.02)] active:translate-y-px transition">
-                    <span className="w-10 h-10 rounded-xl grid place-items-center shrink-0" style={{ background: T.iconBg, color: '#1F74E0' }}>{icons.edit}</span>
+                    <span className="w-10 h-10 rounded-xl grid place-items-center shrink-0" style={{ background: T.iconBg, color: '#4D7C0F' }}>{icons.edit}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-bold" style={{ color: T.text }}>Edit profil</span>
                       <span className="block mt-0.5 text-xs" style={{ color: T.textSec }}>Ubah foto, nama, dan informasi pribadi</span>
@@ -444,7 +444,7 @@ export default function EmployeeProfile() {
                   <button type="button" onClick={() => navigate("/employee/notifications")}
                     className="w-full flex items-center gap-3.5 py-3.5 text-left rounded-xl hover:bg-[rgba(15,23,42,0.02)] active:translate-y-px transition"
                     style={{ borderTop: `1px solid ${T.div}` }}>
-                    <span className="w-10 h-10 rounded-xl grid place-items-center shrink-0" style={{ background: T.iconBg, color: '#1F74E0' }}>{icons.bell}</span>
+                    <span className="w-10 h-10 rounded-xl grid place-items-center shrink-0" style={{ background: T.iconBg, color: '#4D7C0F' }}>{icons.bell}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-bold" style={{ color: T.text }}>Pengumuman</span>
                       <span className="block mt-0.5 text-xs" style={{ color: T.textSec }}>Pengumuman dan pemberitahuan</span>
@@ -458,7 +458,7 @@ export default function EmployeeProfile() {
                 <h3 className="text-base font-extrabold" style={{ color: T.text }}>Lainnya</h3>
                 <div className="mt-3">
                   <div className="flex items-center gap-3.5 py-3.5" aria-hidden="true">
-                    <span className="w-10 h-10 rounded-xl grid place-items-center shrink-0" style={{ background: T.iconBg, color: '#1F74E0' }}>{icons.globe}</span>
+                    <span className="w-10 h-10 rounded-xl grid place-items-center shrink-0" style={{ background: T.iconBg, color: '#4D7C0F' }}>{icons.globe}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-bold" style={{ color: T.text }}>Bahasa</span>
                       <span className="block mt-0.5 text-xs" style={{ color: T.textSec }}>Bahasa tampilan aplikasi: Indonesia</span>
@@ -468,7 +468,7 @@ export default function EmployeeProfile() {
                   <button type="button" onClick={() => setSheet('about')}
                     className="w-full flex items-center gap-3.5 py-3.5 text-left rounded-xl hover:bg-[rgba(15,23,42,0.02)] active:translate-y-px transition"
                     style={{ borderTop: `1px solid ${T.div}` }}>
-                    <span className="w-10 h-10 rounded-xl grid place-items-center shrink-0" style={{ background: T.iconBg, color: '#1F74E0' }}>{icons.info}</span>
+                    <span className="w-10 h-10 rounded-xl grid place-items-center shrink-0" style={{ background: T.iconBg, color: '#4D7C0F' }}>{icons.info}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-bold" style={{ color: T.text }}>Tentang aplikasi</span>
                       <span className="block mt-0.5 text-xs" style={{ color: T.textSec }}>Versi, syarat dan ketentuan</span>
@@ -478,7 +478,7 @@ export default function EmployeeProfile() {
                   <button type="button" onClick={() => setSheet('privacy')}
                     className="w-full flex items-center gap-3.5 py-3.5 text-left rounded-xl hover:bg-[rgba(15,23,42,0.02)] active:translate-y-px transition"
                     style={{ borderTop: `1px solid ${T.div}` }}>
-                    <span className="w-10 h-10 rounded-xl grid place-items-center shrink-0" style={{ background: T.iconBg, color: '#1F74E0' }}>{icons.shield}</span>
+                    <span className="w-10 h-10 rounded-xl grid place-items-center shrink-0" style={{ background: T.iconBg, color: '#4D7C0F' }}>{icons.shield}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-bold" style={{ color: T.text }}>Kebijakan privasi</span>
                       <span className="block mt-0.5 text-xs" style={{ color: T.textSec }}>Perlindungan data pribadi</span>
@@ -520,7 +520,7 @@ export default function EmployeeProfile() {
               ["Pengajuan izin, sakit & cuti", "Diajukan lewat aplikasi, divalidasi admin"],
             ].map(([judul, ket]) => (
               <div key={judul} className="flex items-start gap-2.5">
-                <span className="mt-1 w-1.5 h-1.5 rounded-full shrink-0" style={{ background: '#2F8BF8' }} />
+                <span className="mt-1 w-1.5 h-1.5 rounded-full shrink-0" style={{ background: '#D6FF00' }} />
                 <div className="min-w-0">
                   <span className="text-[11px] font-semibold" style={{ color: T.text }}>{judul}</span>
                   <p className="text-[10px] leading-snug" style={{ color: T.sub }}>{ket}</p>
@@ -546,7 +546,7 @@ export default function EmployeeProfile() {
               admin instansi Anda.
             </p>
             <a href={APP.web} target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 mt-2 text-[11px] font-bold" style={{ color: '#2F8BF8' }}>
+              className="inline-flex items-center gap-1 mt-2 text-[11px] font-bold" style={{ color: '#3F6212' }}>
               {APP.web.replace('https://', '')}
             </a>
           </div>

@@ -49,7 +49,7 @@ function deriveAlphaRows(attRows, schedules, shiftDefinitions, serverNow, userId
 
 /** Kelas & warna ikon per status. */
 const STATUS_STYLE = {
-  hadir:     { bg: "#2F8BF8", chip: "rgba(47,139,248,0.12)", text: "#2F8BF8", icon: "check" },
+  hadir:     { bg: "#D6FF00", chip: "rgba(214,255,0,0.12)", text: "#D6FF00", icon: "check" },
   terlambat: { bg: "#F59E0B", chip: "rgba(245,158,11,0.14)", text: "#D97706", icon: "clock" },
   izin:      { bg: "#F59E0B", chip: "rgba(245,158,11,0.14)", text: "#D97706", icon: "clock" },
   sakit:     { bg: "#10B981", chip: "rgba(16,185,129,0.14)", text: "#059669", icon: "plus" },
@@ -214,9 +214,9 @@ export default function EmployeeHistoryAll() {
 
       {/* HEADER — biru: judul, search, dan filter chip di dalamnya */}
       <header
-        className="relative shrink-0 z-10 px-4 text-white"
+        className="relative shrink-0 z-10 px-4 text-[#0F172A]"
         style={{
-          background: "linear-gradient(155deg, #2F8BF8 0%, #3F93FD 55%, #4A7CFB 100%)",
+          background: "linear-gradient(155deg, #D6FF00 0%, #BCE600 55%, #A3CC00 100%)",
           paddingTop: "calc(env(safe-area-inset-top, 0px) + 16px)",
           paddingBottom: 46,
         }}
@@ -225,7 +225,7 @@ export default function EmployeeHistoryAll() {
           <button type="button" onClick={() => navigate(-1)} aria-label="Kembali"
             className="w-10 h-10 rounded-full bg-white shadow-md active:scale-95 transition flex items-center justify-center"
             style={{ border: "none", cursor: "pointer" }}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2F8BF8" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3F6212" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
               <path d="M19 12H5" />
               <path d="M12 19l-7-7 7-7" />
             </svg>
@@ -263,7 +263,7 @@ export default function EmployeeHistoryAll() {
                 className="shrink-0 rounded-full px-4 py-1.5 text-xs font-bold transition active:scale-[0.97]"
                 style={{
                   background: filter === f ? "#FFFFFF" : "rgba(255,255,255,0.16)",
-                  color: filter === f ? "#1F74E0" : "#FFFFFF",
+                  color: filter === f ? "#B8E000" : "#FFFFFF",
                 }}>
                 {f}
               </button>
@@ -280,7 +280,7 @@ export default function EmployeeHistoryAll() {
             <button type="button" onClick={() => setMonthPicker((v) => !v)}
               className="inline-flex items-center gap-2.5 pl-3.5 pr-3 py-2.5 rounded-full active:scale-[0.98] transition"
               style={{ background: "#fff", boxShadow: "0 1px 2px rgba(0,0,0,0.05)" }}>
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2F8BF8" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#3F6212" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="3" y="4" width="18" height="18" rx="3.4" />
                 <path d="M16 2v4M8 2v4M3 10h18" />
               </svg>
@@ -295,7 +295,7 @@ export default function EmployeeHistoryAll() {
                 <p className="px-3.5 py-1 text-[9.5px] font-bold tracking-widest text-slate-400">Bulan ini</p>
                 <button type="button" onClick={() => { setMonth(nowParts.month - 1); setYear(nowParts.year); setMonthPicker(false); }}
                   className="w-full px-3.5 py-2 text-left text-[12.5px] font-semibold transition"
-                  style={{ color: "#2F8BF8" }}>
+                  style={{ color: "#3F6212" }}>
                   {MONTHS[nowParts.month - 1]} {nowParts.year}
                 </button>
                 <div className="my-1 h-px bg-slate-100" />
@@ -303,7 +303,7 @@ export default function EmployeeHistoryAll() {
                   {MONTHS.map((nm, i) => (
                     <button key={nm} type="button" onClick={() => { setMonth(i); setMonthPicker(false); }}
                       className="w-full px-3.5 py-1.5 text-left text-[12px] hover:bg-slate-50 transition flex items-center justify-between"
-                      style={{ color: month === i ? "#2F8BF8" : "#475569", fontWeight: month === i ? 800 : 500 }}>
+                      style={{ color: month === i ? "#D6FF00" : "#475569", fontWeight: month === i ? 800 : 500 }}>
                       {nm}
                       <span className="flex items-center gap-1">
                         <span onClick={(e) => { e.stopPropagation(); setYear((y) => Math.max(2020, y - 1)); }} className="px-1.5 text-slate-400">‹</span>
@@ -365,7 +365,7 @@ export default function EmployeeHistoryAll() {
             </div>
             <p className="text-xs text-red-600 font-medium">{error}</p>
             <button onClick={load} className="mt-4 px-6 py-2 rounded-full text-white text-xs font-semibold"
-              style={{ background: "#2F8BF8" }}>
+              style={{ background: "#D6FF00" }}>
               Coba Lagi
             </button>
           </div>
@@ -481,7 +481,7 @@ export default function EmployeeHistoryAll() {
 
               <button type="button" onClick={() => setDetail(null)}
                 className="mt-5 w-full py-3 rounded-full text-white text-[13.5px] font-semibold"
-                style={{ background: "#2F8BF8" }}>
+                style={{ background: "#D6FF00" }}>
                 Tutup Detail
               </button>
             </div>

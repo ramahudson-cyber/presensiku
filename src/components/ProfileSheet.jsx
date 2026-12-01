@@ -12,7 +12,7 @@ const T = {
   text: '#0F172A',
   textSec: '#475569',
   textMuted: '#94A3B8',
-  iconBg: '#EEF6FF',
+  iconBg: '#F7FFE0',
 };
 
 // Sheet profil yang dibuka saat foto profil diklik: info akun + keluar.
@@ -45,13 +45,13 @@ export default function ProfileSheet({ open, onClose }) {
         {/* Identitas */}
         <div className="flex items-center gap-4">
           <div className="relative w-16 h-16 shrink-0 rounded-2xl p-[2.5px]"
-            style={{ background: 'linear-gradient(135deg, #2F8BF8, #4A7CFB, #39C0DF)' }}>
+            style={{ background: 'linear-gradient(135deg, #D6FF00, #A3CC00, #E8FF66)' }}>
             <div className="w-full h-full rounded-[14px] flex items-center justify-center overflow-hidden"
               style={{ background: avatarUrl ? 'transparent' : T.iconBg }}>
               {avatarUrl ? (
                 <img src={avatarUrl} alt="" className="w-full h-full object-cover" />
               ) : (
-                <span className="text-xl font-extrabold" style={{ color: '#2F8BF8' }}>{initial}</span>
+                <span className="text-xl font-extrabold" style={{ color: '#3F6212' }}>{initial}</span>
               )}
             </div>
           </div>

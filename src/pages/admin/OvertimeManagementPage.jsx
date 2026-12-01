@@ -686,7 +686,7 @@ export default function OvertimeManagementPage() {
                     type="checkbox"
                     checked={createUsers.includes(m.id)}
                     onChange={() => setCreateUsers((p) => (p.includes(m.id) ? p.filter((x) => x !== m.id) : [...p, m.id]))}
-                    className="accent-[#2F8BF8] w-3.5 h-3.5 shrink-0"
+                    className="accent-[#D6FF00] w-3.5 h-3.5 shrink-0"
                   />
                   <span className="flex-1 min-w-0 truncate font-medium">{m.full_name}</span>
                   {m.position && <span className="text-[9px] text-slate-mist/70 truncate max-w-[45%]">{m.position}</span>}

@@ -322,7 +322,7 @@ export default function EmployeeDashboard() {
             </div>
             <div className="text-red-600 text-xs font-medium text-center max-w-[200px]">{fetchError}</div>
             <button onClick={retryFetchData}
-              className="mt-3 px-6 py-2 bg-[#2F8BF8] hover:bg-[#1F74E0] text-white hero-card-bg text-xs font-semibold rounded-full transition-all duration-200 shadow-md">
+              className="mt-3 px-6 py-2 bg-[#D6FF00] hover:bg-[#B8E000] text-[#0F172A] hero-card-bg text-xs font-semibold rounded-full transition-all duration-200 shadow-md">
               Coba Lagi
             </button>
           </div>
@@ -331,7 +331,7 @@ export default function EmployeeDashboard() {
         <div className="min-h-screen w-full font-sans pb-24">
           {/* HERO skeleton */}
           <div className="w-full rounded-b-[34px]"
-            style={{ background: 'linear-gradient(150deg, #0B3FB8 0%, #1449D8 34%, #2F7BF0 68%, #3F93FD 100%)', paddingBottom: 74 }}>
+            style={{ background: 'linear-gradient(150deg, #3F6212 0%, #4D7C0F 38%, #65A800 72%, #3F6212 100%)', paddingBottom: 74 }}>
             <div className="relative max-w-md mx-auto" style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 10px)' }}>
               <div className="flex items-start justify-between gap-3 pl-4 pr-2">
                 <div className="flex items-center gap-3 min-w-0">
@@ -413,13 +413,13 @@ export default function EmployeeDashboard() {
       {/* HERO — header biru dengan gelombang berlapis. Kartu ringkasan menimpa
           tepi bawah header. Section Status Hari Ini & Menu sengaja tidak diubah. */}
       <div className="w-full rounded-b-[34px] text-white hero-card-bg emp-hero-drop relative"
-        style={{ background: 'linear-gradient(150deg, #0B3FB8 0%, #1449D8 34%, #2F7BF0 68%, #3F93FD 100%)', paddingBottom: 74 }}>
+        style={{ background: 'linear-gradient(150deg, #3F6212 0%, #4D7C0F 38%, #65A800 72%, #3F6212 100%)', paddingBottom: 74 }}>
         <div className="absolute inset-0 overflow-hidden pointer-events-none rounded-b-[34px]" aria-hidden="true">
           <svg className="absolute inset-0 w-full h-full" viewBox="0 0 390 230" preserveAspectRatio="none" fill="none">
             <defs>
               <linearGradient id="empWaveTop" x1="390" y1="0" x2="110" y2="220" gradientUnits="userSpaceOnUse">
                 <stop stopColor="#7FCBFF" stopOpacity="0.72" />
-                <stop offset="1" stopColor="#2F7BF0" stopOpacity="0.10" />
+                <stop offset="1" stopColor="#3F6212" stopOpacity="0.10" />
               </linearGradient>
               <linearGradient id="empWaveMid" x1="390" y1="50" x2="170" y2="225" gradientUnits="userSpaceOnUse">
                 <stop stopColor="#9EDFFF" stopOpacity="0.62" />
@@ -480,8 +480,8 @@ export default function EmployeeDashboard() {
                 {serverTime.toLocaleDateString("id-ID", { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
               </div>
               <Link to="/employee/attendance"
-                className="mt-3 w-full h-[42px] rounded-full flex items-center justify-center gap-1 whitespace-nowrap text-white text-[11px] font-extrabold active:scale-[0.98] transition"
-                style={{ background: 'linear-gradient(135deg, #2F8BF8 0%, #1F6FE8 100%)', boxShadow: '0 1px 2px rgba(47,139,248,0.12)', padding: '0 6px' }}>
+                className="mt-3 w-full h-[42px] rounded-full flex items-center justify-center gap-1 whitespace-nowrap text-[#0F172A] text-[11px] font-extrabold active:scale-[0.98] transition"
+                style={{ background: 'linear-gradient(135deg, #D6FF00 0%, #B8E000 100%)', boxShadow: '0 1px 2px rgba(214,255,0,0.12)', padding: '0 6px' }}>
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
                   <path d="M12 4.5a7.5 7.5 0 0 0-7.5 7.5v3" /><path d="M12 4.5A7.5 7.5 0 0 1 19.5 12v4.5" />
                   <path d="M12 8a4 4 0 0 0-4 4v5" /><path d="M12 8a4 4 0 0 1 4 4v5.5" />
@@ -492,7 +492,7 @@ export default function EmployeeDashboard() {
               </Link>
               {shift ? (
                 <span className="mt-2 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[9.5px] font-bold max-w-full"
-                  style={{ background: '#E8F1FE', color: '#1F6FE8' }}>
+                  style={{ background: '#E8F1FE', color: '#3F6212' }}>
                   <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
                     <circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 1.8" />
                   </svg>
@@ -512,7 +512,7 @@ export default function EmployeeDashboard() {
             <div className="min-w-0" style={{ padding: '15px 15px 14px 13px', borderLeft: '1px solid #EDF1F7' }}>
               <Link to="/employee/history"
                 className="w-full h-[30px] rounded-full flex items-center gap-1 px-2 text-[10px] font-extrabold whitespace-nowrap"
-                style={{ background: '#E8F1FE', color: '#1F6FE8' }}>
+                style={{ background: '#E8F1FE', color: '#3F6212' }}>
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
                   <rect x="3" y="4.5" width="18" height="17" rx="3.5" /><path d="M16 2.5v4M8 2.5v4M3 10h18" />
                 </svg>
@@ -714,9 +714,9 @@ export default function EmployeeDashboard() {
             { to: "/employee/profile", icon: User, label: "Profil" },
           ].map((item) => (
             <Link key={item.to} to={item.to} className="flex flex-col items-center gap-2.5 py-1 group">
-              <span className="hero-card-bg relative w-16 h-16 rounded-[22px] flex items-center justify-center shadow-[0_1px_2px_rgba(47,139,248,0.08)] transition-transform group-hover:-translate-y-0.5 group-active:scale-95"
-                style={{ background: 'linear-gradient(135deg, #2F8BF8 0%, #1F74E0 100%)' }}>
-                <item.icon size={30} strokeWidth={2} className="text-white" />
+              <span className="hero-card-bg relative w-16 h-16 rounded-[22px] flex items-center justify-center shadow-[0_1px_2px_rgba(214,255,0,0.08)] transition-transform group-hover:-translate-y-0.5 group-active:scale-95"
+                style={{ background: 'linear-gradient(135deg, #D6FF00 0%, #B8E000 100%)' }}>
+                <item.icon size={30} strokeWidth={2} style={{ color: "#0F172A" }} />
                 {item.badge && unreadNotif > 0 && (
                   <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold grid place-items-center shadow">
                     {unreadNotif}
@@ -737,7 +737,7 @@ export default function EmployeeDashboard() {
             <h3 className="text-lg font-extrabold tracking-tight" style={{ color: T.text }}>Pengumuman</h3>
             <Link to="/employee/notifications"
               className="inline-flex items-center gap-0.5 text-[12px] font-extrabold shrink-0"
-              style={{ color: "#1859C9" }}>
+              style={{ color: "#3F6212" }}>
               Lihat Semua
               <ChevronRight size={14} />
             </Link>
@@ -745,8 +745,8 @@ export default function EmployeeDashboard() {
 
           {announcements.length === 0 ? (
             <div className="text-center px-4 py-6">
-              <span className="w-11 h-11 rounded-full grid place-items-center mx-auto mb-2" style={{ background: "#EEF6FF" }}>
-                <Bell size={20} style={{ color: "#2F8BF8" }} />
+              <span className="w-11 h-11 rounded-full grid place-items-center mx-auto mb-2" style={{ background: "#F7FFE0" }}>
+                <Bell size={20} style={{ color: "#3F6212" }} />
               </span>
               <p className="m-0 text-[13px] font-extrabold text-slate-700">Belum ada pengumuman</p>
               <p className="m-0 mt-1 text-[12px] text-slate-600">Pengumuman dari admin instansi akan muncul di sini.</p>
@@ -768,11 +768,11 @@ export default function EmployeeDashboard() {
                     className="flex items-start gap-[11px] py-3 active:opacity-80 transition-opacity"
                     style={{ borderTop: i ? "1px solid #F1F5F9" : "none" }}>
                     <span className="w-[7px] h-[7px] rounded-full mt-1.5 shrink-0"
-                      style={{ background: isRead ? "#E2E8F0" : "#2F8BF8" }} />
+                      style={{ background: isRead ? "#E2E8F0" : "#D6FF00" }} />
                     <span className="flex-1 min-w-0">
                       <span className="flex items-start gap-2 min-w-0">
                         <b className="text-[13px] font-extrabold leading-snug line-clamp-2 min-w-0"
-                          style={{ color: isRead ? "#0F172A" : "#1859C9", letterSpacing: "-0.005em" }}>
+                          style={{ color: isRead ? "#0F172A" : "#65A800", letterSpacing: "-0.005em" }}>
                           {a.title}
                         </b>
                         {prio && (

@@ -181,7 +181,7 @@ export default function EmployeeNotificationsPage() {
   const T = {
     bg: "#F4F2FB", surface: "#FFFFFF", border: "rgba(31,41,55,0.08)",
     text: "#0F172A", textSec: "#475569", textMuted: "#94A3B8",
-    sub: "#6B7280", accent: "#2F8BF8",
+    sub: "#6B7280", accent: "#D6FF00",
   };
 
   return (
@@ -329,7 +329,7 @@ export default function EmployeeNotificationsPage() {
                   if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDetail(a); }
                 }}
                 className="rounded-3xl bg-white px-4 py-3.5 cursor-pointer transition-colors active:bg-slate-50"
-                style={{ border: `1px solid ${isRead ? T.border : "rgba(47,139,248,0.25)"}` }}
+                style={{ border: `1px solid ${isRead ? T.border : "rgba(214,255,0,0.25)"}` }}
               >
                 <p className="text-[15px] font-semibold leading-snug" style={{ color: T.text }}>
                   {!isRead && <span className="inline-block w-[7px] h-[7px] rounded-full mr-2 align-[1px]" style={{ background: T.accent }} aria-label="Belum dibaca" />}

@@ -475,7 +475,7 @@ function TabProfilPuskesmas() {
                 type="checkbox"
                 checked={formData.is_active}
                 onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
-                className="w-4 h-4 rounded accent-[#2F8BF8]"
+                className="w-4 h-4 rounded accent-[#D6FF00]"
               />
               <span className="text-sm text-gray-800">
                 Jadikan lokasi aktif (untuk absensi)
@@ -491,7 +491,7 @@ function TabProfilPuskesmas() {
               </button>
               <button
                 type="submit" disabled={saving}
-                className="flex-1 py-2.5 bg-[#2F8BF8] hover:bg-[#1F74E0] text-white rounded-full text-sm font-medium transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+                className="flex-1 py-2.5 bg-[#D6FF00] hover:bg-[#B8E000] text-[#0F172A] rounded-full text-sm font-medium transition-all disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {saving ? <RefreshCw size={14} className="animate-spin" /> : <Save size={14} />}
                 {editingId ? "Update" : "Simpan"}
@@ -811,7 +811,7 @@ function TabManajemenUser() {
           <button onClick={() => setResetModal({ show: false, user: null, password: "" })}
             className="flex-1 py-2.5 rounded-full border border-gray-300 text-gray-600 text-sm hover:bg-gray-50 transition-all">Batal</button>
           <button onClick={confirmResetPassword}
-            className="flex-1 py-2.5 rounded-full bg-[#2F8BF8] hover:bg-[#1F74E0] text-white text-sm font-semibold transition-all">Konfirmasi</button>
+            className="flex-1 py-2.5 rounded-full bg-[#D6FF00] hover:bg-[#B8E000] text-[#0F172A] text-sm font-semibold transition-all">Konfirmasi</button>
         </div>
       </BottomSheet>
 

@@ -27,10 +27,10 @@ const T = {
   shadow: "0 1px 2px rgba(0,0,0,0.05)",
   shadowLg: "0 2px 4px rgba(0,0,0,0.04)",
   rowBg: "rgba(15,23,42,0.02)",
-  iconBg: "#EEF6FF",
-  blue: "#2F8BF8",
-  blueDeep: "#1F74E0",
-  hero: "linear-gradient(160deg,#39C0DF 0%,#32ACFB 30%,#3F93FD 62%,#4A7CFB 100%)",
+  iconBg: "#F7FFE0",
+  blue: "#D6FF00",
+  blueDeep: "#B8E000",
+  hero: "linear-gradient(160deg,#E8FF66 0%,#D6FF00 30%,#BCE600 62%,#A3CC00 100%)",
   red: "#EF4444",
   amber: "#F59E0B",
   emerald: "#10B981",
@@ -41,7 +41,7 @@ const MONTHS_S = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","N
 
 // ─── Badge status riwayat (DESIGN.md) ───
 const STATUS = {
-  pending:  { label: "Menunggu",  color: "#3B82F6",  bg: "rgba(59,130,246,0.12)" },
+  pending:  { label: "Menunggu",  color: "#3F6212",  bg: "rgba(101,168,0,0.12)" },
   approved: { label: "Disetujui", color: T.emerald,  bg: "rgba(16,185,129,0.12)" },
   rejected: { label: "Ditolak",   color: T.red,      bg: "rgba(239,68,68,0.10)" },
 };
@@ -265,7 +265,7 @@ export default function LeaveRequestPage() {
   if (authLoading) {
     return (
       <div style={{ minHeight: "100vh", background: "#F4F2FB" }}>
-        <div style={{ height: 62, background: "linear-gradient(135deg,#2F8BF8,#1F74E0)" }} />
+        <div style={{ height: 62, background: "linear-gradient(135deg,#D6FF00,#B8E000)" }} />
         <div className="mx-auto w-full max-w-md px-4" style={{ paddingTop: 18, display: "grid", gap: 14 }}>
           <div style={{ background: "#fff", borderRadius: 20, padding: 16, border: "1px solid rgba(31,41,55,0.08)", display: "grid", gap: 12 }}>
             <Skeleton width={130} height={12} />
@@ -323,10 +323,10 @@ export default function LeaveRequestPage() {
       {/* ── TOPBAR sticky: kembali + judul dinamis + toggle Riwayat ── */}
       <header
         style={{
-          position: "sticky", top: 0, zIndex: 20, background: "#2F8BF8",
+          position: "sticky", top: 0, zIndex: 20, background: "#D6FF00",
           padding: "calc(env(safe-area-inset-top) + 10px) 16px 12px",
           display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10,
-          boxShadow: "0 1px 2px rgba(47,139,248,0.12)",
+          boxShadow: "0 1px 2px rgba(214,255,0,0.12)",
         }}
       >
         <button style={backBtn} aria-label="Kembali" onClick={() => navigate(-1)}>
@@ -455,7 +455,7 @@ export default function LeaveRequestPage() {
               style={{
                 ...typeCardBase,
                 ...(formType === "izin"
-                  ? { borderColor: "rgba(47,139,248,0.55)", background: "#EFF6FF", boxShadow: "0 1px 2px rgba(47,139,248,0.12)" }
+                  ? { borderColor: "rgba(214,255,0,0.55)", background: "#EFF6FF", boxShadow: "0 1px 2px rgba(214,255,0,0.12)" }
                   : {}),
               }}
             >
@@ -487,7 +487,7 @@ export default function LeaveRequestPage() {
           {/* Info box — teks berubah sesuai jenis */}
           <div style={{
             display: "flex", gap: 9, alignItems: "flex-start", borderRadius: 14, padding: "11px 12px",
-            background: "rgba(47,139,248,0.06)", border: "1px solid rgba(47,139,248,0.18)",
+            background: "rgba(214,255,0,0.06)", border: "1px solid rgba(214,255,0,0.18)",
           }}>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke={T.blue} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: "none", marginTop: 1 }}>
               <circle cx="12" cy="12" r="9" />
@@ -510,7 +510,7 @@ export default function LeaveRequestPage() {
               <span style={{
                 flex: "none", fontSize: 10, fontWeight: 800, color: "#FFFFFF",
                 background: durInvalid ? T.red : T.blue, borderRadius: 9999, padding: "5px 11px",
-                boxShadow: durInvalid ? "0 1px 2px rgba(239,68,68,0.12)" : "0 1px 2px rgba(47,139,248,0.12)",
+                boxShadow: durInvalid ? "0 1px 2px rgba(239,68,68,0.12)" : "0 1px 2px rgba(214,255,0,0.12)",
                 whiteSpace: "nowrap",
               }}>
                 {durBadgeText}
@@ -558,7 +558,7 @@ export default function LeaveRequestPage() {
                 style={{
                   ...tagBase,
                   ...(activeTag === i
-                    ? { borderColor: "rgba(47,139,248,0.55)", background: "rgba(47,139,248,0.10)", color: "#1D6FD0" }
+                    ? { borderColor: "rgba(214,255,0,0.55)", background: "rgba(214,255,0,0.10)", color: "#3F6212" }
                     : {}),
                 }}
               >
@@ -640,7 +640,7 @@ export default function LeaveRequestPage() {
                   cursor: loading ? "wait" : "pointer", fontFamily: "inherit", fontSize: 13,
                   fontWeight: 800, color: "#fff",
                   background: `linear-gradient(135deg,${T.blue},${T.blueDeep})`,
-                  boxShadow: "0 1px 2px rgba(47,139,248,0.12)",
+                  boxShadow: "0 1px 2px rgba(214,255,0,0.12)",
                   display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
                   transition: `transform .25s ${T.ease}, box-shadow .25s`, opacity: loading ? 0.7 : 1,
                 }}
@@ -760,7 +760,7 @@ export default function LeaveRequestPage() {
               style={{
                 background: T.blue, border: "none", color: "#fff", fontSize: 12, fontWeight: 600,
                 fontFamily: "inherit", borderRadius: 9999, padding: "8px 24px", cursor: "pointer",
-                boxShadow: "0 1px 2px rgba(47,139,248,0.12)",
+                boxShadow: "0 1px 2px rgba(214,255,0,0.12)",
               }}
             >
               Coba Lagi
@@ -805,7 +805,7 @@ export default function LeaveRequestPage() {
                 background: `linear-gradient(135deg,${T.blue},${T.blueDeep})`, color: "#fff",
                 border: "none", borderRadius: 9999, padding: "11px 22px",
                 fontSize: 12.5, fontWeight: 700, fontFamily: "inherit", cursor: "pointer",
-                boxShadow: "0 1px 2px rgba(47,139,248,0.12)",
+                boxShadow: "0 1px 2px rgba(214,255,0,0.12)",
               }}
             >
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round">
@@ -823,7 +823,7 @@ export default function LeaveRequestPage() {
                 ? fmtShort(r.start_date)
                 : fmtShort(r.start_date) + " - " + fmtShort(r.end_date);
               const d = new Date(r.start_date + "T00:00:00");
-              const iconBg = r.status === "approved" ? "#10B981" : r.status === "rejected" ? "#EF4444" : "#3B82F6";
+              const iconBg = r.status === "approved" ? "#10B981" : r.status === "rejected" ? "#EF4444" : "#65A800";
               return (
                 <div key={r.id} style={{ padding: "11px 4px", borderBottom: i < riwayatRows.length - 1 ? "1px solid #EEF2F8" : "none" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>

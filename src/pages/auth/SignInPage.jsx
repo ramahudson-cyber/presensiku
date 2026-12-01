@@ -434,7 +434,7 @@ export default function SignInPage() {
       <div
         className="relative flex flex-col items-center justify-center overflow-hidden flex-[35_1_0%] min-h-[200px] lg:flex-1 lg:min-h-0 lg:h-screen lg:px-12"
         style={{
-          background: "linear-gradient(160deg,#39C0DF 0%,#32ACFB 34%,#3F93FD 66%,#4A7CFB 100%)",
+          background: "linear-gradient(160deg,#4D7C0F 0%,#3F6212 34%,#65A800 66%,#2F4A0E 100%)",
         }}
       >
         <div className="absolute inset-0 pointer-events-none" style={{ backgroundImage: "radial-gradient(rgba(255,255,255,0.5) 1.2px, transparent 1.3px)", backgroundSize: "18px 18px", opacity: 0.45, maskImage: "radial-gradient(circle at 50% 45%, #000 25%, transparent 76%)", WebkitMaskImage: "radial-gradient(circle at 50% 45%, #000 25%, transparent 76%)" }} />
@@ -460,7 +460,7 @@ export default function SignInPage() {
           <g className="emp-pin-float">
             <circle cx="150" cy="96" r="25" fill="#fff" fillOpacity="0.16" stroke="#fff" strokeOpacity="0.55" strokeWidth="1.6" />
             <path d="M150 80c-6.1 0-11 4.7-11 10.5 0 7.3 11 17.5 11 17.5s11-10.2 11-17.5C161 84.7 156.1 80 150 80z" fill="#fff" />
-            <circle cx="150" cy="90.8" r="3.7" fill="#2F8BF8" />
+            <circle cx="150" cy="90.8" r="3.7" fill="#D6FF00" />
           </g>
         </svg>
         {/* Identitas — hanya desktop */}
@@ -580,7 +580,7 @@ export default function SignInPage() {
                           className="w-[18px] h-[18px] rounded-[6px] border transition-all duration-200"
                           style={
                             rememberMe
-                              ? { background: "#2F8BF8", borderColor: "#2F8BF8" }
+                              ? { background: "#D6FF00", borderColor: "#3F6212" }
                               : { background: "#FFFFFF", borderColor: "#CBD5E1" }
                           }
                         />
@@ -605,7 +605,7 @@ export default function SignInPage() {
                       type="button"
                       onClick={() => alert("Silahkan hubungi Admin untuk reset password.")}
                       className="text-xs font-bold transition-colors"
-                      style={{ color: "#2F8BF8" }}
+                      style={{ color: "#3F6212" }}
                     >
                       Lupa password?
                     </button>
@@ -627,7 +627,7 @@ export default function SignInPage() {
                           className="w-[18px] h-[18px] rounded-[6px] border transition-all duration-200"
                           style={
                             useBiometric
-                              ? { background: "#2F8BF8", borderColor: "#2F8BF8" }
+                              ? { background: "#D6FF00", borderColor: "#3F6212" }
                               : { background: "#FFFFFF", borderColor: "#CBD5E1" }
                           }
                         />
@@ -645,7 +645,7 @@ export default function SignInPage() {
                       </div>
                       <div>
                         <p className="text-sm font-medium leading-tight flex items-center gap-1.5" style={{ color: "#475569" }}>
-                          <ShieldCheck size={14} style={{ color: "#2F8BF8" }} />
+                          <ShieldCheck size={14} style={{ color: "#3F6212" }} />
                           Gunakan Sidik Jari
                         </p>
                       </div>
@@ -656,7 +656,7 @@ export default function SignInPage() {
 
                   <div
                     className="w-full py-3.5 sm:py-4 px-8 rounded-full text-pure-white font-bold text-sm flex items-center justify-center gap-2.5"
-                    style={{ background: "linear-gradient(135deg, #39C0DF 0%, #2F8BF8 55%, #4A7CFB 100%)", boxShadow: "0 1px 2px rgba(47,139,248,0.12)" }}
+                    style={{ background: "linear-gradient(135deg, #4D7C0F 0%, #3F6212 55%, #2F4A0E 100%)", boxShadow: "0 1px 2px rgba(214,255,0,0.12)" }}
                   >
                     <button
                       type="submit"
@@ -677,9 +677,9 @@ export default function SignInPage() {
                 </form>
                 <div
                   className="mt-4 p-3 rounded-[14px] flex items-start gap-2.5"
-                  style={{ background: "#EEF6FF", border: "1px solid rgba(47,139,248,0.16)" }}
+                  style={{ background: "#F7FFE0", border: "1px solid rgba(214,255,0,0.16)" }}
                 >
-                  <Smartphone size={13} className="shrink-0 mt-0.5" style={{ color: "#2F8BF8" }} />
+                  <Smartphone size={13} className="shrink-0 mt-0.5" style={{ color: "#3F6212" }} />
                   <span className="text-[10px] leading-relaxed" style={{ color: "#3A5A7A" }}>
                     Perangkat baru memerlukan verifikasi OTP via email dan persetujuan admin.
                   </span>
@@ -692,8 +692,8 @@ export default function SignInPage() {
               <>
                 <div className="text-center mb-6">
                   <div className="inline-flex items-center justify-center w-12 h-12 rounded-[16px] mb-4"
-                    style={{ background: "#EEF6FF", border: "1px solid rgba(47,139,248,0.16)" }}>
-                    <Mail size={20} style={{ color: "#2F8BF8" }} />
+                    style={{ background: "#F7FFE0", border: "1px solid rgba(214,255,0,0.16)" }}>
+                    <Mail size={20} style={{ color: "#3F6212" }} />
                   </div>
                   <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight" style={{ color: "#0F172A" }}>
                     Verifikasi OTP
@@ -730,7 +730,7 @@ export default function SignInPage() {
                     type="submit"
                     disabled={loading || otpCode.length !== 6}
                     className="w-full py-3.5 sm:py-4 px-8 rounded-full text-white font-bold text-sm flex items-center justify-center gap-2.5 disabled:opacity-40 transition-all"
-                    style={{ background: "linear-gradient(135deg, #39C0DF 0%, #2F8BF8 55%, #4A7CFB 100%)" }}
+                    style={{ background: "linear-gradient(135deg, #4D7C0F 0%, #3F6212 55%, #2F4A0E 100%)" }}
                   >
                     {loading ? (
                       <>
@@ -754,7 +754,7 @@ export default function SignInPage() {
                     onClick={handleResendOtp}
                     disabled={loading}
                     className="text-xs font-semibold flex items-center gap-1.5"
-                    style={{ color: "#2F8BF8" }}
+                    style={{ color: "#3F6212" }}
                   >
                     <RefreshCw size={12} /> Kirim ulang
                   </button>
@@ -767,8 +767,8 @@ export default function SignInPage() {
               <>
                 <div className="text-center mb-6">
                   <div className="inline-flex items-center justify-center w-12 h-12 rounded-[16px] mb-4"
-                    style={{ background: "#EEF6FF", border: "1px solid rgba(47,139,248,0.16)" }}>
-                    <Clock size={20} style={{ color: "#2F8BF8" }} />
+                    style={{ background: "#F7FFE0", border: "1px solid rgba(214,255,0,0.16)" }}>
+                    <Clock size={20} style={{ color: "#3F6212" }} />
                   </div>
                   <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight" style={{ color: "#0F172A" }}>
                     Menunggu Approval
@@ -777,7 +777,7 @@ export default function SignInPage() {
                 </div>
                 <div className="p-3.5 rounded-[14px] mb-4" style={{ background: "#FAFAFC", border: "1px solid rgba(31,41,55,0.08)" }}>
                   <p className="text-xs" style={{ color: "#475569" }}>
-                    Status: <span className="font-bold" style={{ color: "#2F8BF8" }}>Pending</span>
+                    Status: <span className="font-bold" style={{ color: "#3F6212" }}>Pending</span>
                   </p>
                   <p className="text-[10px] mt-1" style={{ color: "#94A3B8" }}>{deviceInfo?.deviceName}</p>
                 </div>
@@ -793,7 +793,7 @@ export default function SignInPage() {
                     onClick={checkApprovalStatus}
                     disabled={loading}
                     className="w-full py-3.5 sm:py-4 px-8 rounded-full text-white font-bold text-sm flex items-center justify-center gap-2.5 disabled:opacity-40"
-                    style={{ background: "linear-gradient(135deg, #39C0DF 0%, #2F8BF8 55%, #4A7CFB 100%)" }}
+                    style={{ background: "linear-gradient(135deg, #4D7C0F 0%, #3F6212 55%, #2F4A0E 100%)" }}
                   >
                     {loading ? (
                       <>
@@ -825,7 +825,7 @@ export default function SignInPage() {
             <span style={{ margin: "0 6px", opacity: 0.5 }}>·</span>
             <a
               href="#/cek-sesi"
-              style={{ color: "#2F8BF8", textDecoration: "none", fontWeight: 600 }}
+              style={{ color: "#3F6212", textDecoration: "none", fontWeight: 600 }}
             >
               Cek sesi
             </a>

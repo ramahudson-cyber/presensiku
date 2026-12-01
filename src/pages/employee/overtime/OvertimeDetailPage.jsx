@@ -14,7 +14,7 @@ import {
 
 const HERO = {
   approved: { bg: "rgba(16,185,129,0.08)", border: "rgba(16,185,129,0.25)", color: "#10B981" },
-  pending: { bg: OT.iconBg, border: "rgba(47,139,248,0.15)", color: OT.brand },
+  pending: { bg: OT.iconBg, border: "rgba(214,255,0,0.15)", color: OT.brand },
   rejected: { bg: "rgba(239,68,68,0.07)", border: "rgba(239,68,68,0.20)", color: "#EF4444" },
 };
 

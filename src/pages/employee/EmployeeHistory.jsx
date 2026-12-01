@@ -238,7 +238,7 @@ export default function EmployeeHistory() {
   };
 
   const COLORS = {
-    hadir:     { bg: "#2F8BF8", chip: "rgba(47,139,248,0.12)", text: "#2F8BF8", icon: "check" },
+    hadir:     { bg: "#D6FF00", chip: "rgba(214,255,0,0.12)", text: "#D6FF00", icon: "check" },
     terlambat: { bg: "#F59E0B", chip: "rgba(245,158,11,0.14)", text: "#D97706", icon: "clock" },
     izin:      { bg: "#F59E0B", chip: "rgba(245,158,11,0.14)", text: "#D97706", icon: "clock" },
     sakit:     { bg: "#10B981", chip: "rgba(16,185,129,0.14)", text: "#059669", icon: "check" },
@@ -246,7 +246,7 @@ export default function EmployeeHistory() {
   };
 
   const BAR_GRAD = {
-    hadir: "linear-gradient(180deg,#5FAEFF 0%,#2F8BF8 62%,#1F74E0 100%)",
+    hadir: "linear-gradient(180deg,#5FAEFF 0%,#D6FF00 62%,#B8E000 100%)",
     terlambat: "linear-gradient(180deg,#FCD77A 0%,#F59E0B 62%,#D97706 100%)",
     izin:  "linear-gradient(180deg,#C4B5FD 0%,#8B5CF6 62%,#7C3AED 100%)",
     sakit: "linear-gradient(180deg,#5EE0B0 0%,#10B981 62%,#059669 100%)",
@@ -265,7 +265,7 @@ export default function EmployeeHistory() {
   // "Hadir" sehingga keterlambatan tidak pernah terlihat di grafik.
   // pctHadir (tingkat kehadiran) tetap memakai totalHadir = hadir + terlambat.
   const cols = [
-    { key: "hadir", label: "Hadir", value: hadir, color: "#2F8BF8", icon: "check" },
+    { key: "hadir", label: "Hadir", value: hadir, color: "#3F6212", icon: "check" },
     { key: "terlambat", label: "Terlambat", value: terlambat, color: "#F59E0B", icon: "clock" },
     { key: "izin", label: "Izin", value: izin, color: "#8B5CF6", icon: "clock" },
     { key: "sakit", label: "Sakit", value: sakit, color: "#10B981", icon: "plus" },
@@ -290,7 +290,7 @@ export default function EmployeeHistory() {
         <header
           className="relative overflow-hidden"
           style={{
-            background: "linear-gradient(148deg, #2E76F6 0%, #2F8BF8 50%, #3F93FD 100%)",
+            background: "linear-gradient(148deg, #2E76F6 0%, #D6FF00 50%, #BCE600 100%)",
             paddingTop: "calc(env(safe-area-inset-top, 0px) + 12px)",
             paddingBottom: 46,
           }}
@@ -329,7 +329,7 @@ export default function EmployeeHistory() {
             <button type="button" onClick={() => setMonthPicker((v) => !v)}
               className="inline-flex items-center gap-2.5 pl-3.5 pr-3 py-2.5 rounded-full active:scale-[0.98] transition"
               style={{ background: "#fff", boxShadow: "0 1px 2px rgba(0,0,0,0.05)" }}>
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2F8BF8" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#3F6212" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="3" y="4" width="18" height="18" rx="3.4" />
                 <path d="M16 2v4M8 2v4M3 10h18" />
               </svg>
@@ -344,7 +344,7 @@ export default function EmployeeHistory() {
                 <p className="px-3.5 py-1 text-[9.5px] font-bold tracking-widest text-slate-400">Bulan ini</p>
                 <button type="button" onClick={goThisMonth}
                   className="w-full px-3.5 py-2 text-left text-[12.5px] font-semibold transition"
-                  style={{ color: "#2F8BF8" }}>
+                  style={{ color: "#3F6212" }}>
                   {MONTHS[nowParts.month - 1]} {nowParts.year}
                 </button>
                 <div className="my-1 h-px bg-slate-100" />
@@ -352,7 +352,7 @@ export default function EmployeeHistory() {
                   {MONTHS.map((nm, i) => (
                     <button key={nm} type="button" onClick={() => { setMonth(i); setMonthPicker(false); }}
                       className="w-full px-3.5 py-1.5 text-left text-[12px] hover:bg-slate-50 transition flex items-center justify-between"
-                      style={{ color: month === i ? "#2F8BF8" : "#475569", fontWeight: month === i ? 800 : 500 }}>
+                      style={{ color: month === i ? "#D6FF00" : "#475569", fontWeight: month === i ? 800 : 500 }}>
                       {nm}
                       <span className="flex items-center gap-1">
                         <span onClick={(e) => { e.stopPropagation(); setYear((y) => Math.max(2020, y - 1)); }} className="px-1.5 text-slate-400">‹</span>
@@ -420,7 +420,7 @@ export default function EmployeeHistory() {
                 </svg>
               </div>
               <p className="text-xs text-red-600 font-medium">{fetchError}</p>
-              <button onClick={fetchData} className="mt-4 px-6 py-2 rounded-full text-white text-xs font-semibold" style={{ background: "#2F8BF8" }}>
+              <button onClick={fetchData} className="mt-4 px-6 py-2 rounded-full text-[#0F172A] text-xs font-semibold" style={{ background: "#D6FF00" }}>
                 Coba Lagi
               </button>
             </div>
@@ -507,8 +507,8 @@ export default function EmployeeHistory() {
                 </div>
 
                 <div className="mt-3.5 pt-3 flex items-center gap-2 border-t" style={{ borderColor: "#EDF1F7" }}>
-                  <span className="w-5 h-5 rounded-[7px] flex items-center justify-center shrink-0" style={{ background: "#EEF6FF" }}>
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#2F8BF8" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2" /></svg>
+                  <span className="w-5 h-5 rounded-[7px] flex items-center justify-center shrink-0" style={{ background: "#F7FFE0" }}>
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#3F6212" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2" /></svg>
                   </span>
                   <p className="m-0 text-[10px] font-semibold leading-relaxed" style={{ color: "#64748B" }}>
                     Kehadiran dihitung dari hari kerja yang tercatat pada bulan berjalan.
@@ -526,14 +526,14 @@ export default function EmployeeHistory() {
                   {/* Ikon di atas teks supaya judul tidak terpotong di layar sempit */}
                   <div className="rounded-[16px] px-3 py-3" style={{ background: "#EDF4FF" }}>
                     <span className="w-9 h-9 rounded-full flex items-center justify-center"
-                      style={{ background: "#D8E7FF", color: "#2F8BF8" }}>
+                      style={{ background: "#D8E7FF", color: "#3F6212" }}>
                       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
                         <circle cx="12" cy="13.5" r="7.5" /><path d="M12 10v3.5l2.3 1.4M9.5 2h5M12 2v2.5" />
                       </svg>
                     </span>
                     <p className="text-[11.5px] font-extrabold text-slate-900 mt-2.5 truncate">Tepat Waktu</p>
                     <p className="text-[10px] text-slate-500 truncate mt-0.5">{hadir} dari {totalHadir} Kehadiran</p>
-                    <p className="text-[12px] font-extrabold leading-tight mt-1" style={{ color: "#2F8BF8" }}>{onTimePct}%</p>
+                    <p className="text-[12px] font-extrabold leading-tight mt-1" style={{ color: "#3F6212" }}>{onTimePct}%</p>
                   </div>
 
                   <div className="rounded-[16px] px-3 py-3" style={{ background: "#F2EEFF" }}>
@@ -553,7 +553,7 @@ export default function EmployeeHistory() {
               <div className="mt-6">
                 <div className="flex items-center justify-between mb-2.5">
                   <h3 className="text-[14px] font-extrabold text-slate-900 tracking-tight">Riwayat Absensi Terbaru</h3>
-                  <Link to="/employee/history/all" className="inline-flex items-center gap-0.5 text-[12px] font-bold shrink-0" style={{ color: "#2F8BF8" }}>
+                  <Link to="/employee/history/all" className="inline-flex items-center gap-0.5 text-[12px] font-bold shrink-0" style={{ color: "#3F6212" }}>
                     Lihat Semua
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M9 5l7 7-7 7" />

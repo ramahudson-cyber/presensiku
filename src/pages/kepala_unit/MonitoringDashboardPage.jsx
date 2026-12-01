@@ -13,9 +13,9 @@ import {
   Sun, Moon, LogOut, Sunset, CloudSun,
 } from "lucide-react";
 
-function StatCard({ title, value, subtitle, icon: Icon, accent = "from-[#2F8BF8] to-[#4A7CFB]", loading }) {
+function StatCard({ title, value, subtitle, icon: Icon, accent = "from-[#D6FF00] to-[#A3CC00]", loading }) {
   return (
-    <div className="p-4 sm:p-5 md:p-6 bg-white border border-slate-200/70 rounded-2xl shadow-[0_2px_4px_rgba(15,23,42,0.06)] hover:scale-[1.02] hover:border-[#2F8BF8]/30 transition-all duration-300">
+    <div className="p-4 sm:p-5 md:p-6 bg-white border border-slate-200/70 rounded-2xl shadow-[0_2px_4px_rgba(15,23,42,0.06)] hover:scale-[1.02] hover:border-[#D9F99D]/30 transition-all duration-300">
       <div className="flex items-start justify-between gap-2 md:gap-3">
         <div className="min-w-0">
           <p className="text-[10px] sm:text-xs text-slate-500 uppercase tracking-wider truncate">{title}</p>
@@ -39,7 +39,7 @@ function AttendanceBadge({ status }) {
     hadir:  { bg: "rgba(16,185,129,0.12)", text: "#059669", border: "rgba(16,185,129,0.25)" },
     izin:   { bg: "rgba(251,191,36,0.12)", text: "#b45309", border: "rgba(251,191,36,0.3)" },
     sakit:  { bg: "rgba(251,113,133,0.12)", text: "#e11d48", border: "rgba(251,113,133,0.25)" },
-    cuti:   { bg: "rgba(14,165,233,0.12)", text: "#0284c7", border: "rgba(14,165,233,0.25)" },
+    cuti:   { bg: "rgba(14,165,233,0.12)", text: "#65A800", border: "rgba(14,165,233,0.25)" },
     alpha:  { bg: "rgba(244,63,94,0.12)", text: "#e11d48", border: "rgba(244,63,94,0.25)" },
     terlambat: { bg: "rgba(251,146,60,0.12)", text: "#ea580c", border: "rgba(251,146,60,0.3)" },
   };
@@ -261,7 +261,7 @@ export default function KepalaUnitDashboard() {
     <div className="flex-1">
       <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
       {/* ===== HERO — violet gradient, DESIGN.md ===== */}
-      <div className="hero-card-bg bg-gradient-to-r from-[#39C0DF] via-[#2F8BF8] to-[#4A7CFB] px-4 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-5 rounded-b-[32px]">
+      <div className="hero-card-bg bg-gradient-to-r from-[#E8FF66] via-[#D6FF00] to-[#A3CC00] px-4 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-5 rounded-b-[32px]">
         {/* Top Row: Clock + Date + Shift Badge | Action Icons */}
         <div className="flex justify-between items-start mb-4">
           <div>
@@ -306,7 +306,7 @@ export default function KepalaUnitDashboard() {
               className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/15 flex items-center justify-center hover:bg-white/25 transition-colors"
             >
               <Bell size={17} className="text-white/80" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-white rounded-full ring-2 ring-[#4A7CFB]"></span>
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-white rounded-full ring-2 ring-[#BCE600]"></span>
             </button>
             <button
               onClick={handleLogout}
@@ -390,8 +390,8 @@ export default function KepalaUnitDashboard() {
           <div className="p-4 sm:p-5 md:p-6 bg-white border border-slate-200/70 rounded-2xl shadow-[0_2px_4px_rgba(15,23,42,0.06)]">
             <div className="flex items-center justify-between mb-3 md:mb-4">
               <h2 className="text-sm sm:text-base md:text-lg font-bold text-slate-900">Pengumuman</h2>
-              <div className="p-1.5 rounded-lg bg-[#EEF6FF]">
-                <Bell size={16} className="text-[#2F8BF8]" />
+              <div className="p-1.5 rounded-lg bg-[#F7FFE0]">
+                <Bell size={16} className="text-[#3F6212]" />
               </div>
             </div>
             {loading ? (

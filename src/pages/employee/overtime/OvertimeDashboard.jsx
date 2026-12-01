@@ -170,7 +170,7 @@ export default function OvertimeDashboard() {
       <header
         className="relative overflow-hidden"
         style={{
-          background: "linear-gradient(160deg, #39C0DF 0%, #32ACFB 30%, #3F93FD 62%, #4A7CFB 100%)",
+          background: "linear-gradient(160deg, #E8FF66 0%, #D6FF00 30%, #BCE600 62%, #A3CC00 100%)",
           paddingTop: "calc(env(safe-area-inset-top, 0px) + 16px)",
           paddingBottom: 44,
         }}
@@ -212,10 +212,10 @@ export default function OvertimeDashboard() {
             style={{ right: -2, bottom: 10 }} aria-hidden="true">
             <circle cx="38" cy="40" r="27" fill="rgba(255,255,255,0.18)" />
             <circle cx="38" cy="40" r="21" fill="#FFFFFF" />
-            <path d="M38 29v11l7 4" stroke="#2F8BF8" strokeWidth="3" strokeLinecap="round" />
-            <rect x="66" y="46" width="38" height="26" rx="6" fill="#1E5FB8" />
-            <path d="M77 46v-5a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v5" stroke="#1E5FB8" strokeWidth="4" />
-            <path d="M66 57h38" stroke="#2F8BF8" strokeWidth="2" opacity="0.55" />
+            <path d="M38 29v11l7 4" stroke="#3F6212" strokeWidth="3" strokeLinecap="round" />
+            <rect x="66" y="46" width="38" height="26" rx="6" fill="#65A800" />
+            <path d="M77 46v-5a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v5" stroke="#3F6212" strokeWidth="4" />
+            <path d="M66 57h38" stroke="#3F6212" strokeWidth="2" opacity="0.55" />
             <path d="M108 78h18l-2.5 12h-13z" fill="#8FE9CC" />
             <path d="M117 78c0-7 3-11 8-13" stroke="#8FE9CC" strokeWidth="2.6" strokeLinecap="round" />
             <ellipse cx="123" cy="65" rx="5.5" ry="3.6" transform="rotate(-25 123 65)" fill="#8FE9CC" />
@@ -253,13 +253,13 @@ export default function OvertimeDashboard() {
             {summary.pendingCount > 0 && (
               <div style={{
                 marginTop: 12, padding: "10px 12px", borderRadius: 12,
-                background: "rgba(59,130,246,0.08)", border: "1px solid rgba(59,130,246,0.26)",
+                background: "rgba(101,168,0,0.08)", border: "1px solid rgba(101,168,0,0.26)",
                 display: "flex", gap: 9, alignItems: "flex-start",
               }}>
-                <span style={{ flex: "none", marginTop: 1, color: "#1D4ED8" }}>
+                <span style={{ flex: "none", marginTop: 1, color: "#3F6212" }}>
                   <Icon.clock size={14} sw={2.4} />
                 </span>
-                <span style={{ fontSize: 11.5, lineHeight: 1.55, color: "#1E40AF", fontWeight: 600 }}>
+                <span style={{ fontSize: 11.5, lineHeight: 1.55, color: "#3F6212", fontWeight: 600 }}>
                   <b>{summary.pendingCount} lembur</b> ({rupiah(summary.pendingPay)}) belum jatuh tempo.
                   Absen masuk &amp; pulang pada tanggal lembur agar nominalnya masuk slip gaji.
                 </span>
@@ -334,7 +334,7 @@ export default function OvertimeDashboard() {
               className="w-full flex items-center justify-center gap-2 active:scale-[0.99] transition"
               style={{
                 marginTop: 16, height: 48, borderRadius: 16, border: "none",
-                background: "linear-gradient(135deg, #2F8BF8, #1F74E0)", color: "#fff",
+                background: "linear-gradient(135deg, #D6FF00, #B8E000)", color: "#fff",
                 fontSize: 16, fontWeight: 700, cursor: "pointer", boxShadow: OT.shadow,
               }}>
               <Icon.send size={17} />
@@ -375,8 +375,8 @@ export default function OvertimeDashboard() {
                       background: payable ? "#10B981"
                         : partial ? "#F59E0B"
                         : awaiting ? "#EF4444"
-                        : upcoming ? "#3B82F6"
-                        : r.status === "rejected" ? "#EF4444" : "#3B82F6",
+                        : upcoming ? "#65A800"
+                        : r.status === "rejected" ? "#EF4444" : "#65A800",
                       color: "#fff",
                     }}>
                       {payable ? <Icon.check size={16} sw={3} />
@@ -390,7 +390,7 @@ export default function OvertimeDashboard() {
                       <span className="block truncate" style={{ fontSize: 13, fontWeight: 700, color: OT.text }}>
                         {r.reason?.trim() ? r.reason.trim() : "Pengajuan lembur"}
                       </span>
-                      <span className="block truncate" style={{ fontSize: 11, color: (awaiting || partial) ? "#B45309" : upcoming ? "#1D4ED8" : OT.textSec, marginTop: 2, fontWeight: (awaiting || partial || upcoming) ? 700 : 400 }}>
+                      <span className="block truncate" style={{ fontSize: 11, color: (awaiting || partial) ? "#B45309" : upcoming ? "#65A800" : OT.textSec, marginTop: 2, fontWeight: (awaiting || partial || upcoming) ? 700 : 400 }}>
                         {fmtDate(r.date)} • {r.start_time} - {r.end_time}
                         {awaiting ? " — tidak hadir, tidak dibayar"
                           : partial ? " — tidak absen pulang, uang lembur hangus"

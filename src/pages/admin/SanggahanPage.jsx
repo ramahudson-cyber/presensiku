@@ -324,8 +324,8 @@ export default function SanggahanPage() {
       <div className="flex justify-end">
         <button
           onClick={openCreateModal}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold text-white shadow-lg transition-all active:scale-[0.98]"
-          style={{ background: 'linear-gradient(135deg, #2F8BF8, #1F74E0)' }}
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold text-[#0F172A] shadow-lg transition-all active:scale-[0.98]"
+          style={{ background: 'linear-gradient(135deg, #D6FF00, #B8E000)' }}
         >
           <UserPlus size={13} /> Koreksi Pegawai
         </button>

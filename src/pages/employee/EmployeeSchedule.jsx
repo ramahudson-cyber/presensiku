@@ -15,12 +15,12 @@ const T = {
   text: "#0F172A",
   textSec: "#475569",
   textMuted: "#94A3B8",
-  iconBg: "#EEF6FF",
+  iconBg: "#F7FFE0",
 };
 
 // Warna titik kalender per shift (satu aksen per shift)
 const SHIFT_COLORS = {
-  PG: "#10B981", SR: "#F59E0B", SI: "#3B82F6", ML: "#8B5CF6",
+  PG: "#10B981", SR: "#F59E0B", SI: "#65A800", ML: "#8B5CF6",
 };
 const NEUTRAL_COLOR = "#94A3B8";
 const colorFor = (code) => SHIFT_COLORS[code] || NEUTRAL_COLOR;
@@ -434,7 +434,7 @@ export default function EmployeeSchedule() {
 
   return (
     <div className="min-h-screen w-full font-sans absolute top-0 left-0 right-0 pb-24 overflow-hidden"
-      style={{ background: "linear-gradient(168deg, #1B54DE 0%, #2F8BF8 58%, #1F74E0 100%)", color: "#fff" }}>
+      style={{ background: "linear-gradient(168deg, #65A800 0%, #D6FF00 58%, #B8E000 100%)", color: "#fff" }}>
       <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
 
       {/* ── TOPBAR — kembali tanpa background, judul di tengah ── */}
@@ -490,7 +490,7 @@ export default function EmployeeSchedule() {
                       data-key={key}
                       onClick={(e) => openPopup(key, e.currentTarget)}
                       className={`relative w-full max-w-[44px] h-full flex flex-col items-center justify-center rounded-full border-none transition-all duration-150
-                        ${!shiftColor && !isSel ? "bg-transparent hover:bg-[#EEF6FF]" : ""}`}
+                        ${!shiftColor && !isSel ? "bg-transparent hover:bg-[#F7FFE0]" : ""}`}
                       style={{
                         background: shiftColor || undefined,
                         boxShadow: isSel
@@ -501,7 +501,7 @@ export default function EmployeeSchedule() {
                       }}>
                       <span className="text-[13.5px] leading-none"
                         style={{
-                          color: shiftColor ? "#fff" : isSel ? "#0F172A" : isToday ? "#1F74E0" : T.textSec,
+                          color: shiftColor ? "#fff" : isSel ? "#0F172A" : isToday ? "#B8E000" : T.textSec,
                           fontWeight: isSel || isToday || shiftColor ? 800 : 700,
                         }}>
                         {day}
@@ -534,7 +534,7 @@ export default function EmployeeSchedule() {
             <div className="flex items-center gap-2 mt-1">
               {(todayShift || todayOt?.length) && (
                 <span className="w-3 h-3 rounded-full flex-none"
-                  style={{ background: todayShift ? colorFor(todayShift.shift_code) : "#1F74E0" }} />
+                  style={{ background: todayShift ? colorFor(todayShift.shift_code) : "#B8E000" }} />
               )}
               <span className="text-[14px] font-extrabold truncate"
                 style={{ color: "#fff", letterSpacing: "-0.01em" }}>
@@ -574,7 +574,7 @@ export default function EmployeeSchedule() {
                     Shift {s.name}
                   </span>
                   <span className="flex-none text-[9.5px] font-extrabold rounded-full px-2 py-0.5"
-                    style={{ color: "#1F74E0", background: T.iconBg }}>
+                    style={{ color: "#4D7C0F", background: T.iconBg }}>
                     {stats[s.code] || 0} hari
                   </span>
                   <span className="flex-none text-[10px] font-bold" style={{ color: "#64748B" }}>
@@ -590,7 +590,7 @@ export default function EmployeeSchedule() {
 
       {loading && (
         <div className="fixed inset-0 z-40 overflow-y-auto"
-          style={{ background: "linear-gradient(168deg, #1B54DE 0%, #2F8BF8 58%, #1F74E0 100%)" }}>
+          style={{ background: "linear-gradient(168deg, #65A800 0%, #D6FF00 58%, #B8E000 100%)" }}>
           <div className="mx-auto max-w-md px-4" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 18px)" }}>
             <div className="flex items-center justify-between">
               <Skeleton dark width={36} height={36} radius={999} />
@@ -663,7 +663,7 @@ export default function EmployeeSchedule() {
                 </p>
                 <div className="flex items-center gap-1.5 mt-1">
                   <span className="w-2.5 h-2.5 rounded-full flex-none"
-                    style={{ background: popSched ? colorFor(popSched.shift_code) : (popOt?.length ? "#1F74E0" : "#CBD5E1") }} />
+                    style={{ background: popSched ? colorFor(popSched.shift_code) : (popOt?.length ? "#B8E000" : "#CBD5E1") }} />
                   <b className="text-[13px] font-extrabold truncate"
                     style={{ color: T.text, letterSpacing: "-0.01em" }}>
                     {popSched && popShiftName ? `Shift ${popShiftName}` : popOt?.length ? "Lembur" : "Tidak ada jadwal"}
@@ -672,7 +672,7 @@ export default function EmployeeSchedule() {
                 {popSched && popShiftName && (
                   <div className="flex items-center gap-1.5 mt-2 rounded-[10px] px-2 py-1.5"
                     style={{ background: "#F1F6FF" }}>
-                    <Clock size={13} style={{ color: "#1F74E0" }} />
+                    <Clock size={13} style={{ color: "#4D7C0F" }} />
                     <span className="text-[10.5px] font-bold" style={{ color: "#1E3A8A" }}>
                       {popJam ? popJam.trim() : `Sesuai pengaturan instansi`}
                     </span>
@@ -683,7 +683,7 @@ export default function EmployeeSchedule() {
                   return (
                     <div key={i} className="flex items-center gap-1.5 mt-2 rounded-[10px] px-2 py-1.5"
                       style={{ background: "#F1F6FF" }}>
-                      <Clock size={13} style={{ color: "#1F74E0" }} />
+                      <Clock size={13} style={{ color: "#4D7C0F" }} />
                       <span className="text-[10.5px] font-bold" style={{ color: "#1E3A8A" }}>
                         {jamOt ? `Lembur ${jamOt.trim()}` : "Lembur"}
                       </span>

@@ -92,7 +92,7 @@ export default function OvertimeFormPage() {
             background: OT.iconBg, borderRadius: 14, padding: "12px 14px",
           }}>
             <Icon.info style={{ flexShrink: 0, marginTop: 1 }} />
-            <p style={{ fontSize: 12, lineHeight: 1.5, color: "#1D4ED8", fontWeight: 600 }}>
+            <p style={{ fontSize: 12, lineHeight: 1.5, color: "#3F6212", fontWeight: 600 }}>
               Pengajuan lembur akan diproses oleh atasan sesuai ketentuan yang berlaku.
             </p>
           </div>
@@ -168,7 +168,7 @@ export default function OvertimeFormPage() {
             className="w-full flex items-center justify-center gap-2 active:scale-[0.99] transition"
             style={{
               marginTop: 18, height: 48, borderRadius: 16, border: "none",
-              background: "linear-gradient(135deg, #2F8BF8, #1F74E0)", color: "#fff",
+              background: "linear-gradient(135deg, #D6FF00, #B8E000)", color: "#fff",
               fontSize: 16, fontWeight: 700, boxShadow: OT.shadow,
               cursor: saving ? "wait" : "pointer", opacity: saving ? 0.7 : 1,
             }}>

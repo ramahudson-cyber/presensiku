@@ -143,8 +143,8 @@ function LeaveItemCard({ item, profile, onApprove, onRejectClick, processing, on
               display: "inline-flex", alignItems: "center", gap: 8,
               padding: "9px 16px", borderRadius: 9999, cursor: "pointer",
               fontFamily: "inherit", fontSize: 12.5, fontWeight: 700,
-              color: "#1d4ed8", background: "rgba(47,139,248,0.08)",
-              border: "1px solid rgba(47,139,248,0.24)",
+              color: "#3F6212", background: "rgba(214,255,0,0.08)",
+              border: "1px solid rgba(214,255,0,0.24)",
               transition: "background .2s",
             }}
           >
@@ -616,7 +616,7 @@ function AttachmentPreview({ url, type }) {
           rel="noopener noreferrer"
           style={{
             display: "inline-block", marginTop: 12, fontSize: 12.5, fontWeight: 700,
-            color: "#1d4ed8", textDecoration: "none",
+            color: "#3F6212", textDecoration: "none",
           }}
         >
           Buka ukuran penuh

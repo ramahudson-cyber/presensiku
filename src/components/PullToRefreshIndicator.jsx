@@ -21,11 +21,11 @@ export default function PullToRefreshIndicator({ pullDistance, isRefreshing }) {
     >
       <div className="w-10 h-10 rounded-full bg-white shadow-lg border border-gray-100 flex items-center justify-center">
         {isRefreshing ? (
-          <Loader2 size={18} className="animate-spin text-[#2F8BF8]" />
+          <Loader2 size={18} className="animate-spin text-[#3F6212]" />
         ) : (
           <ArrowDown
             size={18}
-            className="text-[#2F8BF8]"
+            className="text-[#3F6212]"
             style={{ transform: `rotate(${Math.min(pullDistance / 55, 1) * 180}deg)` }}
           />
         )}

@@ -2,10 +2,10 @@
     xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="bg" x1="0%" y1="0%" x2="70%" y2="100%">
-      <stop offset="0%" stop-color="#39C0DF"/>
-      <stop offset="30%" stop-color="#32ACFB"/>
-      <stop offset="62%" stop-color="#3F93FD"/>
-      <stop offset="100%" stop-color="#4A7CFB"/>
+      <stop offset="0%" stop-color="#3F6212"/>
+      <stop offset="30%" stop-color="#3F6212"/>
+      <stop offset="62%" stop-color="#4D7C0F"/>
+      <stop offset="100%" stop-color="#4D7C0F"/>
     </linearGradient>
   </defs>
   <rect width="512" height="512" rx="113" fill="url(#bg)"/>
