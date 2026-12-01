@@ -154,6 +154,28 @@ export function AuthProvider({ children }) {
     }
   }, [applySession]);
 
+  // Fallback offline: dipakai initializeAuth DAN handler SIGNED_OUT.
+  // Menulis sesi + user tanpa lewat guard `applyingSession` (guard itu untuk
+  // mencegah dua pemuatan profil bersamaan, bukan untuk memblokir pemulihan).
+  // Profil diambil dari cache; bila tidak ada, sesi tetap dipasang supaya
+  // ProtectedRoute menampilkan layar "memuat profil" alih-alih melempar ke login.
+  const applyOfflineSession = useCallback(async (stored) => {
+    if (!stored?.user) return false;
+    setSession(stored);
+    const cached = getProfileCache(stored.user.id);
+    if (cached) {
+      setProfileError(null);
+      setUser(cached);
+    } else {
+      // Belum pernah sukses memuat profil di perangkat ini: tetap masuk dengan
+      // data user dari token. Halaman yang butuh profil lengkap akan memuat
+      // ulang sendiri saat sinyal kembali.
+      setUser(stored.user);
+    }
+    setLoading(false);
+    return true;
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
 
@@ -169,10 +191,7 @@ export function AuthProvider({ children }) {
         // dan absen offline tetap bisa dipakai.
         if (!session) {
           const offlineSession = readStoredSession();
-          if (offlineSession) {
-            await applySession(offlineSession, false);
-            return;
-          }
+          if (offlineSession && await applyOfflineSession(offlineSession)) return;
         }
 
         await applySession(session, false);
@@ -181,10 +200,7 @@ export function AuthProvider({ children }) {
         // getSession() bisa reject saat offline — coba storage sebelum menyerah.
         if (!cancelled) {
           const offlineSession = readStoredSession();
-          if (offlineSession) {
-            await applySession(offlineSession, false);
-            return;
-          }
+          if (offlineSession && await applyOfflineSession(offlineSession)) return;
           setLoading(false);
         }
       }
@@ -202,7 +218,7 @@ export function AuthProvider({ children }) {
         // pegawai ke login — biarkan sesi lokal dipakai sampai sinyal kembali.
         const offlineSession = navigator.onLine === false ? readStoredSession() : null;
         if (offlineSession) {
-          applySession(offlineSession, true);
+          applyOfflineSession(offlineSession);
           return;
         }
         setSession(null);
