@@ -94,7 +94,7 @@ const PREMIUM_STYLES = `
     font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     /* Palet biru dari desain referensi: turquoise → biru → ungu-biru.
        Hanya warna yang berubah; struktur, ukuran, jarak, dan animasi tetap. */
-    background: #3F6212;
+    background: linear-gradient(160deg, #39C0DF 0%, #32ACFB 32%, #3F93FD 62%, #4A7CFB 100%);
     -webkit-font-smoothing: antialiased;
   }
   .premium-frame::before {
@@ -102,14 +102,14 @@ const PREMIUM_STYLES = `
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: transparent;
+    background: radial-gradient(circle farthest-side at 50% -20%, rgba(255,255,255,0.14), rgba(255,255,255,0) 62%);
   }
   .premium-frame::after {
     content: "";
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: transparent;
+    background: radial-gradient(circle farthest-side at 50% 115%, rgba(6,24,48,0.5), rgba(6,24,48,0) 60%);
   }
 
   .orb {
@@ -166,7 +166,7 @@ const PREMIUM_STYLES = `
     position: absolute;
     inset: 10%;
     border-radius: 50%;
-    background: rgba(255,255,255,0.18);
+    background: radial-gradient(circle, rgba(255,255,255,0.30), rgba(255,255,255,0) 66%);
     filter: blur(24px);
     animation: glowPulse 5s cubic-bezier(0.32,0.72,0,1) 2.4s infinite alternate;
     will-change: transform, opacity;
@@ -293,9 +293,9 @@ const PREMIUM_STYLES = `
     width: 42px;
     height: 42px;
     border-radius: 50%;
-    background: #3F6212;
+    background: linear-gradient(135deg, #54E2D4 0%, #2F8BF8 100%);
     color: #fff;
-    box-shadow: 0 1px 2px rgba(214,255,0,0.15);
+    box-shadow: 0 1px 2px rgba(47,139,248,0.15);
     transition: transform 0.45s cubic-bezier(0.32,0.72,0,1);
   }
   .btn:hover .ico { transform: translateX(3px); }

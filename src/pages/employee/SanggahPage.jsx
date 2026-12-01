@@ -12,11 +12,11 @@ import usePullToRefresh from "../../hooks/usePullToRefresh";
 import PullToRefreshIndicator from "../../components/PullToRefreshIndicator";
 import Skeleton from "../../components/Skeleton";
 
-// Token light-mode per DESIGN.md (biru #D6FF00, bg #F4F2FB, kartu putih)
+// Token light-mode per DESIGN.md (biru #2F8BF8, bg #F4F2FB, kartu putih)
 const T = {
-  blue: '#D6FF00', blueDeep: '#B8E000',
+  blue: '#2F8BF8', blueDeep: '#1F74E0',
   bg: '#F4F2FB', surface: '#FFFFFF', border: 'rgba(31,41,55,0.08)', div: '#F1F5F9',
-  text: '#0F172A', textSec: '#475569', textMuted: '#94A3B8', iconBg: '#F7FFE0',
+  text: '#0F172A', textSec: '#475569', textMuted: '#94A3B8', iconBg: '#EEF6FF',
   shadow: '0 2px 4px rgba(0,0,0,0.04)',
 };
 
@@ -61,7 +61,7 @@ const RIWAYAT_ICONS = {
 // Badge status kartu riwayat (persis preview)
 const R_STATUS = {
   pending: {
-    label: "Diproses", bg: "rgba(214,255,0,0.12)", color: "#3F6212",
+    label: "Diproses", bg: "rgba(47,139,248,0.12)", color: "#1D6FD0",
     icon: <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>,
   },
   approved: {
@@ -131,7 +131,7 @@ const attachmentFileName = (url) => {
 const BADGE_STYLE = {
   alpha: { bg: "rgba(239,68,68,0.10)", color: "#DC2626" },
   terlambat: { bg: "rgba(245,158,11,0.14)", color: "#B45309" },
-  tanpa_pulang: { bg: "rgba(214,255,0,0.12)", color: "#3F6212" },
+  tanpa_pulang: { bg: "rgba(47,139,248,0.12)", color: "#1D6FD0" },
 };
 
 // Header section: chip ikon biru + judul (pola DESIGN.md, sentence case)
@@ -418,10 +418,10 @@ export default function SanggahPage() {
       {/* ── TOPBAR: tinggi & gaya persis halaman Izin & Sakit ── */}
       <header
         style={{
-          position: "sticky", top: 0, zIndex: 20, background: "#D6FF00",
+          position: "sticky", top: 0, zIndex: 20, background: "#2F8BF8",
           padding: "calc(env(safe-area-inset-top) + 10px) 16px 12px",
           display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10,
-          boxShadow: "0 1px 2px rgba(214,255,0,0.12)",
+          boxShadow: "0 1px 2px rgba(47,139,248,0.12)",
         }}
       >
         <button
@@ -454,7 +454,7 @@ export default function SanggahPage() {
               type="button" onClick={toggleView} aria-label="Riwayat"
               className="flex items-center gap-1.5 rounded-full transition-all duration-200 active:scale-95"
               style={{
-                background: T.iconBg, border: "1px solid rgba(214,255,0,0.18)",
+                background: T.iconBg, border: "1px solid rgba(47,139,248,0.18)",
                 borderRadius: 999, padding: "7px 13px", cursor: "pointer", fontFamily: "inherit",
                 fontSize: 10.5, fontWeight: 800, color: T.blueDeep,
               }}
@@ -473,7 +473,7 @@ export default function SanggahPage() {
                 <rect x="41" y="28" width="30" height="5" rx="2.5" fill="#DCEDFB" />
                 <rect x="41" y="37" width="24" height="5" rx="2.5" fill="#DCEDFB" />
                 <rect x="41" y="46" width="28" height="5" rx="2.5" fill="#DCEDFB" />
-                <circle cx="78" cy="52" r="13" fill="#D6FF00" stroke="#fff" strokeWidth="2.4" />
+                <circle cx="78" cy="52" r="13" fill="#2F8BF8" stroke="#fff" strokeWidth="2.4" />
                 <path d="M72 52h4.5l2.5-4 3 8 2.5-4h4" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
               <b className="block text-[14px] font-extrabold mt-3.5" style={{ color: T.text }}>Semua absensi sudah sesuai</b>
@@ -526,7 +526,7 @@ export default function SanggahPage() {
                       {!hasPending && (
                         <button type="button" onClick={() => openSheet(item)}
                           className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[11px] font-extrabold text-white transition-all duration-200 active:scale-[0.97]"
-                          style={{ background: "#D6FF00", color: "#0F172A" }}>
+                          style={{ background: "linear-gradient(135deg, #2F8BF8, #1F74E0)" }}>
                           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
                           Koreksi
                         </button>
@@ -593,7 +593,7 @@ export default function SanggahPage() {
                       border: `1px solid ${on ? T.blue : T.border}`,
                       background: on ? T.blue : T.surface,
                       color: on ? "#FFFFFF" : T.textSec,
-                      boxShadow: on ? "0 1px 2px rgba(214,255,0,0.12)" : "none",
+                      boxShadow: on ? "0 1px 2px rgba(47,139,248,0.12)" : "none",
                     }}
                   >
                     {f.label}
@@ -636,7 +636,7 @@ export default function SanggahPage() {
                 <rect x="41" y="28" width="30" height="5" rx="2.5" fill="#DCEDFB" />
                 <rect x="41" y="37" width="24" height="5" rx="2.5" fill="#DCEDFB" />
                 <rect x="41" y="46" width="28" height="5" rx="2.5" fill="#DCEDFB" />
-                <circle cx="78" cy="52" r="13" fill="#D6FF00" stroke="#fff" strokeWidth="2.4" />
+                <circle cx="78" cy="52" r="13" fill="#2F8BF8" stroke="#fff" strokeWidth="2.4" />
                 <path d="M72 52h4.5l2.5-4 3 8 2.5-4h4" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
               <b className="block text-[14px] font-extrabold mt-3.5" style={{ color: T.text }}>
@@ -730,7 +730,7 @@ export default function SanggahPage() {
                             type="button" onClick={() => openEdit(s)}
                             aria-label="Edit koreksi"
                             className="shrink-0 text-[10px] font-bold rounded-full px-2.5 py-1 transition-colors duration-200"
-                            style={{ fontFamily: "inherit", cursor: "pointer", background: "rgba(214,255,0,0.07)", border: "1px solid rgba(214,255,0,0.25)", color: T.blueDeep }}
+                            style={{ fontFamily: "inherit", cursor: "pointer", background: "rgba(47,139,248,0.07)", border: "1px solid rgba(47,139,248,0.25)", color: T.blueDeep }}
                           >
                             Edit
                           </button>
@@ -823,8 +823,8 @@ export default function SanggahPage() {
                       className="flex items-center gap-2.5 rounded-[16px] px-3 py-3 text-left transition-all duration-200 active:scale-[0.98]"
                       style={{
                         fontFamily: "inherit", cursor: "pointer",
-                        border: `1.5px solid ${jenis === o.key ? "rgba(214,255,0,0.55)" : T.border}`,
-                        background: jenis === o.key ? "rgba(214,255,0,0.07)" : T.surface,
+                        border: `1.5px solid ${jenis === o.key ? "rgba(47,139,248,0.55)" : T.border}`,
+                        background: jenis === o.key ? "rgba(47,139,248,0.07)" : T.surface,
                         boxShadow: T.shadow, color: jenis === o.key ? T.blueDeep : T.text,
                       }}>
                       <span className="w-[30px] h-[30px] flex-none rounded-[10px] flex items-center justify-center shrink-0" style={{ background: T.iconBg, color: T.blue }}>
@@ -839,7 +839,7 @@ export default function SanggahPage() {
               {/* Alasan Koreksi */}
               <div className="mb-5">
                 <SecHead title="Alasan Koreksi" />
-                <div className="rounded-[18px] p-3.5 transition-colors duration-200 focus-within:border-[rgba(214,255,0,0.5)]"
+                <div className="rounded-[18px] p-3.5 transition-colors duration-200 focus-within:border-[rgba(47,139,248,0.5)]"
                   style={{ background: T.surface, border: `1px solid ${T.border}`, boxShadow: T.shadow }}>
                   <textarea
                     value={reason}
@@ -859,7 +859,7 @@ export default function SanggahPage() {
                 <SecHead title="Lampiran Bukti (Opsional)" />
                 <label
                   className="flex flex-col items-center text-center gap-1.5 w-full px-4 py-[22px] rounded-[18px] cursor-pointer transition-all duration-200 hover:opacity-90"
-                  style={{ border: "2px dashed rgba(214,255,0,0.35)", background: "rgba(214,255,0,0.045)" }}>
+                  style={{ border: "2px dashed rgba(47,139,248,0.35)", background: "rgba(47,139,248,0.045)" }}>
                   <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke={T.blue} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24" /><path d="M12 12v9" /><path d="m16 16-4-4-4 4" /></svg>
                   <b className="text-xs font-extrabold max-w-full truncate" style={{ color: T.blue }}>{file ? file.name : "Tap untuk unggah file"}</b>
                   <span className="text-[10.5px] font-medium" style={{ color: T.textSec, lineHeight: 1.5 }}>
@@ -870,7 +870,7 @@ export default function SanggahPage() {
               </div>
 
               {/* Informasi Penting */}
-              <div className="flex items-start gap-2.5 rounded-2xl p-3.5" style={{ background: "rgba(214,255,0,0.07)", border: "1px solid rgba(214,255,0,0.16)", color: "#1D4E86" }}>
+              <div className="flex items-start gap-2.5 rounded-2xl p-3.5" style={{ background: "rgba(47,139,248,0.07)", border: "1px solid rgba(47,139,248,0.16)", color: "#1D4E86" }}>
                 <div className="shrink-0 w-[26px] h-[26px] rounded-full flex items-center justify-center mt-0.5" style={{ background: T.blue, color: "#fff" }}>
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 8h.01M12 11.5V16" /></svg>
                 </div>
@@ -886,8 +886,8 @@ export default function SanggahPage() {
             <footer className="flex-none px-5" style={{ paddingTop: 11, paddingBottom: "calc(12px + env(safe-area-inset-bottom, 0px))", borderTop: `1px solid ${T.div}` }}>
               <button
                 type="button" onClick={handleSubmit} disabled={submitting}
-                className="w-full border-none rounded-full py-[15px] text-sm font-extrabold text-[#0F172A] flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] disabled:opacity-60"
-                style={{ background: "#D6FF00", boxShadow: "0 1px 2px rgba(214,255,0,0.12)", fontFamily: "inherit" }}>
+                className="w-full border-none rounded-full py-[15px] text-sm font-extrabold text-white flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] disabled:opacity-60"
+                style={{ background: "linear-gradient(135deg, #2F8BF8, #1F74E0)", boxShadow: "0 1px 2px rgba(47,139,248,0.12)", fontFamily: "inherit" }}>
                 {submitting ? <Loader2 size={16} className="animate-spin" /> : (
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 2 11 13M22 2 15 22l-4-9-9-4Z" /></svg>
                 )}
@@ -908,8 +908,8 @@ export default function SanggahPage() {
                 Pengajuan Anda menunggu review admin. Status dapat dilihat di halaman Riwayat.
               </p>
               <button type="button" onClick={() => { setSuccessOpen(false); setSheetOpen(false); toast.success("Koreksi terkirim, menunggu review admin", { position: "bottom-center" }); }}
-                className="mt-5 w-full max-w-[250px] border-none rounded-full py-[15px] text-sm font-extrabold text-[#0F172A] white flex items-center justify-center transition-all duration-200 active:scale-[0.98]"
-                style={{ background: "#D6FF00", fontFamily: "inherit" }}>
+                className="mt-5 w-full max-w-[250px] border-none rounded-full py-[15px] text-sm font-extrabold text-white flex items-center justify-center transition-all duration-200 active:scale-[0.98]"
+                style={{ background: "linear-gradient(135deg, #2F8BF8, #1F74E0)", fontFamily: "inherit" }}>
                 Selesai
               </button>
             </div>
@@ -961,8 +961,8 @@ export default function SanggahPage() {
                       className="flex items-center gap-2.5 rounded-[16px] px-3 py-3 text-left transition-all duration-200 active:scale-[0.98]"
                       style={{
                         fontFamily: "inherit", cursor: "pointer",
-                        border: `1.5px solid ${editJenis === o.key ? "rgba(214,255,0,0.55)" : T.border}`,
-                        background: editJenis === o.key ? "rgba(214,255,0,0.07)" : T.surface,
+                        border: `1.5px solid ${editJenis === o.key ? "rgba(47,139,248,0.55)" : T.border}`,
+                        background: editJenis === o.key ? "rgba(47,139,248,0.07)" : T.surface,
                         boxShadow: T.shadow, color: editJenis === o.key ? T.blueDeep : T.text,
                       }}
                     >
@@ -978,7 +978,7 @@ export default function SanggahPage() {
               {/* Alasan */}
               <SecHead title="Alasan Koreksi" />
               <div
-                className="rounded-[18px] p-3.5 transition-colors duration-200 focus-within:border-[rgba(214,255,0,0.5)]"
+                className="rounded-[18px] p-3.5 transition-colors duration-200 focus-within:border-[rgba(47,139,248,0.5)]"
                 style={{ background: T.surface, border: `1px solid ${T.border}`, boxShadow: T.shadow }}
               >
                 <textarea
@@ -1006,7 +1006,7 @@ export default function SanggahPage() {
                 )}
                 <label
                   className="flex flex-col items-center text-center gap-1.5 w-full px-4 py-[18px] rounded-[18px] cursor-pointer transition-all duration-200 hover:opacity-90"
-                  style={{ border: "2px dashed rgba(214,255,0,0.35)", background: "rgba(214,255,0,0.045)" }}
+                  style={{ border: "2px dashed rgba(47,139,248,0.35)", background: "rgba(47,139,248,0.045)" }}
                 >
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={T.blue} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24" /><path d="M12 12v9" /><path d="m16 16-4-4-4 4" /></svg>
                   <b className="text-xs font-extrabold max-w-full truncate" style={{ color: T.blue }}>
@@ -1019,7 +1019,7 @@ export default function SanggahPage() {
                 </label>
               </div>
 
-              <div className="flex items-start gap-2.5 rounded-2xl p-3.5 mt-4" style={{ background: "rgba(214,255,0,0.07)", border: "1px solid rgba(214,255,0,0.16)", color: "#1D4E86" }}>
+              <div className="flex items-start gap-2.5 rounded-2xl p-3.5 mt-4" style={{ background: "rgba(47,139,248,0.07)", border: "1px solid rgba(47,139,248,0.16)", color: "#1D4E86" }}>
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 mt-0.5"><circle cx="12" cy="12" r="9" /><path d="M12 11v5" /><path d="M12 8h.01" /></svg>
                 <p className="text-[10.5px] font-medium m-0" style={{ lineHeight: 1.6 }}>
                   Tanggal tidak dapat diubah. Jenis boleh diganti, tapi harus lolos syarat yang sama dengan pengajuan baru.
@@ -1030,9 +1030,9 @@ export default function SanggahPage() {
             <footer className="flex-none px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+16px)]" style={{ borderTop: `1px solid ${T.div}` }}>
               <button
                 type="button" onClick={handleSaveEdit} disabled={editSaving}
-                className="w-full border-none rounded-full py-[15px] text-sm font-extrabold text-[#0F172A] flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98]"
+                className="w-full border-none rounded-full py-[15px] text-sm font-extrabold text-white flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98]"
                 style={{
-                  background: "#D6FF00", fontFamily: "inherit",
+                  background: "linear-gradient(135deg, #2F8BF8, #1F74E0)", fontFamily: "inherit",
                   cursor: editSaving ? "wait" : "pointer", opacity: editSaving ? 0.75 : 1,
                 }}
               >

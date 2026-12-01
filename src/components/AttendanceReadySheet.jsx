@@ -6,9 +6,9 @@ const T = {
   text: "#0F172A",
   textSec: "#475569",
   textMuted: "#94A3B8",
-  blue: "#D6FF00",
-  blueDeep: "#B8E000",
-  blueTint: "#F7FFE0",
+  blue: "#2F8BF8",
+  blueDeep: "#1F74E0",
+  blueTint: "#EEF6FF",
   green: "#10B981",
   amber: "#B45309",
   amberTint: "#FEF3E2",
@@ -53,11 +53,11 @@ export default function AttendanceReadySheet({
             disabled={disabled || saving}
             aria-label={fabLabel || "Absen masuk"}
             aria-busy={saving ? "true" : "false"}
-            className="relative w-[92px] h-[92px] rounded-full flex items-center justify-center text-[#0F172A]
+            className="relative w-[92px] h-[92px] rounded-full flex items-center justify-center text-white
               transition-[transform,box-shadow,opacity] duration-300 active:scale-95
               disabled:opacity-40 disabled:cursor-not-allowed"
             style={{
-              background: `#D6FF00`,
+              background: `linear-gradient(158deg, #4E9EF4 0%, ${T.blue} 52%, ${T.blueDeep} 100%)`,
               boxShadow: "0 1px 2px rgba(24,84,168,0.12), inset 0 1px 0 rgba(255,255,255,0.06), inset 0 -8px 14px -8px rgba(9,44,92,0.06)",
             }}
           >
@@ -120,7 +120,7 @@ export default function AttendanceReadySheet({
 
       {mode === "checkout" && deadline && (
         <div className="mt-2.5 rounded-[10px] px-2.5 py-2 text-[12.5px] font-bold"
-          style={{ background: T.blueTint, color: "#3F6212" }}>
+          style={{ background: T.blueTint, color: "#1E40AF" }}>
           Batas pulang {deadline}
         </div>
       )}

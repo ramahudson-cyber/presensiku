@@ -268,13 +268,13 @@ const EmployeesPage = () => {
 
   const avatarGradient = (name = '') => {
     const grads = [
-    'bg-[#D6FF00]',
-    'bg-[#10B981]',
-    'bg-[#8B5CF6]',
-    'bg-[#F59E0B]',
-    'bg-[#EF4444]',
-    'bg-[#3F6212]',
-  ];
+      'from-electric-violet to-deep-indigo',
+      'from-sky-500 to-blue-700',
+      'from-emerald-500 to-teal-700',
+      'from-green-yellow to-electric-violet',
+      'from-rose-500 to-pink-700',
+      'from-sky-500 to-blue-700',
+    ];
     let sum = 0;
     for (let i = 0; i < name.length; i++) sum += name.charCodeAt(i);
     return grads[sum % grads.length];
@@ -333,7 +333,7 @@ const EmployeesPage = () => {
               style={{ background: 'rgba(244,242,251,0.95)', borderBottom: '1px solid rgba(31,41,55,0.08)' }}
             >
               <div className="flex items-center gap-2.5">
-                <div className="w-1 h-4 rounded-full" style={{ background: '#D6FF00' }} />
+                <div className="w-1 h-4 rounded-full" style={{ background: 'linear-gradient(180deg, #2F8BF8, #3B82F6)' }} />
                 <span className="text-sm font-bold" style={{ color: '#0F172A' }}>
                   {formData.id ? 'Edit Pegawai' : 'Tambah Pegawai Baru'}
                 </span>
@@ -354,7 +354,7 @@ const EmployeesPage = () => {
                 style={{ background: '#FFFFFF', border: '1px solid rgba(31,41,55,0.08)', boxShadow: '0 2px 4px rgba(0,0,0,0.04)' }}
               >
                 <div className="flex items-center gap-2.5 mb-3">
-                  <div className="w-1 h-4 rounded-full" style={{ background: '#D6FF00' }} />
+                  <div className="w-1 h-4 rounded-full" style={{ background: 'linear-gradient(180deg, #2F8BF8, #3B82F6)' }} />
                   <span className="text-xs font-bold" style={{ color: '#0F172A' }}>1. Akun & Akses</span>
                 </div>
                 <div className="space-y-3">
@@ -413,7 +413,7 @@ const EmployeesPage = () => {
                 style={{ background: '#FFFFFF', border: '1px solid rgba(31,41,55,0.08)', boxShadow: '0 2px 4px rgba(0,0,0,0.04)' }}
               >
                 <div className="flex items-center gap-2.5 mb-3">
-                  <div className="w-1 h-4 rounded-full" style={{ background: '#D6FF00' }} />
+                  <div className="w-1 h-4 rounded-full" style={{ background: 'linear-gradient(180deg, #2F8BF8, #3B82F6)' }} />
                   <span className="text-xs font-bold" style={{ color: '#0F172A' }}>2. Data Pegawai</span>
                 </div>
                 <div className="space-y-3">
@@ -483,7 +483,7 @@ const EmployeesPage = () => {
                 <button
                   type="submit" disabled={loading}
                   className="flex-1 py-2.5 rounded-full text-sm font-bold text-white transition-all active:scale-[0.98] disabled:opacity-60 flex items-center justify-center gap-2"
-                  style={{ background: '#D6FF00', color: '#0F172A', boxShadow: '0 1px 2px rgba(214,255,0,0.12)' }}
+                  style={{ background: 'linear-gradient(135deg, #2F8BF8, #1F74E0)', boxShadow: '0 1px 2px rgba(47,139,248,0.12)' }}
                 >
                   {loading && <RefreshCwIconSpinning />}
                   {loading ? 'Menyimpan...' : formData.id ? 'Update' : 'Simpan'}
@@ -545,7 +545,7 @@ const EmployeesPage = () => {
                     <tr key={emp.id} className="design-table-row">
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
-                          <div className={`w-9 h-9 rounded-full ${avatarGradient(emp.full_name)} flex items-center justify-center text-pure-white text-xs font-bold shadow-lg shrink-0 overflow-hidden`}>
+                          <div className={`w-9 h-9 rounded-full bg-gradient-to-br ${avatarGradient(emp.full_name)} flex items-center justify-center text-pure-white text-xs font-bold shadow-lg shrink-0 overflow-hidden`}>
                             {emp.avatar_url ? (
                               <img src={emp.avatar_url} alt={emp.full_name || "Pegawai"} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                             ) : (
@@ -598,7 +598,7 @@ const EmployeesPage = () => {
               {filtered.map((emp) => (
                 <div key={emp.id} className="p-4 hover:bg-white/[0.03] transition-all">
                   <div className="flex items-start gap-3">
-                    <div className={`w-12 h-12 rounded-full ${avatarGradient(emp.full_name)} flex items-center justify-center text-white text-sm font-bold shadow-lg shrink-0 overflow-hidden`}>
+                    <div className={`w-12 h-12 rounded-full bg-gradient-to-br ${avatarGradient(emp.full_name)} flex items-center justify-center text-white text-sm font-bold shadow-lg shrink-0 overflow-hidden`}>
                       {emp.avatar_url ? (
                         <img src={emp.avatar_url} alt={emp.full_name || "Pegawai"} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                       ) : (

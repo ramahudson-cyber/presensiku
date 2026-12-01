@@ -136,7 +136,7 @@ export default function OvertimeRequestSheet({ open, onClose, onSubmitted }) {
     onSubmitted?.();
   };
 
-  const fieldClass = "w-full h-11 mt-1.5 px-3.5 rounded-[13px] border border-[#E2E8F0] bg-white text-[13px] outline-none transition focus:border-[#D9F99D] focus:ring-2 focus:ring-[#D9F99D]/10";
+  const fieldClass = "w-full h-11 mt-1.5 px-3.5 rounded-[13px] border border-[#E2E8F0] bg-white text-[13px] outline-none transition focus:border-[#2F8BF8] focus:ring-2 focus:ring-[#2F8BF8]/10";
 
   // Pola kartu pemilih tanggal/waktu mengikuti halaman Pengajuan Izin & Sakit:
   // label kecil di atas input transparan di dalam kartu lembut, bukan input kotak.
@@ -203,7 +203,7 @@ export default function OvertimeRequestSheet({ open, onClose, onSubmitted }) {
                   flex: "none", fontSize: 10, fontWeight: 800, color: "#FFFFFF",
                   background: durationError ? "#EF4444" : durationReady ? "#10B981" : OT.brand,
                   borderRadius: 999, padding: "5px 11px", whiteSpace: "nowrap",
-                  boxShadow: "0 1px 2px rgba(214,255,0,0.12)",
+                  boxShadow: "0 1px 2px rgba(47,139,248,0.12)",
                 }}>{durationBadge}</span>
               </div>
 
@@ -292,11 +292,11 @@ export default function OvertimeRequestSheet({ open, onClose, onSubmitted }) {
             Batal
           </button>
           <button type="submit" form="ot-sheet-form" disabled={saving}
-            className="flex-1 flex items-center justify-center gap-2 rounded-[13px] text-[#0F172A] active:scale-[0.99] transition disabled:opacity-60"
+            className="flex-1 flex items-center justify-center gap-2 rounded-[13px] text-white active:scale-[0.99] transition disabled:opacity-60"
             style={{
               height: 46, border: "none", fontSize: 13.5, fontWeight: 700,
-              background: "#D6FF00",
-              boxShadow: "0 1px 2px rgba(214,255,0,0.12)", cursor: saving ? "wait" : "pointer",
+              background: "linear-gradient(135deg, #2F8BF8, #1F74E0)",
+              boxShadow: "0 1px 2px rgba(47,139,248,0.12)", cursor: saving ? "wait" : "pointer",
             }}>
             <Icon.send size={16} sw={1.8} />
             {saving ? "Mengirim..." : "Kirim Pengajuan"}
@@ -313,12 +313,12 @@ export default function OvertimeRequestSheet({ open, onClose, onSubmitted }) {
             Pengajuan lembur Anda menunggu persetujuan atasan.
           </p>
           <button type="button" onClick={finish}
-            className="flex-none rounded-[13px] text-[#0F172A] active:scale-[0.99] transition"
+            className="flex-none rounded-[13px] text-white active:scale-[0.99] transition"
             style={{
               marginTop: 22, width: "100%", maxWidth: 250, height: 46, border: "none",
               fontSize: 13.5, fontWeight: 700,
-              background: "#D6FF00",
-              boxShadow: "0 1px 2px rgba(214,255,0,0.12)",
+              background: "linear-gradient(135deg, #2F8BF8, #1F74E0)",
+              boxShadow: "0 1px 2px rgba(47,139,248,0.12)",
             }}>
             Selesai
           </button>

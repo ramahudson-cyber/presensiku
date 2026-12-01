@@ -79,8 +79,8 @@ export default function LocationMap({ userLocation, puskesmasLocation, distance,
 
     markersRef.current.circle = L.circle([0, 0], {
       radius: 200,
-      color: "#84CC16",
-      fillColor: "rgba(132,204,22,0.06)",
+      color: "#ADFF2F",
+      fillColor: "rgba(173,255,47,0.04)",
       weight: 1.5,
       dashArray: "6 4",
       fillOpacity: 0.2,

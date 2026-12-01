@@ -306,7 +306,7 @@ export default function TabShift() {
           return (
             <div key={shift.code} className={`design-card overflow-hidden hover:shadow-lg transition-all ${shift.is_active ? "" : "opacity-75"}`}>
               {/* Card Header */}
-              <div className="flex items-center gap-3 px-4 py-3.5 border-b border-white/[0.06] bg-white/[0.03]">
+              <div className="flex items-center gap-3 px-4 py-3.5 border-b border-white/[0.06] bg-gradient-to-r from-white/[0.03] to-transparent">
                 <div className={`w-10 h-10 rounded-2xl ${meta?.bg || "bg-onyx"} flex items-center justify-center ring-1 ${meta?.ring || "ring-white/10"}`}>
                   <Icon size={20} className={meta?.color || "text-periwinkle-glow"} />
                 </div>

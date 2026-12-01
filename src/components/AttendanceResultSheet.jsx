@@ -20,9 +20,9 @@ const cap = (s) => (s ? s.trim().charAt(0).toUpperCase() + s.trim().slice(1) : s
 function CalendarIcon() {
   return (
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-      <rect x="3" y="4" width="18" height="18" rx="2.5" fill="#D6FF00" opacity="0.16" />
-      <rect x="3" y="4" width="18" height="18" rx="2.5" stroke="#3F6212" strokeWidth="1.6" />
-      <path d="M16 2v4M8 2v4M3 10h18" stroke="#3F6212" strokeWidth="1.6" strokeLinecap="round" />
+      <rect x="3" y="4" width="18" height="18" rx="2.5" fill="#2F8BF8" opacity="0.16" />
+      <rect x="3" y="4" width="18" height="18" rx="2.5" stroke="#2F8BF8" strokeWidth="1.6" />
+      <path d="M16 2v4M8 2v4M3 10h18" stroke="#2F8BF8" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
   );
 }
@@ -30,9 +30,9 @@ function CalendarIcon() {
 function MapPinIcon() {
   return (
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-      <path d="M20 10c0 5-5.5 10-8 12-2.5-2-8-7-8-12a8 8 0 1 1 16 0z" fill="#D6FF00" opacity="0.16" />
-      <path d="M20 10c0 5-5.5 10-8 12-2.5-2-8-7-8-12a8 8 0 1 1 16 0z" stroke="#3F6212" strokeWidth="1.6" />
-      <circle cx="12" cy="10" r="2.6" fill="#D6FF00" />
+      <path d="M20 10c0 5-5.5 10-8 12-2.5-2-8-7-8-12a8 8 0 1 1 16 0z" fill="#2F8BF8" opacity="0.16" />
+      <path d="M20 10c0 5-5.5 10-8 12-2.5-2-8-7-8-12a8 8 0 1 1 16 0z" stroke="#2F8BF8" strokeWidth="1.6" />
+      <circle cx="12" cy="10" r="2.6" fill="#2F8BF8" />
     </svg>
   );
 }
@@ -47,8 +47,8 @@ const SEAL_PATH =
 function SuccessSeal() {
   return (
     <svg width="86" height="86" viewBox="0 0 100 100" aria-hidden="true"
-      style={{ display: "block", filter: "drop-shadow(0 1px 2px rgba(214,255,0,0.12))" }}>
-      <path d={SEAL_PATH} fill="#D6FF00" />
+      style={{ display: "block", filter: "drop-shadow(0 1px 2px rgba(47,139,248,0.12))" }}>
+      <path d={SEAL_PATH} fill="#2F8BF8" />
       <path d="M31 51 L44 64 L69 38" fill="none" stroke="#FFFFFF" strokeWidth="6"
         strokeLinecap="round" strokeLinejoin="round" className="seal-check" />
     </svg>
@@ -57,7 +57,7 @@ function SuccessSeal() {
 
 // ── Konfeti: potongan kertas kecil biru yang jatuh & berputar ──
 // Palet dibatasi ke keluarga biru brand agar tetap satu aksen.
-const PAPER_COLORS = ["#D6FF00", "#B8E000", "#E8FF66", "#BCE600", "#D9F99D"];
+const PAPER_COLORS = ["#2F8BF8", "#1F74E0", "#39C0DF", "#93C5FD", "#BFDBFE"];
 
 // Posisi/ukuran/durasi dibuat deterministik dari seed agar tidak berubah
 // tiap re-render, tapi tetap terasa acak.
@@ -201,7 +201,7 @@ export default function AttendanceResultSheet({ open, onClose, data, type, shift
         .seal-wrap { position: relative; animation: seal-pop 0.6s cubic-bezier(0.34, 1.4, 0.64, 1) both; }
         .seal-halo {
           position: absolute; inset: -6px; border-radius: 50%;
-          border: 2px solid rgba(214,255,0,0.35);
+          border: 2px solid rgba(47,139,248,0.35);
           /* opacity 0 + forwards: cincin tidak terlihat sebelum animasi mulai
              dan benar-benar hilang setelah 2 putaran selesai. */
           opacity: 0;
@@ -265,7 +265,7 @@ export default function AttendanceResultSheet({ open, onClose, data, type, shift
               <p style={{ fontSize: 11, fontWeight: 500, color: "#94A3B8", textAlign: "center", margin: 0, marginBottom: 8 }}>
                 {dateStr}
               </p>
-              <p style={{ fontSize: 12.5, fontWeight: 600, color: "#3F6212", textAlign: "center", margin: 0, marginBottom: 12 }}>
+              <p style={{ fontSize: 12.5, fontWeight: 600, color: "#2F8BF8", textAlign: "center", margin: 0, marginBottom: 12 }}>
                 {isCheckIn ? "Selamat bekerja, semangat ya" : "Selamat beristirahat, sampai jumpa lagi"}
               </p>
 
@@ -326,7 +326,7 @@ export default function AttendanceResultSheet({ open, onClose, data, type, shift
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "9px 4px" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
                     <div style={{
-                      width: 28, height: 28, borderRadius: 9, background: "#F7FFE0",
+                      width: 28, height: 28, borderRadius: 9, background: "#EEF6FF",
                       display: "flex", alignItems: "center", justifyContent: "center", flex: "0 0 28px",
                     }}>
                       <CalendarIcon />
@@ -345,7 +345,7 @@ export default function AttendanceResultSheet({ open, onClose, data, type, shift
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "9px 4px" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
                     <div style={{
-                      width: 28, height: 28, borderRadius: 9, background: "#F7FFE0",
+                      width: 28, height: 28, borderRadius: 9, background: "#EEF6FF",
                       display: "flex", alignItems: "center", justifyContent: "center", flex: "0 0 28px",
                     }}>
                       <MapPinIcon />
@@ -378,10 +378,10 @@ export default function AttendanceResultSheet({ open, onClose, data, type, shift
                 className="active:scale-[0.985]"
                 style={{
                   width: "100%", padding: "15px 0", marginTop: 16,
-                  background: "#B8E000", border: "none", borderRadius: 16,
+                  background: "#1F74E0", border: "none", borderRadius: 16,
                   color: "#FFFFFF", fontSize: 14.5, fontWeight: 700,
                   fontFamily: "inherit", letterSpacing: "0.01em", cursor: "pointer",
-                  boxShadow: "0 1px 2px rgba(184,224,0,0.12)",
+                  boxShadow: "0 1px 2px rgba(31,116,224,0.12)",
                   transition: "transform 0.16s ease, background 0.16s ease",
                 }}
               >

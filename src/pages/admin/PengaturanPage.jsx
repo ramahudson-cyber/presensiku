@@ -64,12 +64,12 @@ const btnGhost = "design-btn-ghost p-2";
 
 const avatarGradient = (name = "") => {
   const grads = [
-    'bg-[#D6FF00]',
-    'bg-[#10B981]',
-    'bg-[#8B5CF6]',
-    'bg-[#F59E0B]',
-    'bg-[#EF4444]',
-    'bg-[#3F6212]',
+    "from-electric-violet to-deep-indigo",
+    "from-sky-500 to-blue-700",
+    "from-emerald-500 to-teal-700",
+    "from-green-yellow to-electric-violet",
+    "from-rose-500 to-pink-700",
+    "from-sky-500 to-blue-700",
   ];
   let sum = 0;
   for (let i = 0; i < name.length; i++) sum += name.charCodeAt(i);
@@ -475,7 +475,7 @@ function TabProfilPuskesmas() {
                 type="checkbox"
                 checked={formData.is_active}
                 onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
-                className="w-4 h-4 rounded accent-[#D6FF00]"
+                className="w-4 h-4 rounded accent-[#2F8BF8]"
               />
               <span className="text-sm text-gray-800">
                 Jadikan lokasi aktif (untuk absensi)
@@ -491,7 +491,7 @@ function TabProfilPuskesmas() {
               </button>
               <button
                 type="submit" disabled={saving}
-                className="flex-1 py-2.5 bg-[#D6FF00] hover:bg-[#B8E000] text-[#0F172A] rounded-full text-sm font-medium transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+                className="flex-1 py-2.5 bg-[#2F8BF8] hover:bg-[#1F74E0] text-white rounded-full text-sm font-medium transition-all disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {saving ? <RefreshCw size={14} className="animate-spin" /> : <Save size={14} />}
                 {editingId ? "Update" : "Simpan"}
@@ -811,7 +811,7 @@ function TabManajemenUser() {
           <button onClick={() => setResetModal({ show: false, user: null, password: "" })}
             className="flex-1 py-2.5 rounded-full border border-gray-300 text-gray-600 text-sm hover:bg-gray-50 transition-all">Batal</button>
           <button onClick={confirmResetPassword}
-            className="flex-1 py-2.5 rounded-full bg-[#D6FF00] hover:bg-[#B8E000] text-[#0F172A] text-sm font-semibold transition-all">Konfirmasi</button>
+            className="flex-1 py-2.5 rounded-full bg-[#2F8BF8] hover:bg-[#1F74E0] text-white text-sm font-semibold transition-all">Konfirmasi</button>
         </div>
       </BottomSheet>
 
@@ -835,7 +835,7 @@ function TabManajemenUser() {
                       <div className="flex items-center gap-2.5">
                         <button
                           onClick={() => { if (window.innerWidth < 768) openDeviceSheet(u); else toggleExpand(u.id); }}
-                          className={`w-9 h-9 rounded-full ${avatarGradient(u.full_name)} flex items-center justify-center text-pure-white text-xs font-bold shadow-lg shrink-0 hover:scale-110 transition-all overflow-hidden`}
+                          className={`w-9 h-9 rounded-full bg-gradient-to-br ${avatarGradient(u.full_name)} flex items-center justify-center text-pure-white text-xs font-bold shadow-lg shrink-0 hover:scale-110 transition-all overflow-hidden`}
                         >
                           {u.avatar_url ? (
                             <img src={u.avatar_url} alt={u.full_name || "User"} loading="lazy" decoding="async" className="w-full h-full object-cover" />

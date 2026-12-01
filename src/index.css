@@ -18,13 +18,13 @@
 @theme {
   --font-sans: 'Inter', sans-serif;
   --font-urbanist: 'Urbanist', sans-serif;
-  --color-electric-violet: #D6FF00;
-  --color-periwinkle-glow: #E8FF66;
+  --color-electric-violet: #2F8BF8;
+  --color-periwinkle-glow: #39C0DF;
   --color-slate-mist: #64748b;
   --color-pure-white: #ffffff;
-  --color-deep-indigo: #A3CC00;
-  --color-halo-violet: #BCE600;
-  --color-green-yellow: #84CC16;
+  --color-deep-indigo: #4A7CFB;
+  --color-halo-violet: #3F93FD;
+  --color-green-yellow: #adff2f;
 
   --radius-cards: 24px;
   --radius-inputs: 16px;
@@ -42,8 +42,8 @@
   --text-muted: #94a3b8;
   --border-color: #e2e8f0;
   --border-light: #f1f5f9;
-  --accent: #D6FF00;
-  --accent-hover: #B8E000;
+  --accent: #2F8BF8;
+  --accent-hover: #1F74E0;
   /* Shadow serendah mungkin di seluruh aplikasi: hampir tak terlihat. */
   --shadow-sm: 0 1px 2px rgba(0,0,0,0.02);
   --shadow-md: 0 1px 2px rgba(0,0,0,0.03);
@@ -58,7 +58,7 @@ html, body, #root {
   padding: 0;
   min-height: 100%;
   height: 100%;
-  background: #F4F2FB;
+  background: linear-gradient(135deg, #ffffff 0%, #eff6ff 30%, #dbeafe 100%);
   color: #0f172a;
   font-family: 'Inter', sans-serif;
   transition: background 0.4s, color 0.4s;
@@ -281,11 +281,12 @@ html, body, #root {
 @keyframes skeletonShimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
 .skeleton-block {
   display: block;
-  background-color: rgba(148,163,184,0.18);
+  background-image: linear-gradient(100deg, rgba(148,163,184,0.14) 25%, rgba(148,163,184,0.30) 42%, rgba(148,163,184,0.14) 59%);
+  background-size: 220% 100%;
   animation: skeletonShimmer 1.5s ease-in-out infinite;
 }
 .skeleton-block-dark {
-  background-color: rgba(255,255,255,0.12);
+  background-image: linear-gradient(100deg, rgba(255,255,255,0.07) 25%, rgba(255,255,255,0.17) 42%, rgba(255,255,255,0.07) 59%);
 }
 @media (prefers-reduced-motion: reduce) {
   .skeleton-block { animation: none; }
@@ -365,11 +366,16 @@ html, body, #root {
   to { background-position: 48px 48px; }
 }
 .professional-ambient-bg {
-  background: transparent;
+  background:
+    radial-gradient(ellipse at 15% 50%, rgba(99,102,241,0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 85% 30%, rgba(14,165,233,0.025) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 80%, rgba(139,92,246,0.02) 0%, transparent 50%);
   animation: lightAmbientSweep 22s ease-in-out infinite;
 }
 .professional-grid-bg {
-  background-image: none;
+  background-image: linear-gradient(rgba(148,163,184,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.12) 0%, transparent 70%);
   opacity: 1;
   animation: lightGridDrift 35s linear infinite;
 }
@@ -390,10 +396,10 @@ html, body, #root {
 .login-dark-bg .text-slate-500 { color: #94a3b8 !important; }
 .login-dark-bg .text-blue-300 { color: #c4b5fd !important; }
 .login-dark-bg .text-blue-400 { color: #a78bfa !important; }
-.login-dark-bg .text-blue-100 { color: #ECFFB3 !important; }
+.login-dark-bg .text-blue-100 { color: #DBEAFE !important; }
 .login-dark-bg .text-red-300 { color: #fca5a5 !important; }
 .login-dark-bg .text-red-400 { color: #fca5a5 !important; }
-.login-dark-bg .text-green-yellow { color: #84CC16 !important; }
+.login-dark-bg .text-green-yellow { color: #adff2f !important; }
 .login-dark-bg .text-white\/70,
 .login-dark-bg .text-white\/80,
 .login-dark-bg .text-white\/60,
@@ -510,14 +516,14 @@ a.text-white { color: #ffffff !important; }
 .text-blue-300\/50,
 .text-blue-300\/40 { color: #64748b !important; }
 
-.text-blue-400 { color: #3F6212; }
-.text-blue-500 { color: #4D7C0F; }
+.text-blue-400 { color: var(--accent); }
+.text-blue-500 { color: var(--accent-hover); }
 
 /* #65a30d hanya 3.09:1 di atas putih; lime-700 (#4d7c0f) = 4.99:1. */
 .text-green-yellow { color: #4d7c0f; }
-.text-sky-300 { color: #65A800; }
+.text-sky-300 { color: #0284c7; }
 .text-rose-300 { color: #e11d48; }
-.text-blue-300 { color: #4D7C0F; }
+.text-blue-300 { color: #7c3aed; }
 .text-rose-400 { color: #e11d48; }
 
 .bg-blue-500\/10 { background-color: #eef2ff; }
@@ -525,7 +531,7 @@ a.text-white { color: #ffffff !important; }
 .bg-green-yellow\/15 { background-color: #f7ffd6; }
 .bg-sky-500\/15 { background-color: #f0f9ff; }
 .bg-rose-500\/15 { background-color: #fef2f2; }
-.bg-blue-500\/15 { background-color: #F7FFE0; }
+.bg-blue-500\/15 { background-color: #EEF6FF; }
 .bg-rose-500\/10 { background-color: #fef2f2; }
 
 .border-white\/5,
@@ -555,36 +561,46 @@ a.text-white { color: #ffffff !important; }
   inset: 0;
   border-radius: inherit;
   padding: 2px;
-  background: var(--accent);
+  background: linear-gradient(to right, var(--accent), #3F93FD);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   pointer-events: none;
 }
 
-/* Tombol merah/hijau solid: teks putih */
+/* Buttons with gradient/solid background keep white text */
+button.bg-gradient-to-r.from-blue-600.to-blue-700,
+.bg-gradient-to-r.from-blue-600.to-blue-700,
 .bg-blue-700,
 .bg-blue-600,
 .bg-red-500,
 .bg-red-600,
 .bg-green-600,
-.bg-green-500 {
+.bg-green-500,
+/* Tombol biru solid arbitrary: bg tetap gelap, teks jangan dipaksa gelap */
+.bg-\[\#2F8BF8\].text-white,
+button.bg-\[\#2F8BF8\],
+/* Gradien gelap arbitrary: teks + anak terang tetap putih */
+.bg-gradient-to-br.from-\[\#2F8BF8\],
+.bg-gradient-to-br.from-\[\#2F8BF8\] .text-white,
+.bg-gradient-to-t.from-electric-violet,
+/* Tombol gradien ungu (UpdateDialog): teks putih */
+button.bg-gradient-to-r.from-electric-violet,
+.bg-gradient-to-br.from-electric-violet.to-deep-indigo {
   color: #ffffff !important;
 }
-
-/* Permukaan lime/hijau: teks hitam (permintaan desain) */
-.bg-\[\#D6FF00\],
-.bg-\[\#D6FF00\] *,
-.bg-\[\#B8E000\],
-.bg-\[\#B8E000\] *,
-.bg-\[\#BCE600\],
-.bg-\[\#BCE600\] *,
-.bg-\[\#E8FF66\],
-.bg-\[\#E8FF66\] *,
-.hero-card-bg .text-white {
-  color: #000000 !important;
+/* Anak terang di dalam gradien gelap arbitrary + ungu (avatar, icon chip, FAB) */
+.bg-gradient-to-br.from-\[\#2F8BF8\] .text-pure-white,
+.bg-gradient-to-br.from-electric-violet .text-white,
+.bg-gradient-to-r.from-electric-violet .text-white,
+.bg-gradient-to-t.from-electric-violet .text-white,
+.bg-gradient-to-br.from-sky-500 .text-white,
+.admin-light .bg-gradient-to-br .text-pure-white,
+.admin-light .bg-gradient-to-br .text-white {
+  color: #ffffff !important;
 }
 /* Tombol hantu border-gradient + text-pure-white di area admin: ungu terbaca */
-.admin-light .border-gradient.text-pure-white { color: #3F6212 !important; }
+.admin-light .border-gradient.text-pure-white { color: #7c16c4 !important; }
 /* Tombol submit gradien ungu inline-style (Edit Profil): teks tetap putih */
 .admin-light button[type="submit"].text-pure-white { color: #ffffff !important; }
 /* Badge kalender gelap (PG/SR/ML): isi kartu tetap putih */
@@ -601,9 +617,9 @@ a.text-white { color: #ffffff !important; }
 
 /* Info box */
 .bg-sky-500\/10 { background-color: #f0f9ff; }
-.border-sky-500\/20 { border-color: #F7FFE0; }
-.text-sky-200\/90 { color: #65A800; }
-.text-sky-300\/70 { color: #65A800; }
+.border-sky-500\/20 { border-color: #bae6fd; }
+.text-sky-200\/90 { color: #0369a1; }
+.text-sky-300\/70 { color: #0284c7; }
 
 /* ===================================================================
    SIDEBAR — light only
@@ -619,7 +635,7 @@ a.text-white { color: #ffffff !important; }
 .sidebar-gradient a.border-gradient,
 .sidebar-gradient button.border-gradient.text-pure-white {
   background-color: #eef2ff !important;
-  color: #B8E000 !important;
+  color: #1F74E0 !important;
 }
 .sidebar-gradient .text-blue-100\/70,
 .sidebar-gradient .text-blue-100\/60,
@@ -637,8 +653,8 @@ a.text-white { color: #ffffff !important; }
 .sidebar-gradient a:hover { color: #0f172a; background-color: #f1f5f9; }
 .sidebar-gradient a.hover\:bg-white\/10:hover { background-color: #f1f5f9; }
 .sidebar-gradient a span { color: inherit; }
-.sidebar-gradient a.bg-blue-600 {
-  background: #D6FF00;
+.sidebar-gradient a.bg-gradient-to-r.from-blue-600.to-blue-700 {
+  background: linear-gradient(to right, #2F8BF8, #3F93FD);
 }
 
 
@@ -663,11 +679,11 @@ button.hover\:bg-slate-100:hover { background-color: #f1f5f9; }
 }
 .hover\:shadow-violet-900\/20:hover { box-shadow: var(--shadow-lg) !important; }
 .text-2xl.font-bold.text-white.tabular-nums { color: var(--text-primary); }
-.bg-blue-700\/60 {
-  background: #D6FF00;
+.bg-gradient-to-t.from-blue-700\/60.to-blue-500\/40 {
+  background: linear-gradient(to top, rgba(99,102,241,0.4), rgba(139,92,246,0.25));
 }
-.bg-blue-500.to-blue-400 {
-  background: #BCE600;
+.bg-gradient-to-t.from-blue-500.to-blue-400 {
+  background: linear-gradient(to top, #2F8BF8, #a78bfa);
 }
 
 /* ===================================================================
@@ -685,7 +701,7 @@ button.hover\:bg-slate-100:hover { background-color: #f1f5f9; }
   background-color: rgba(255,255,255,0.92) !important;
 }
 nav .text-slate-500 { color: #94a3b8; }
-nav a.text-blue-400 { color: #3F6212; }
+nav a.text-blue-400 { color: var(--accent); }
 .bg-\[\#1a0d2e\] .text-white { color: var(--text-primary); }
 .bg-\[\#1a0d2e\] .text-slate-300 { color: var(--text-secondary); }
 .bg-\[\#1a0d2e\] .text-slate-400 { color: var(--text-muted); }
@@ -778,7 +794,7 @@ textarea::placeholder { color: #94a3b8; }
 .admin-light .design-input::placeholder { color: #94a3b8; }
 .admin-light .design-input:focus {
   border-color: #b98eff;
-  box-shadow: 0 0 0 2px rgba(214,255,0, 0.15);
+  box-shadow: 0 0 0 2px rgba(47,139,248, 0.15);
 }
 .admin-light .design-label { color: #475569; }
 .admin-light .design-btn-ghost {
@@ -821,7 +837,7 @@ textarea::placeholder { color: #94a3b8; }
 .admin-light .text-slate-mist\/70 { color: #64748b !important; }
 .admin-light .text-emerald-300 { color: #059669 !important; }
 .admin-light .text-rose-300 { color: #e11d48 !important; }
-.admin-light .text-sky-300 { color: #65A800 !important; }
+.admin-light .text-sky-300 { color: #0284c7 !important; }
 /* amber-300 (#fcd34d) hampir tak terbaca di atas putih (kontras ~1.5:1).
    Di light mode pakai amber-700 (#b45309, ~4.6:1) — tetap terbaca sebagai
    "peringatan" tapi tidak menyilaukan. */
@@ -835,7 +851,7 @@ textarea::placeholder { color: #94a3b8; }
 .admin-light .from-green-yellow { --tw-gradient-from: #84cc16 !important; }
 .admin-light .to-green-yellow { --tw-gradient-to: #4d7c0f !important; }
 .admin-light .text-periwinkle-glow { color: #5f4ff7 !important; }
-.admin-light .text-electric-violet { color: #D6FF00 !important; }
+.admin-light .text-electric-violet { color: #2F8BF8 !important; }
 
 /* Surface containers */
 .admin-light .bg-white\/\[0\.02\],
@@ -874,12 +890,12 @@ textarea::placeholder { color: #94a3b8; }
 .admin-light .bg-emerald-500\/15 { background-color: #ecfdf5 !important; }
 .admin-light .bg-rose-500\/15 { background-color: #fef2f2 !important; }
 .admin-light .bg-sky-500\/15 { background-color: #f0f9ff !important; }
-.admin-light .bg-blue-500\/15 { background-color: #F7FFE0 !important; }
+.admin-light .bg-blue-500\/15 { background-color: #EEF6FF !important; }
 .admin-light .bg-green-yellow\/15 { background-color: #f7fee7 !important; }
 .admin-light .ring-emerald-500\/30 { --tw-ring-color: #a7f3d0; }
 .admin-light .ring-rose-500\/30 { --tw-ring-color: #fecaca; }
-.admin-light .ring-sky-500\/30 { --tw-ring-color: #F7FFE0; }
-.admin-light .ring-blue-500\/30 { --tw-ring-color: #ECFFB3; }
+.admin-light .ring-sky-500\/30 { --tw-ring-color: #bae6fd; }
+.admin-light .ring-blue-500\/30 { --tw-ring-color: #DBEAFE; }
 .admin-light .ring-green-yellow\/30 { --tw-ring-color: #d9f99d; }
 
 /* Inputs / select options */
@@ -923,7 +939,7 @@ textarea::placeholder { color: #94a3b8; }
    Bayangan tombol: dikurangi di seluruh aplikasi (permintaan pemilik).
    Aturan ini menimpa kelas shadow Tailwind DAN box-shadow inline pada elemen
    <button>/[role="button"]. Yang paling menonjol dihilangkan: glow warna
-   (mis. ungu `0 6px 18px rgba(214,255,0,.3)`) dan bayangan tebal. Diganti
+   (mis. ungu `0 6px 18px rgba(47,139,248,.3)`) dan bayangan tebal. Diganti
    satu bayangan sangat tipis yang cukup untuk memisahkan tombol dari latar
    putih. Link biasa TIDAK tersentuh (tidak diberi bayangan buatan).
    ----------------------------------------------------------------------------
@@ -985,14 +1001,14 @@ button.month-flat:hover,
 .admin-light .bg-red-500\/10 { background-color: #fef2f2 !important; }
 .admin-light .bg-emerald-500\/10 { background-color: #ecfdf5 !important; }
 .admin-light .bg-blue-500\/20,
-.admin-light .bg-blue-500\/15 { background-color: #F7FFE0 !important; }
+.admin-light .bg-blue-500\/15 { background-color: #EEF6FF !important; }
 .admin-light .hover\:bg-sky-500\/15:hover { background-color: #e0f2fe !important; }
 .admin-light .hover\:bg-rose-500\/15:hover { background-color: #ffe4e6 !important; }
 .admin-light .hover\:bg-red-500\/10:hover { background-color: #fef2f2 !important; }
 .admin-light .text-slate-200 { color: #475569 !important; }
-.admin-light .text-blue-300 { color: #D6FF00 !important; }
-.admin-light .bg-blue-500\/15 { background-color: #F7FFE0 !important; }
-.admin-light .ring-blue-500\/30 { --tw-ring-color: #F7FFE0; }
+.admin-light .text-blue-300 { color: #2F8BF8 !important; }
+.admin-light .bg-blue-500\/15 { background-color: #EEF6FF !important; }
+.admin-light .ring-blue-500\/30 { --tw-ring-color: #bfdbfe; }
 /* Master Data tab (dalam .admin-light): kartu gelap peninggalan dark mode → terang */
 .admin-light .bg-black\/40 {
   background-color: #ffffff !important;
@@ -1015,9 +1031,9 @@ button.month-flat:hover,
 .admin-light .hover\:bg-sky-500\/25:hover { background-color: #e0f2fe !important; }
 .admin-light .hover\:bg-rose-500\/25:hover { background-color: #ffe4e6 !important; }
 .admin-light .border-sky-500\/20,
-.admin-light .border-sky-500\/25 { border-color: #F7FFE0 !important; }
-.admin-light .text-sky-200\/90 { color: #65A800 !important; }
-.admin-light .text-sky-300\/70 { color: #65A800 !important; }
+.admin-light .border-sky-500\/25 { border-color: #bae6fd !important; }
+.admin-light .text-sky-200\/90 { color: #0369a1 !important; }
+.admin-light .text-sky-300\/70 { color: #0284c7 !important; }
 .admin-light .text-cyan-300 { color: #0891b2 !important; }
 .admin-light .ring-cyan-500\/30 { --tw-ring-color: #a5f3fc; }
 .admin-light .bg-black\/30 { background-color: #e2e8f0 !important; color: #475569; }
@@ -1028,18 +1044,18 @@ button.month-flat:hover,
 /* ===================================================================
    PREMIUM CALENDAR — SOLID SHIFT CELLS
    =================================================================== */
-.cal-premium-pg { background: #65A800 !important; color: #ffffff !important; }
-.cal-premium-si { background: #84CC16 !important; color: #0F172A !important; }
+.cal-premium-pg { background: #1e40af !important; color: #ffffff !important; }
+.cal-premium-si { background: #adff2f !important; color: #1a2e05 !important; }
 .cal-premium-sr { background: #f97316 !important; color: #ffffff !important; }
-.cal-premium-ml { background: #BCE600 !important; color: #ffffff !important; }
+.cal-premium-ml { background: #3F93FD !important; color: #ffffff !important; }
 
 .cal-today-premium { border-color: #000 !important; }
 
 /* Legend/summary badge variants */
-.cal-badge-pg { background: #65A800 !important; color: #ffffff !important; }
-.cal-badge-si { background: #84CC16 !important; color: #0F172A !important; }
+.cal-badge-pg { background: #1e40af !important; color: #ffffff !important; }
+.cal-badge-si { background: #adff2f !important; color: #1a2e05 !important; }
 .cal-badge-sr { background: #f97316 !important; color: #ffffff !important; }
-.cal-badge-ml { background: #BCE600 !important; color: #ffffff !important; }
+.cal-badge-ml { background: #3F93FD !important; color: #ffffff !important; }
 .cal-badge-neutral { background: #64748b !important; color: #ffffff !important; }
 
 /* --- DASHBOARD LIGHT MODE PROTECTION --- */
@@ -1061,13 +1077,13 @@ button.month-flat:hover,
   font-size: 12px;
   font-weight: 700;
   line-height: 1.3;
-  color: #D6FF00;
+  color: #2F8BF8;
 }
 .badge-simple-time {
   font-size: 10px;
   font-weight: 600;
   line-height: 1.2;
-  color: rgba(214,255,0, 0.65);
+  color: rgba(47,139,248, 0.65);
 }
 
 /* ===================================================================
@@ -1079,26 +1095,31 @@ button.month-flat:hover,
 }
 .stats-card .bg-grid {
   position: absolute; inset: 0;
-  background-image: none;
+  background-image:
+    linear-gradient(rgba(47,139,248,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(47,139,248,0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.4), transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.4), transparent 70%);
   pointer-events: none;
 }
 .stats-card .bg-orb-1 {
   position: absolute; top: -25%; right: -10%;
   width: 200px; height: 200px;
-  background: #D6FF00; opacity: 0.10;
+  background: radial-gradient(circle, rgba(47,139,248,0.1), transparent 70%);
   border-radius: 50%; filter: blur(40px); pointer-events: none;
 }
 .stats-card .bg-orb-2 {
   position: absolute; bottom: -20%; left: -10%;
   width: 160px; height: 160px;
-  background: #8B5CF6; opacity: 0.08;
+  background: radial-gradient(circle, rgba(112,102,237,0.07), transparent 70%);
   border-radius: 50%; filter: blur(50px); pointer-events: none;
 }
 .stats-card .bg-ring-glow {
   position: absolute;
   top: 50%; right: 60%; transform: translate(-50%, -50%);
   width: 180px; height: 180px;
-  background: #D6FF00; opacity: 0.06;
+  background: radial-gradient(circle, rgba(173,255,47,0.05), transparent 60%);
   border-radius: 50%; filter: blur(30px); pointer-events: none;
 }
 /* Fingerprint button utility classes */
@@ -1131,8 +1152,8 @@ button.month-flat:hover,
 
 /* Icon glow variation */
 @keyframes fingerprintGlow {
-  0%, 100% { filter: drop-shadow(0 0 8px rgba(214,255,0,0.08)); }
-  50% { filter: drop-shadow(0 0 18px rgba(214,255,0,0.15)); }
+  0%, 100% { filter: drop-shadow(0 0 8px rgba(47,139,248,0.08)); }
+  50% { filter: drop-shadow(0 0 18px rgba(47,139,248,0.15)); }
 }
 
 /* Ripple rings expanding outward */
@@ -1160,7 +1181,7 @@ button.month-flat:hover,
   position: absolute;
   inset: -8px;
   border-radius: 9999px;
-  border: 1.4px solid rgba(214,255,0,0.42);
+  border: 1.4px solid rgba(47,139,248,0.42);
   opacity: 0;
   pointer-events: none;
   animation: rippleSoftIn 3.4s cubic-bezier(.4,0,.2,1) infinite;
@@ -1218,10 +1239,10 @@ button.month-flat:hover,
 /* Logo glow pulse */
 @keyframes logoGlow {
   0%, 100% {
-    filter: drop-shadow(0 0 8px rgba(214,255,0,0.05));
+    filter: drop-shadow(0 0 8px rgba(47,139,248,0.05));
   }
   50% {
-    filter: drop-shadow(0 0 16px rgba(214,255,0,0.10));
+    filter: drop-shadow(0 0 16px rgba(47,139,248,0.10));
   }
 }
 
@@ -1338,7 +1359,7 @@ input:-webkit-autofill:active {
 }
 .pz-chip[data-type="success"] { background: rgba(16, 185, 129, 0.10); color: #059669; }
 .pz-chip[data-type="error"]   { background: rgba(239, 68, 68, 0.09);  color: #DC2626; }
-.pz-chip[data-type="info"]    { background: rgba(47, 139, 248, 0.09); color: #B8E000; }
+.pz-chip[data-type="info"]    { background: rgba(47, 139, 248, 0.09); color: #1F74E0; }
 .pz-chip[data-type="warning"] { background: rgba(245, 158, 11, 0.11); color: #B45309; }
 
 /* — Isi pesan: judul + keterangan (baris dipisah newline di pemanggil) — */
@@ -1405,10 +1426,10 @@ input:-webkit-autofill:active {
   border-radius: 0;
 }
 /* theme--light ditulis lebih dulu agar rule tipe menang */
-.Toastify__toast .Toastify__progress-bar-theme--light { background: #D6FF00; }
+.Toastify__toast .Toastify__progress-bar-theme--light { background: #2F8BF8; }
 .Toastify__toast .Toastify__progress-bar--success { background: #059669; }
 .Toastify__toast .Toastify__progress-bar--error   { background: #DC2626; }
-.Toastify__toast .Toastify__progress-bar--info    { background: #D6FF00; }
+.Toastify__toast .Toastify__progress-bar--info    { background: #2F8BF8; }
 .Toastify__toast .Toastify__progress-bar--warning { background: #F59E0B; }
 
 /* Redefinisi keyframes dist (nama persis v11): scaleX -> erosi clip-path */
@@ -1461,48 +1482,48 @@ input:-webkit-autofill:active {
 }
 /* ═══════════════════ AKHIR TOAST — Clean Solid ═══════════════════ */
 /* ═══════════════════ RING ANIMASI CARD HEADER PEGAWAI ═══════════════════ */
-/* Ring kini hanya garis tepi tipis: lapisan ::after full-cover dihapus karena
-   menutupi seluruh kartu putih. */
+/* Dua garis komet biru & hijau design.md berjalan memutari tepi card header.
+   Ring dipotong via mask-composite sehingga konten card tidak tersentuh.
+   Yang berputar hanya lapisan conic-gradient lewat transform — tanpa repaint
+   gradien per frame. Ukuran: ring halus 1.5px, satu putaran 6 detik. */
 .ot-header-ring {
   position: absolute;
   inset: 0;
   border-radius: 26px;
   pointer-events: none;
-  border: 1.5px solid rgba(16,185,129,0.35);
+  overflow: hidden;
+  padding: 1.5px;
+  background: linear-gradient(115deg,
+    rgba(47,139,248,0.22), rgba(57,192,223,0.20),
+    rgba(16,185,129,0.22), rgba(133,198,0,0.20));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask-composite: exclude;
+}
+
+.ot-header-ring::after {
+  content: "";
+  position: absolute;
+  inset: -60%; /* 200%+ supaya sudut tetap tertutup saat dirotasi */
+  background: conic-gradient(from 0deg,
+    transparent 0deg 30deg,
+    #2F8BF8 62deg,
+    #7FCBFF 100deg,
+    rgba(127,203,255,0) 142deg,
+    transparent 172deg 200deg,
+    #10B981 232deg,
+    #ADFF2F 268deg,
+    rgba(173,255,47,0) 308deg,
+    transparent 360deg);
+  filter: blur(1px);
+  animation: ot-ring-orbit 6s linear infinite;
+  will-change: transform;
+}
+
+@keyframes ot-ring-orbit { to { transform: rotate(1turn); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ot-header-ring::after { animation: none; opacity: 0.55; }
 }
 /* ═══════════════ AKHIR RING ANIMASI CARD HEADER PEGAWAI ═══════════════ */
-
-/* Permukaan hijau/lime: SEMUA teks & ikon wajib hitam (permintaan desain).
-   Termasuk turunan, serta mengalahkan util text-white / text-pure-white. */
-.bg-\[\#D6FF00\], .bg-\[\#D6FF00\] *,
-.bg-\[\#B8E000\], .bg-\[\#B8E000\] *,
-.bg-\[\#E8FF66\], .bg-\[\#E8FF66\] *,
-.bg-\[\#BCE600\], .bg-\[\#BCE600\] *,
-.bg-\[\#A3CC00\], .bg-\[\#A3CC00\] *,
-.bg-green-yellow, .bg-green-yellow *,
-.bg-emerald-500, .bg-\[\#10B981\], .bg-\[\#10B981\] * {
-  color: #000000 !important;
-}
-/* Elemen berlatar lime tetapi memakai style inline color putih */
-.bg-\[\#D6FF00\][style*="color:#fff"],
-.bg-\[\#D6FF00\][style*="color: #fff"] {
-  color: #000000 !important;
-}
-
-/* Utilitas teks putih di dalam permukaan lime harus kalah (spesifisitas 2 kelas,
-   termasuk saat elemen juga memakai .hero-card-bg). */
-.bg-\[\#D6FF00\] .text-white,
-.bg-\[\#D6FF00\] .text-pure-white,
-.bg-\[\#D6FF00\] .text-white\/90,
-.bg-\[\#D6FF00\] .text-white\/85,
-.bg-\[\#D6FF00\] .text-white\/80,
-.bg-\[\#D6FF00\] .text-white\/70,
-.bg-\[\#B8E000\] .text-white,
-.bg-\[\#B8E000\] .text-pure-white,
-.bg-\[\#E8FF66\] .text-white,
-.bg-\[\#BCE600\] .text-white,
-.bg-\[\#A3CC00\] .text-white,
-.hero-card-bg.bg-\[\#D6FF00\],
-.hero-card-bg.bg-\[\#D6FF00\] .text-white {
-  color: #000000 !important;
-}

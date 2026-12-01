@@ -50,12 +50,12 @@ const initials = (name) => {
 };
 const avatarGradient = (name = "") => {
   const grads = [
-    "bg-[#D6FF00]",
-    "bg-[#10B981]",
-    "bg-[#8B5CF6]",
-    "bg-[#F59E0B]",
-    "bg-[#EF4444]",
-    "bg-[#3F6212]",
+    "from-electric-violet to-deep-indigo",
+    "from-sky-500 to-blue-700",
+    "from-emerald-500 to-teal-700",
+    "from-green-yellow to-electric-violet",
+    "from-rose-500 to-pink-700",
+    "from-sky-500 to-blue-700",
   ];
   let sum = 0;
   for (let i = 0; i < name.length; i++) sum += name.charCodeAt(i);
@@ -458,7 +458,7 @@ export default function OvertimeManagementPage() {
             {filtered.map((r) => (
               <div key={r.id} className="px-4 py-3 hover:bg-white/[0.03] transition-colors">
                 <div className="flex items-start gap-3">
-                  <div className={`w-8 h-8 rounded-full ${avatarGradient(r.user?.full_name)} flex items-center justify-center text-white text-[10px] font-bold shrink-0`}>
+                  <div className={`w-8 h-8 rounded-full bg-gradient-to-br ${avatarGradient(r.user?.full_name)} flex items-center justify-center text-white text-[10px] font-bold shrink-0`}>
                     {initials(r.user?.full_name)}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -686,7 +686,7 @@ export default function OvertimeManagementPage() {
                     type="checkbox"
                     checked={createUsers.includes(m.id)}
                     onChange={() => setCreateUsers((p) => (p.includes(m.id) ? p.filter((x) => x !== m.id) : [...p, m.id]))}
-                    className="accent-[#D6FF00] w-3.5 h-3.5 shrink-0"
+                    className="accent-[#2F8BF8] w-3.5 h-3.5 shrink-0"
                   />
                   <span className="flex-1 min-w-0 truncate font-medium">{m.full_name}</span>
                   {m.position && <span className="text-[9px] text-slate-mist/70 truncate max-w-[45%]">{m.position}</span>}

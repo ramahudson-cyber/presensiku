@@ -143,8 +143,8 @@ function LeaveItemCard({ item, profile, onApprove, onRejectClick, processing, on
               display: "inline-flex", alignItems: "center", gap: 8,
               padding: "9px 16px", borderRadius: 9999, cursor: "pointer",
               fontFamily: "inherit", fontSize: 12.5, fontWeight: 700,
-              color: "#3F6212", background: "rgba(214,255,0,0.08)",
-              border: "1px solid rgba(214,255,0,0.24)",
+              color: "#1d4ed8", background: "rgba(47,139,248,0.08)",
+              border: "1px solid rgba(47,139,248,0.24)",
               transition: "background .2s",
             }}
           >
@@ -170,7 +170,7 @@ function LeaveItemCard({ item, profile, onApprove, onRejectClick, processing, on
               padding: "14px 30px 14px 22px", borderRadius: 9999,
               border: "none", cursor: processing ? "wait" : "pointer",
               fontFamily: "inherit", fontSize: 15, fontWeight: 700,
-              color: "#052e1b", background: "#10B981",
+              color: "#052e1b", background: "linear-gradient(180deg,#34d399,#0ea872)",
               boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06), 0 1px 2px rgba(5,150,105,0.12)",
               transition: "all .35s cubic-bezier(0.32,0.72,0,1)", opacity: processing ? 0.6 : 1,
             }}
@@ -420,7 +420,7 @@ export default function LeaveManagementPage() {
             <div style={{ display: "flex", alignItems: "center", gap: 28, marginTop: 18 }}>
               <div
                 style={{ width: 130, height: 130, borderRadius: "50%", flexShrink: 0,
-                  background: "#F59E0B",
+                  background: "conic-gradient(#f59e0b 0 22%,#7c3aed 22% 43%,#e2e8f0 43% 73%,#e2e8f0 73% 100%)",
                   display: "flex", alignItems: "center", justifyContent: "center", position: "relative", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06)" }}
                 aria-label={`Total ${items.length} permohonan: ${pendingCount} menunggu, ${approvedCount} disetujui, ${rejectedCount} ditolak`}
                 role="img"
@@ -518,7 +518,7 @@ export default function LeaveManagementPage() {
                   style={{
                     flex: 1, padding: "14px 20px", borderRadius: 9999, border: "none",
                     cursor: processing ? "wait" : "pointer", fontSize: 14.5, fontWeight: 600,
-                    background: "#EF4444", color: "#fff",
+                    background: "linear-gradient(180deg,#fb7185,#e11d48)", color: "#fff",
                     boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06), 0 1px 2px rgba(225,29,72,0.12)",
                     opacity: processing ? 0.6 : 1, transition: "all .35s cubic-bezier(0.32,0.72,0,1)",
                   }}
@@ -616,7 +616,7 @@ function AttachmentPreview({ url, type }) {
           rel="noopener noreferrer"
           style={{
             display: "inline-block", marginTop: 12, fontSize: 12.5, fontWeight: 700,
-            color: "#3F6212", textDecoration: "none",
+            color: "#1d4ed8", textDecoration: "none",
           }}
         >
           Buka ukuran penuh

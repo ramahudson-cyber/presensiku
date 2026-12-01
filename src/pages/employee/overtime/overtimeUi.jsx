@@ -1,7 +1,7 @@
 // src/pages/employee/overtime/overtimeUi.jsx
 /* eslint-disable react-refresh/only-export-components -- token & helper dipakai bersama halaman lembur */
 // Token, helper, dan komponen kecil modul Lembur.
-// Warna mengikuti DESIGN.md (biru brand #D6FF00, teks #0F172A, border halus).
+// Warna mengikuti DESIGN.md (biru brand #2F8BF8, teks #0F172A, border halus).
 import { useEffect, useRef, useState } from "react";
 import Skeleton from "../../../components/Skeleton";
 
@@ -13,15 +13,15 @@ export const OT = {
   text: "#0F172A",
   textSec: "#475569",
   textMuted: "#94A3B8",
-  brand: "#D6FF00",
-  brandDark: "#B8E000",
-  iconBg: "#F7FFE0",
+  brand: "#2F8BF8",
+  brandDark: "#1F74E0",
+  iconBg: "#EEF6FF",
   shadow: "0 2px 4px rgba(0,0,0,0.04)",
   rowShadow: "0 1px 2px rgba(0,0,0,0.05)",
 };
 
 export const STATUS = {
-  pending: { label: "Menunggu", color: "#3F6212", bg: "rgba(101,168,0,0.10)", border: "rgba(101,168,0,0.25)" },
+  pending: { label: "Menunggu", color: "#3B82F6", bg: "rgba(59,130,246,0.10)", border: "rgba(59,130,246,0.25)" },
   approved: { label: "Disetujui", color: "#10B981", bg: "rgba(16,185,129,0.10)", border: "rgba(16,185,129,0.25)" },
   rejected: { label: "Ditolak", color: "#EF4444", bg: "rgba(239,68,68,0.08)", border: "rgba(239,68,68,0.22)" },
 };
@@ -88,7 +88,7 @@ export const Icon = {
   check: (p = {}) => <svg {...ic(p)}><path d="M5 13l4 4L19 7" /></svg>,
   close: (p = {}) => <svg {...ic(p)}><path d="M6 18L18 6M6 6l12 12" /></svg>,
   send: (p = {}) => <svg {...ic(p)}><path d="M22 2 11 13" /><path d="M22 2 15 22l-4-9-9-4z" /></svg>,
-  info: (p = {}) => <svg width={p.size || 18} height={p.size || 18} viewBox="0 0 24 24" fill="#D6FF00" style={p.style}><circle cx="12" cy="12" r="10" /><path d="M12 10.5v6" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" /><circle cx="12" cy="7.5" r="1.3" fill="#fff" /></svg>,
+  info: (p = {}) => <svg width={p.size || 18} height={p.size || 18} viewBox="0 0 24 24" fill="#2F8BF8" style={p.style}><circle cx="12" cy="12" r="10" /><path d="M12 10.5v6" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" /><circle cx="12" cy="7.5" r="1.3" fill="#fff" /></svg>,
   doc: (p = {}) => <svg {...ic(p)}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M9 13h6M9 17h6" /></svg>,
   wallet: (p = {}) => <svg {...ic(p)}><rect x="2.5" y="6" width="19" height="14" rx="3" /><path d="M2.5 10h19M16 15h2" /></svg>,
   list: (p = {}) => <svg {...ic(p)}><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg>,

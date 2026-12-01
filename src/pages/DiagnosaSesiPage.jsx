@@ -85,12 +85,12 @@ export default function DiagnosaSesiPage() {
 
   return (
     <div className="min-h-screen bg-[#F4F2FB] pb-10">
-      <header className="bg-[#D6FF00] px-4 pt-[calc(env(safe-area-inset-top,0px)+12px)] pb-3 flex items-center gap-3">
+      <header className="bg-[#2F8BF8] px-4 pt-[calc(env(safe-area-inset-top,0px)+12px)] pb-3 flex items-center gap-3">
         <button type="button" onClick={() => navigate(-1)} aria-label="Kembali"
-          className="w-9 h-9 rounded-full bg-black/10 text-black flex items-center justify-center">
+          className="w-9 h-9 rounded-full bg-white/20 text-white flex items-center justify-center">
           <ArrowLeft size={17} />
         </button>
-        <h1 className="text-black text-[15px] font-extrabold m-0">Diagnosa Sesi</h1>
+        <h1 className="text-white text-[15px] font-extrabold m-0">Diagnosa Sesi</h1>
       </header>
 
       <div className="max-w-md mx-auto px-3 pt-3 space-y-3">
@@ -135,7 +135,7 @@ export default function DiagnosaSesiPage() {
             </div>
 
             <button type="button" onClick={copyAll}
-              className="w-full py-3 rounded-full bg-[#D6FF00] text-[#0F172A] text-[13px] font-extrabold flex items-center justify-center gap-2">
+              className="w-full py-3 rounded-full bg-[#2F8BF8] text-white text-[13px] font-extrabold flex items-center justify-center gap-2">
               <Copy size={14} /> Salin Semua Hasil
             </button>
 
