@@ -90,9 +90,12 @@ const WELCOME_STYLES = `
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: flex-start;
+    /* Konten benar-benar di tengah; footer diposisikan absolut di bawah
+       agar tidak menarik konten ke atas. Padding atas/bawah disamakan
+       supaya titik tengah konten = titik tengah layar. */
+    justify-content: center;
     gap: 8px;
-    padding: calc(64px + env(safe-area-inset-top, 0px)) 26px calc(28px + env(safe-area-inset-bottom, 0px));
+    padding: calc(32px + env(safe-area-inset-top, 0px)) 26px 32px;
     background: #ffffff;
     font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -191,7 +194,13 @@ const WELCOME_STYLES = `
   .m-btn:active { transform: scale(0.97); }
 
   /* ── FOOTER ── */
-  .m-foot { margin-top: auto; padding-top: 26px; text-align: center; }
+  .m-foot {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+    text-align: center;
+  }
   .m-foot-p { margin: 0; font-size: 12.5px; font-weight: 700; color: #64748B; }
   .m-foot-v { margin: 2px 0 0; font-size: 12px; font-weight: 600; color: #94A3B8; }
 
