@@ -6,317 +6,200 @@ export default function WelcomePage() {
   const appVersion = getCurrentVersion().version;
 
   return (
-    <div className="premium-frame">
-      <style>{PREMIUM_STYLES}</style>
+    <div className="welcome-frame">
+      <style>{WELCOME_STYLES}</style>
 
-      <div className="orb orb-a" aria-hidden="true" />
-      <div className="orb orb-b" aria-hidden="true" />
+      <div className="welcome-inner">
+        {/* Logo e-Hadir resmi */}
+        <div className="ehadir-logo">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 260" role="img" aria-label="e-Hadir">
+            <defs>
+              <linearGradient id="pinMainGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#0068c4" />
+                <stop offset="65%" stopColor="#005bb5" />
+                <stop offset="100%" stopColor="#004994" />
+              </linearGradient>
+              <linearGradient id="pinHighlightGrad" x1="20%" y1="0%" x2="80%" y2="100%">
+                <stop offset="0%" stopColor="#1e88e5" stopOpacity="0.65" />
+                <stop offset="55%" stopColor="#0d74d1" stopOpacity="0.35" />
+                <stop offset="100%" stopColor="#0052a3" stopOpacity="0.1" />
+              </linearGradient>
+              <linearGradient id="brandBlueGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#0066c0" />
+                <stop offset="100%" stopColor="#0057a8" />
+              </linearGradient>
+              <clipPath id="pinClip">
+                <path d="M 102 68 C 60 68, 30 98, 30 139 C 30 176, 61 213, 102 246 C 143 213, 174 176, 174 139 C 174 98, 144 68, 102 68 Z" />
+              </clipPath>
+            </defs>
 
-      <div className="content">
-        <div className="hero">
-          {/* Logo: location pin premium — draw + ripple + core pulse */}
-      <div className="logo reveal d-logo" aria-hidden="true">
-        <div className="logo-glow" />
-        <svg viewBox="0 0 120 120" fill="none">
-          <defs>
-            <linearGradient id="pinStroke" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="#ffffff" />
-              <stop offset="1" stopColor="rgba(255,255,255,0.45)" />
-            </linearGradient>
-          </defs>
+            {/* Pin berisi huruf e — jatuh lebih dulu */}
+            <g className="m-pin">
+              <path fill="url(#pinMainGrad)" fillRule="evenodd" d="M 102 68 C 60 68, 30 98, 30 139 C 30 176, 61 213, 102 246 C 138 217, 167 183, 173 149 L 124 149 C 120 156, 112 160, 102 160 C 86 160, 74 150, 73 136 L 174 136 C 173 96, 143 68, 102 68 Z M 74 119 C 77 104, 88 95, 102 95 C 116 95, 127 104, 130 119 Z" />
+              <g className="m-shine" clipPath="url(#pinClip)">
+                <path fill="url(#pinHighlightGrad)" d="M 34 166 C 66 196, 138 196, 170 166 C 155 198, 130 223, 102 246 C 74 223, 49 198, 34 166 Z" />
+              </g>
+            </g>
 
-          {/* Ripple sonar — memancar dari pusat logo */}
-          <ellipse className="ripple" cx="60" cy="66" rx="38" ry="26" style={{ "--delay": "1.3s" }} />
-          <ellipse className="ripple" cx="60" cy="66" rx="38" ry="26" style={{ "--delay": "2.5s" }} />
+            <rect className="m-dash" x="193" y="139" width="44" height="21" rx="1.5" fill="url(#brandBlueGrad)" />
 
-          {/* Fingerprint — alur menggambar diri (ikon FAB Presensi) */}
-          <g transform="translate(3 6) scale(4.75)" stroke="url(#pinStroke)" strokeWidth="0.55">
-            <path className="draw" pathLength="100" d="M2 12a10 10 0 0 1 18-6c.8 1.1 1.4 2.3 1.8 3.7" style={{ "--dur": "0.5s", "--delay": "0.1s" }} />
-            <path className="draw" pathLength="100" d="M21.85 16.4c.2-1.6.25-3 .12-4.6" style={{ "--dur": "0.5s", "--delay": "0.22s" }} />
-            <path className="draw" pathLength="100" d="M9 6.8a6 6 0 0 1 9 5.2c0 .8-.03 1.5-.1 2.2" style={{ "--dur": "0.5s", "--delay": "0.34s" }} />
-            <path className="draw" pathLength="100" d="M4.6 19.9C5.4 18.3 6 15.4 6 12a6 6 0 0 1 .34-2" style={{ "--dur": "0.5s", "--delay": "0.46s" }} />
-            <path className="draw" pathLength="100" d="M12 10a2 2 0 0 0-2 2c0 1.3-.12 2.9-.3 4.4" style={{ "--dur": "0.5s", "--delay": "0.58s" }} />
-            <path className="draw" pathLength="100" d="M14.1 13.1c-.05 2.5-.4 5.9-1.1 8.9" style={{ "--dur": "0.5s", "--delay": "0.7s" }} />
-            <path className="draw" pathLength="100" d="M17.35 21.1c.15-.6.4-2.2.47-3" style={{ "--dur": "0.5s", "--delay": "0.82s" }} />
-            <path className="draw" pathLength="100" d="M8.6 22.1c.25-.7.45-1.4.6-2.1" style={{ "--dur": "0.5s", "--delay": "0.94s" }} />
-          </g>
+            <g className="m-word" fill="url(#brandBlueGrad)">
+              <path d="M 260 72 H 294 V 122 H 346 V 72 H 380 V 194 H 346 V 150 H 294 V 194 H 260 Z" />
+              <path fillRule="evenodd" d="M 442 99 C 472 99, 491 116, 491 146 V 194 H 460 V 182 C 453 191, 442 196, 428 196 C 405 196, 391 182, 391 163 C 391 142, 408 131, 439 131 H 459 V 128 C 459 119, 452 114, 439 114 C 427 114, 417 118, 409 124 L 397 107 C 409 101, 424 99, 442 99 Z M 437 175 C 450 175, 459 168, 459 158 V 150 H 441 C 427 150, 421 154, 421 162 C 421 170, 427 175, 437 175 Z" />
+              <path fillRule="evenodd" d="M 573 66 H 605 V 194 H 574 V 182 C 567 191, 556 196, 543 196 C 517 196, 500 176, 500 147 C 500 118, 517 99, 543 99 C 556 99, 566 104, 573 112 Z M 553 171 C 566 171, 574 161, 574 147 C 574 133, 566 124, 553 124 C 540 124, 532 133, 532 147 C 532 161, 540 171, 553 171 Z" />
+              <rect x="625" y="101" width="32" height="93" rx="1" />
+              <path d="M 677 101 H 708 V 117 C 714 105, 725 99, 739 99 C 744 99, 748 100, 751 101 V 129 C 747 128, 742 127, 736 127 C 718 127, 709 137, 709 156 V 194 H 677 Z" />
+            </g>
 
-          {/* Titik inti */}
-          <path className="core" d="M2 16h.01" transform="translate(3 6) scale(4.75)" stroke="#fff" strokeWidth="0.95" />
-        </svg>
-      </div>
-
-          <h1 className="wordmark reveal d-word">Presensiku</h1>
-
-          <p className="tagline reveal d-tag">
-            Absen anti ribet,
-            <br />
-            kerja makin greget!
-          </p>
-
-          <p className="motto reveal d-motto">Disiplin · Akurat · Optimal</p>
-
-          <button className="btn reveal d-btn" type="button" onClick={() => navigate("/login")}>
-            Mulai Sekarang
-            <span className="ico">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
-            </span>
-          </button>
+            <g className="m-check" fill="url(#brandBlueGrad)">
+              <path d="M 615 70 C 619 66, 625 66, 629 70 L 641 81 C 654 64, 672 49, 691 41 C 695 39, 699 42, 697 46 C 679 60, 661 78, 646 97 C 643 101, 638 101, 635 97 L 615 77 C 612 74, 612 72, 615 70 Z" />
+              <path fill="none" stroke="url(#brandBlueGrad)" strokeWidth="6.5" strokeLinecap="round" d="M 617 44 C 629 33, 648 33, 660 44" />
+              <path fill="none" stroke="url(#brandBlueGrad)" strokeWidth="6.5" strokeLinecap="round" d="M 626 54 C 633 48, 644 48, 651 54" />
+            </g>
+          </svg>
         </div>
 
-        <footer className="footer reveal d-foot">
-          <p className="place">Presensiku</p>
-          <p className="ver">v{appVersion} — Presensiku</p>
-        </footer>
+        <p className="m-tag">
+          Absen anti ribet,
+          <span className="m-tag2">kerja makin greget!</span>
+        </p>
+
+        <button className="m-btn" type="button" onClick={() => navigate("/login")}>
+          Mulai Sekarang
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </button>
       </div>
+
+      <footer className="m-foot">
+        <p className="m-foot-p">Presensiku</p>
+        <p className="m-foot-v">v{appVersion} — Presensiku</p>
+      </footer>
     </div>
   );
 }
 
-const PREMIUM_STYLES = `
-  .premium-frame {
+const WELCOME_STYLES = `
+  .welcome-frame {
     position: relative;
     box-sizing: border-box;
-    /* 100vh fallback WAJIB: svh/dvh mengecil saat ada inset sistem (URL bar,
-       gesture nav) sehingga frame berhenti lebih awal dan background putih
-       body terlihat sebagai gap di bawah. 100vh = large viewport, selalu
-       menutup; kelebihan tinggi ditampung overflow: hidden. */
     min-height: 100vh;
     min-height: 100svh;
     min-height: 100dvh;
-    overflow: hidden;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 24px 24px calc(24px + env(safe-area-inset-bottom, 0px));
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    /* Palet biru dari desain referensi: turquoise → biru → ungu-biru.
-       Hanya warna yang berubah; struktur, ukuran, jarak, dan animasi tetap. */
-    background: linear-gradient(160deg, #39C0DF 0%, #32ACFB 32%, #3F93FD 62%, #4A7CFB 100%);
+    gap: 8px;
+    padding: 32px 26px calc(28px + env(safe-area-inset-bottom, 0px));
+    background: #ffffff;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  .premium-frame::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: radial-gradient(circle farthest-side at 50% -20%, rgba(255,255,255,0.14), rgba(255,255,255,0) 62%);
-  }
-  .premium-frame::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: radial-gradient(circle farthest-side at 50% 115%, rgba(6,24,48,0.5), rgba(6,24,48,0) 60%);
-  }
 
-  .orb {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(90px);
-    mix-blend-mode: screen;
-    pointer-events: none;
-    will-change: transform;
-  }
-  .orb-a {
-    width: 340px; height: 340px;
-    top: -8%; left: -6%;
-    background: rgba(110,255,196,0.42);
-    animation: driftA 14s cubic-bezier(0.32,0.72,0,1) infinite alternate;
-  }
-  .orb-b {
-    width: 300px; height: 300px;
-    bottom: -10%; right: -8%;
-    background: rgba(84,226,212,0.5);
-    animation: driftB 18s cubic-bezier(0.32,0.72,0,1) infinite alternate;
-  }
-  @keyframes driftA { to { transform: translate3d(70px,50px,0) scale(1.15); } }
-  @keyframes driftB { to { transform: translate3d(-60px,-40px,0) scale(1.1); } }
-
-  .content {
-    position: relative;
-    z-index: 10;
+  .welcome-inner {
     width: 100%;
-    max-width: 400px;
-    min-height: 88dvh;
+    max-width: 340px;
     display: flex;
     flex-direction: column;
     align-items: center;
-  }
-  .hero {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
+    margin: 0 auto;
   }
 
-  /* ── Logo ── */
-  .logo {
-    position: relative;
-    width: 170px;
-    height: 170px;
-    animation: logoFloat 7s cubic-bezier(0.32,0.72,0,1) 3.6s infinite alternate;
-    will-change: transform;
-  }
-  .logo-glow {
-    position: absolute;
-    inset: 10%;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(255,255,255,0.30), rgba(255,255,255,0) 66%);
-    filter: blur(24px);
-    animation: glowPulse 5s cubic-bezier(0.32,0.72,0,1) 2.4s infinite alternate;
-    will-change: transform, opacity;
-  }
-  .logo svg { position: relative; display: block; width: 100%; height: 100%; overflow: visible; }
+  .ehadir-logo { width: 100%; max-width: 286px; display: block; }
+  .ehadir-logo svg { width: 100%; height: auto; display: block; overflow: visible; }
 
-  .draw {
-    fill: none;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-dasharray: 100;
-    stroke-dashoffset: 100;
-    animation: drawStroke var(--dur, 0.9s) cubic-bezier(0.16,1,0.3,1) forwards;
-    animation-delay: var(--delay, 0s);
-  }
-  .pin        { --dur: 1.6s; --delay: 0.3s; stroke-width: 3; }
-  .inner-line { --dur: 0.8s; --delay: 1.7s; stroke-width: 2.2; stroke: rgba(255,255,255,0.85); }
-  @keyframes drawStroke { to { stroke-dashoffset: 0; } }
+  /* ── MOTION PREMIUM ────────────────────────────────────────────
+     Pin (berisi huruf e) jatuh lebih dulu, lalu tanda hubung memanjang,
+     huruf H-a-d-i-r naik berurutan, terakhir centang & sinyal.
+     Hanya transform/opacity agar tetap di GPU. */
+  .m-pin   { transform-origin: 102px 150px; animation: eDrop 0.85s cubic-bezier(.22,1.2,.36,1) both; }
+  .m-shine { animation: fadeIn 0.6s ease 0.72s both; }
+  .m-dash  { transform-origin: 193px 149px; animation: dashIn 0.42s cubic-bezier(.16,1,.3,1) 0.58s both; }
+  .m-word > * { animation: letterRise 0.58s cubic-bezier(.16,1,.3,1) both; }
+  .m-word > *:nth-child(1) { animation-delay: 0.70s; }
+  .m-word > *:nth-child(2) { animation-delay: 0.78s; }
+  .m-word > *:nth-child(3) { animation-delay: 0.86s; }
+  .m-word > *:nth-child(4) { animation-delay: 0.94s; }
+  .m-word > *:nth-child(5) { animation-delay: 1.02s; }
+  .m-check { transform-origin: 650px 70px; animation: checkPop 0.55s cubic-bezier(.16,1.4,.3,1) 1.18s both; }
+  .m-tag   { animation: softUp 0.6s cubic-bezier(.16,1,.3,1) 1.30s both; }
+  .m-btn   { animation: softUp 0.6s cubic-bezier(.16,1,.3,1) 1.42s both; }
+  .m-foot  { animation: fadeIn 0.6s ease 1.55s both; }
 
-  .ripple {
-    fill: none;
-    stroke: rgba(255,255,255,0.4);
-    stroke-width: 1.4;
-    transform-box: fill-box;
-    transform-origin: center;
-    opacity: 0;
-    animation: ripple 3s cubic-bezier(0.32,0.72,0,1) infinite;
-    animation-delay: var(--delay, 0s);
+  @keyframes eDrop {
+    0%   { transform: translateY(-150px) scale(.55); opacity: 0; }
+    55%  { transform: translateY(14px) scale(1.06); opacity: 1; }
+    78%  { transform: translateY(-5px) scale(.985); }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
   }
-  @keyframes ripple {
-    0%   { transform: scale(0.35); opacity: 0; }
-    12%  { opacity: 0.5; }
-    100% { transform: scale(2.6); opacity: 0; }
+  @keyframes dashIn {
+    0%   { transform: scaleX(0); opacity: 0; }
+    100% { transform: scaleX(1); opacity: 1; }
   }
+  @keyframes letterRise {
+    0%   { transform: translateY(26px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes checkPop {
+    0%   { transform: scale(.3) rotate(-14deg); opacity: 0; }
+    70%  { transform: scale(1.12) rotate(3deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+  @keyframes softUp {
+    0%   { transform: translateY(14px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-  .core {
-    opacity: 0;
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: dotPop 0.7s cubic-bezier(0.34,1.56,0.64,1) 2s forwards,
-               corePulse 3.2s cubic-bezier(0.32,0.72,0,1) 2.8s infinite alternate;
-  }
-  .core-outer { fill: rgba(255,255,255,0.16); }
-  .core-mid   { fill: rgba(255,255,255,0.45); }
-  .core-dot   { fill: #fff; }
-  @keyframes dotPop {
-    from { opacity: 0; transform: scale(0.3); }
-    to   { opacity: 1; transform: scale(1); }
-  }
-  @keyframes corePulse {
-    from { transform: scale(0.96); }
-    to   { transform: scale(1.06); }
-  }
-  @keyframes logoFloat { to { transform: translate3d(0,-9px,0); } }
-  @keyframes glowPulse { to { transform: scale(1.12); opacity: 1; } }
-
-  /* ── Reveal berurutan ── */
-  .reveal {
-    opacity: 0;
-    filter: blur(10px);
-    transform: translate3d(0,26px,0);
-    animation: reveal 0.65s cubic-bezier(0.16,1,0.3,1) forwards;
-    animation-delay: var(--d, 0s);
-  }
-  @keyframes reveal { to { opacity: 1; filter: blur(0); transform: translate3d(0,0,0); } }
-
-  .wordmark {
-    margin-top: 34px;
-    font-size: clamp(30px, 9vw, 38px);
-    font-weight: 700;
-    letter-spacing: 0.3em;
-    text-indent: 0.3em;
-    color: #fff;
-    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.08));
-  }
-  .tagline {
-    margin-top: 18px;
-    font-size: 18px;
-    font-weight: 400;
+  /* ── TAGLINE ── */
+  .m-tag {
+    margin: 20px 0 0;
+    font-size: 15.5px;
+    font-weight: 500;
     line-height: 1.55;
-    color: rgba(255,255,255,0.78);
+    letter-spacing: -0.005em;
+    text-align: center;
+    color: #334155;
   }
-  .motto {
-    margin-top: 22px;
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.34em;
-    text-indent: 0.34em;
-    color: rgba(255,255,255,0.42);
-  }
+  .m-tag2 { display: block; color: #1976D2; font-weight: 600; }
 
   /* ── CTA ── */
-  .btn {
-    margin-top: 40px;
+  .m-btn {
+    margin-top: 26px;
     display: inline-flex;
     align-items: center;
-    gap: 16px;
-    padding: 9px 9px 9px 30px;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    max-width: 250px;
+    height: 44px;
     border: none;
     border-radius: 999px;
-    background: #fff;
-    color: #0B3A66;
+    background: #1976D2;
+    color: #ffffff;
     font-family: inherit;
-    font-size: 16px;
-    font-weight: 600;
+    font-size: 13.5px;
+    font-weight: 700;
     cursor: pointer;
-    box-shadow:
-      0 1px 0 rgba(255,255,255,0.9) inset,
-      0 1px 2px rgba(0,0,0,0.08);
-    transition: transform 0.45s cubic-bezier(0.32,0.72,0,1), box-shadow 0.45s cubic-bezier(0.32,0.72,0,1);
-    will-change: transform;
+    box-shadow: 0 8px 20px -10px rgba(25, 118, 210, 0.55);
+    transition: transform 0.3s cubic-bezier(.32,.72,0,1), box-shadow 0.3s;
   }
-  .btn:hover {
-    transform: translateY(-2px);
-    box-shadow:
-      0 1px 0 rgba(255,255,255,0.9) inset,
-      0 2px 4px rgba(0,0,0,0.10);
-  }
-  .btn:active { transform: scale(0.97); }
-  .btn .ico {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #54E2D4 0%, #2F8BF8 100%);
-    color: #fff;
-    box-shadow: 0 1px 2px rgba(47,139,248,0.15);
-    transition: transform 0.45s cubic-bezier(0.32,0.72,0,1);
-  }
-  .btn:hover .ico { transform: translateX(3px); }
+  .m-btn svg { width: 15px; height: 15px; flex: none; }
+  .m-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 24px -10px rgba(25, 118, 210, 0.62); }
+  .m-btn:active { transform: scale(0.97); }
 
-  /* ── Footer ── */
-  .footer { width: 100%; padding-bottom: 6px; text-align: center; }
-  .place { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; color: rgba(255,255,255,0.7); }
-  .ver { margin-top: 4px; font-size: 10px; font-weight: 400; letter-spacing: 0.12em; color: rgba(255,255,255,0.4); }
-
-  /* ── Urutan muncul ── */
-  .d-logo  { --d: 0s; }
-  .d-word  { --d: 0.8s; }
-  .d-tag   { --d: 1s; }
-  .d-motto { --d: 1.2s; }
-  .d-btn   { --d: 1.4s; }
-  .d-foot  { --d: 1.6s; }
+  /* ── FOOTER ── */
+  .m-foot { margin-top: auto; padding-top: 26px; text-align: center; }
+  .m-foot-p { margin: 0; font-size: 12.5px; font-weight: 700; color: #64748B; }
+  .m-foot-v { margin: 2px 0 0; font-size: 12px; font-weight: 600; color: #94A3B8; }
 
   @media (prefers-reduced-motion: reduce) {
-    .draw, .reveal, .orb, .logo, .logo-glow, .core, .ripple { animation: none !important; }
-    .draw { stroke-dashoffset: 0; }
-    .core { opacity: 1; }
-    .reveal { opacity: 1; filter: none; transform: none; }
+    .m-pin, .m-shine, .m-dash, .m-word > *, .m-check, .m-tag, .m-btn, .m-foot {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
   }
 `;

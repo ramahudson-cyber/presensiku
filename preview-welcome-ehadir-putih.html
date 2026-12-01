@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="id" data-zcode-design>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview — Welcome Screen Putih + Logo e-Hadir</title>
+<style>
+  :root{
+    --blue:#1976D2;
+    --blue-deep:#0D5AA7;
+    --blue-soft:#E8F2FC;
+    --ink:#0F172A;
+    --sec:#475569;
+    --muted:#64748B;
+    --line:#E2E8F0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#EEF2F7;color:var(--ink);padding:32px 20px 64px}
+  .wrap{max-width:1100px;margin:0 auto}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#0D5AA7;background:#E8F2FC;border:1px solid #BFDBFE;border-radius:999px;padding:5px 12px}
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 3px rgba(25,118,210,.18)}
+  h1{font-size:clamp(1.3rem,2.3vw,1.7rem);font-weight:800;letter-spacing:-.03em;margin-top:14px;line-height:1.35}
+  .lead{max-width:82ch;margin-top:10px;font-size:14px;line-height:1.7;color:var(--sec)}
+  .lead b{color:var(--ink)}
+
+  .stage{display:flex;flex-wrap:wrap;gap:26px;margin-top:26px;align-items:flex-start;justify-content:center}
+  .col{width:390px;max-width:100%}
+  .cap{font-size:14px;font-weight:800;text-align:center;margin-top:12px;line-height:1.5}
+  .cap span{font-weight:700;color:#334155}
+
+  .phone{
+    position:relative;height:760px;border-radius:32px;overflow:hidden;background:#fff;
+    border:1px solid var(--line);box-shadow:0 20px 48px -26px rgba(15,23,42,.35);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:40px 30px calc(28px + env(safe-area-inset-bottom,0px));
+  }
+  .statusbar{position:absolute;top:0;left:0;right:0;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:12px;font-weight:700;color:#0F172A}
+  .statusbar .sig{display:flex;gap:3px;align-items:flex-end}
+  .statusbar .sig i{display:block;width:3px;background:#0F172A;border-radius:1px}
+  .statusbar .bat{width:22px;height:11px;border:1.5px solid #0F172A;border-radius:3px;position:relative}
+  .statusbar .bat::after{content:"";position:absolute;inset:1.5px;right:6px;background:#0F172A;border-radius:1px}
+
+  .logo{width:100%;max-width:330px;display:block}
+  .logo svg{overflow:visible}
+  /* ── MOTION PREMIUM ─────────────────────────────────────────────
+     Timeline: e jatuh → pin mengembang → garis → teks → centang+wifi
+     Semua transform/opacity (GPU), tanpa layout shift. */
+  #pinBody     { transform-origin:102px 150px; animation: eDrop .85s cubic-bezier(.22,1.2,.36,1) both; }
+  #pinShine    { animation: shineFade .6s ease .72s both; }
+  #dash        { transform-origin:193px 149px; animation: dashIn .42s cubic-bezier(.16,1,.3,1) .58s both; }
+  #wordmark-hadir > * { animation: letterRise .58s cubic-bezier(.16,1,.3,1) both; }
+  #wordmark-hadir > *:nth-child(1){ animation-delay:.70s }
+  #wordmark-hadir > *:nth-child(2){ animation-delay:.78s }
+  #wordmark-hadir > *:nth-child(3){ animation-delay:.86s }
+  #wordmark-hadir > *:nth-child(4){ animation-delay:.94s }
+  #wordmark-hadir > *:nth-child(5){ animation-delay:1.02s }
+  #icon-check-wifi { transform-origin:650px 70px; animation: checkPop .55s cubic-bezier(.16,1.4,.3,1) 1.18s both; }
+  #icon-check-wifi path:nth-child(1){ animation: drawCheck .5s ease 1.22s both }
+  .tag  { animation: softUp .6s cubic-bezier(.16,1,.3,1) 1.30s both }
+  .btn  { animation: softUp .6s cubic-bezier(.16,1,.3,1) 1.42s both }
+  .foot { animation: softFade .6s ease 1.55s both }
+
+  @keyframes eDrop{
+    0%  { transform: translateY(-150px) scale(.55); opacity:0 }
+    55% { transform: translateY(14px) scale(1.06); opacity:1 }
+    78% { transform: translateY(-5px) scale(.985) }
+    100%{ transform: translateY(0) scale(1); opacity:1 }
+  }
+  @keyframes shineFade{ from{opacity:0} to{opacity:1} }
+  @keyframes dashIn{
+    0%  { transform: scaleX(0); opacity:0 }
+    100%{ transform: scaleX(1); opacity:1 }
+  }
+  @keyframes letterRise{
+    0%  { transform: translateY(26px); opacity:0 }
+    100%{ transform: translateY(0); opacity:1 }
+  }
+  @keyframes checkPop{
+    0%  { transform: scale(.3) rotate(-14deg); opacity:0 }
+    70% { transform: scale(1.12) rotate(3deg); opacity:1 }
+    100%{ transform: scale(1) rotate(0); opacity:1 }
+  }
+  @keyframes drawCheck{
+    0%  { stroke-dasharray:60; stroke-dashoffset:60 }
+    100%{ stroke-dasharray:60; stroke-dashoffset:0 }
+  }
+  @keyframes softUp{
+    0%  { transform: translateY(14px); opacity:0 }
+    100%{ transform: translateY(0); opacity:1 }
+  }
+  @keyframes softFade{ from{opacity:0} to{opacity:1} }
+
+  @media (prefers-reduced-motion: reduce){
+    .logo svg *{ animation:none !important; opacity:1 !important; transform:none !important }
+    .tag,.btn,.foot{ animation:none !important; opacity:1 !important; transform:none !important }
+  }
+  .logo svg{width:100%;height:auto;display:block}
+  .tag{margin-top:20px;font-size:15.5px;font-weight:500;line-height:1.55;text-align:center;color:#334155;letter-spacing:-.005em}
+  .tag .line2{display:block;color:var(--blue);font-weight:600}
+
+  .btn{
+    margin-top:26px;width:100%;max-width:250px;display:flex;align-items:center;justify-content:center;gap:8px;
+    height:44px;border-radius:999px;background:var(--blue);color:#fff;font-size:13.5px;font-weight:700;
+    border:none;box-shadow:0 8px 20px -10px rgba(25,118,210,.55);cursor:pointer;
+  }
+  .btn svg{width:15px;height:15px;stroke:#fff;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+  .foot{position:absolute;left:0;right:0;bottom:26px;text-align:center}
+  .foot .p{font-size:12.5px;font-weight:800;color:var(--muted)}
+  .foot .v{font-size:12px;font-weight:700;color:#64748B;margin-top:2px}
+
+  .note{flex:1;min-width:300px;max-width:460px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}
+  .note h2{font-size:16px;font-weight:800}
+  .note ul{list-style:none;margin-top:12px;display:grid;gap:10px}
+  .note li{display:flex;gap:9px;font-size:14px;line-height:1.65;color:var(--sec)}
+  .note li .n{width:21px;height:21px;border-radius:7px;background:var(--blue-soft);color:var(--blue-deep);display:grid;place-items:center;flex:none;font-size:12px;font-weight:800;margin-top:2px}
+  .note li b{color:var(--ink)}
+  .swatch{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .sw{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:var(--sec);background:#F8FAFC;border:1px solid var(--line);border-radius:999px;padding:5px 10px}
+  .sw i{width:14px;height:14px;border-radius:4px;display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="eyebrow"><span class="dot"></span>Preview · Welcome Screen</span>
+  <h1>Latar Putih + Logo e-Hadir</h1>
+  <p class="lead">Ikon sidik jari dihapus, latar gradien biru diganti <b>putih bersih</b>, dan logo <b>e-Hadir</b> (pin lokasi + huruf e + centang) ditiru sebagai SVG. Tagline tetap <b>“Absen anti ribet, kerja makin greget”</b>; motto “Disiplin · Akurat · Optimal” dihapus.</p>
+
+  <div class="stage">
+    <div class="col">
+      <div class="phone">
+        <div class="statusbar">
+          <span>9.41</span>
+          <span class="sig"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:10px"></i></span>
+          <span style="display:flex;align-items:center;gap:6px">100% <span class="bat"></span></span>
+        </div>
+
+        <!-- LOGO e-Hadir (SVG resmi) -->
+        <div class="logo">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 260" role="img" aria-label="e-Hadir">
+            <defs>
+              <linearGradient id="pinMainGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#0068c4"/>
+                <stop offset="65%" stop-color="#005bb5"/>
+                <stop offset="100%" stop-color="#004994"/>
+              </linearGradient>
+              <linearGradient id="pinHighlightGrad" x1="20%" y1="0%" x2="80%" y2="100%">
+                <stop offset="0%" stop-color="#1e88e5" stop-opacity="0.65"/>
+                <stop offset="55%" stop-color="#0d74d1" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#0052a3" stop-opacity="0.1"/>
+              </linearGradient>
+              <linearGradient id="brandBlueGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#0066c0"/>
+                <stop offset="100%" stop-color="#0057a8"/>
+              </linearGradient>
+              <clipPath id="pinClip">
+                <path d="M 102 68 C 60 68, 30 98, 30 139 C 30 176, 61 213, 102 246 C 143 213, 174 176, 174 139 C 174 98, 144 68, 102 68 Z"/>
+              </clipPath>
+            </defs>
+
+            <g id="pinBody">
+              <path fill="url(#pinMainGrad)" fill-rule="evenodd" d="M 102 68 C 60 68, 30 98, 30 139 C 30 176, 61 213, 102 246 C 138 217, 167 183, 173 149 L 124 149 C 120 156, 112 160, 102 160 C 86 160, 74 150, 73 136 L 174 136 C 173 96, 143 68, 102 68 Z M 74 119 C 77 104, 88 95, 102 95 C 116 95, 127 104, 130 119 Z"/>
+              <g id="pinShine" clip-path="url(#pinClip)">
+                <path fill="url(#pinHighlightGrad)" d="M 34 166 C 66 196, 138 196, 170 166 C 155 198, 130 223, 102 246 C 74 223, 49 198, 34 166 Z"/>
+              </g>
+            </g>
+
+            <rect id="dash" x="193" y="139" width="44" height="21" rx="1.5" fill="url(#brandBlueGrad)"/>
+
+            <g id="wordmark-hadir" fill="url(#brandBlueGrad)">
+              <path d="M 260 72 H 294 V 122 H 346 V 72 H 380 V 194 H 346 V 150 H 294 V 194 H 260 Z"/>
+              <path fill-rule="evenodd" d="M 442 99 C 472 99, 491 116, 491 146 V 194 H 460 V 182 C 453 191, 442 196, 428 196 C 405 196, 391 182, 391 163 C 391 142, 408 131, 439 131 H 459 V 128 C 459 119, 452 114, 439 114 C 427 114, 417 118, 409 124 L 397 107 C 409 101, 424 99, 442 99 Z M 437 175 C 450 175, 459 168, 459 158 V 150 H 441 C 427 150, 421 154, 421 162 C 421 170, 427 175, 437 175 Z"/>
+              <path fill-rule="evenodd" d="M 573 66 H 605 V 194 H 574 V 182 C 567 191, 556 196, 543 196 C 517 196, 500 176, 500 147 C 500 118, 517 99, 543 99 C 556 99, 566 104, 573 112 Z M 553 171 C 566 171, 574 161, 574 147 C 574 133, 566 124, 553 124 C 540 124, 532 133, 532 147 C 532 161, 540 171, 553 171 Z"/>
+              <rect x="625" y="101" width="32" height="93" rx="1"/>
+              <path d="M 677 101 H 708 V 117 C 714 105, 725 99, 739 99 C 744 99, 748 100, 751 101 V 129 C 747 128, 742 127, 736 127 C 718 127, 709 137, 709 156 V 194 H 677 Z"/>
+            </g>
+
+            <g id="icon-check-wifi" fill="url(#brandBlueGrad)">
+              <path d="M 615 70 C 619 66, 625 66, 629 70 L 641 81 C 654 64, 672 49, 691 41 C 695 39, 699 42, 697 46 C 679 60, 661 78, 646 97 C 643 101, 638 101, 635 97 L 615 77 C 612 74, 612 72, 615 70 Z"/>
+              <path fill="none" stroke="url(#brandBlueGrad)" stroke-width="6.5" stroke-linecap="round" d="M 617 44 C 629 33, 648 33, 660 44"/>
+              <path fill="none" stroke="url(#brandBlueGrad)" stroke-width="6.5" stroke-linecap="round" d="M 626 54 C 633 48, 644 48, 651 54"/>
+            </g>
+          </svg>
+        </div>
+
+        <p class="tag">Absen anti ribet,<span class="line2">kerja makin greget!</span></p>
+
+        <button class="btn" type="button">
+          Mulai Sekarang
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+
+        <div class="foot">
+          <div class="p">Presensiku</div>
+          <div class="v">v1.8.4 — Presensiku</div>
+        </div>
+      </div>
+      <p class="cap">SESUDAH — <span>putih bersih, logo e-Hadir, tanpa sidik jari</span></p>
+      <div style="text-align:center;margin-top:12px">
+        <button id="replay" type="button" style="font:inherit;font-size:13px;font-weight:800;color:#0D5AA7;background:#E8F2FC;border:1px solid #BFDBFE;border-radius:999px;padding:9px 16px;cursor:pointer">
+          Putar ulang animasi
+        </button>
+      </div>
+    </div>
+
+    <aside class="note">
+      <h2>Yang berubah</h2>
+      <ul>
+        <li><span class="n">1</span><span><b>Latar putih.</b> Gradien biru dan orb blur dihapus; halaman memakai permukaan putih dengan teks gelap.</span></li>
+        <li><span class="n">2</span><b style="display:none"></b><span><b>Ikon sidik jari dihapus.</b> Diganti logo e-Hadir: pin lokasi biru dengan huruf “e”, tanda hubung, kata “Hadir”, dan centang di atas huruf i.</span></li>
+        <li><span class="n">3</span><span><b>Tagline tetap.</b> “Absen anti ribet, kerja makin greget!” dipertahankan, dengan aksen warna pada kata terakhir.</span></li>
+        <li><span class="n">4</span><span><b>Motto dihapus.</b> Baris “Disiplin · Akurat · Optimal” tidak lagi ditampilkan.</span></li>
+        <li><span class="n">5</span><span><b>Tombol &amp; footer tetap.</b> “Mulai Sekarang” dan versi aplikasi tidak berubah posisi.</span></li>
+        <li><span class="n">6</span><span><b>Motion premium.</b> Pin berisi huruf “e” <b>jatuh lebih dulu</b>, lalu tanda hubung memanjang, huruf H-a-d-i-r naik berurutan, terakhir centang &amp; sinyal muncul. Total ±1.8 detik, semua transform/opacity (GPU) dan otomatis nonaktif pada <em>reduced motion</em>.</span></li>
+      </ul>
+
+      <h2 style="margin-top:20px">Palet</h2>
+      <div class="swatch">
+        <span class="sw"><i style="background:#1976D2"></i>#1976D2</span>
+        <span class="sw"><i style="background:#1268BF"></i>#1268BF</span>
+        <span class="sw"><i style="background:#0D5AA7"></i>#0D5AA7</span>
+        <span class="sw"><i style="background:#0F172A"></i>#0F172A</span>
+      </div>
+    </aside>
+  </div>
+</div>
+<script>
+  document.getElementById('replay')?.addEventListener('click', () => {
+    const el = document.querySelector('.phone');
+    el.querySelectorAll('.logo svg *, .tag, .btn, .foot').forEach((n) => {
+      n.style.animation = 'none';
+      void n.offsetWidth;
+      n.style.animation = '';
+    });
+  });
+</script>
+</body>
+</html>
