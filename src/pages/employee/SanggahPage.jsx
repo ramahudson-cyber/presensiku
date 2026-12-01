@@ -526,7 +526,7 @@ export default function SanggahPage() {
                       {!hasPending && (
                         <button type="button" onClick={() => openSheet(item)}
                           className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[11px] font-extrabold text-white transition-all duration-200 active:scale-[0.97]"
-                          style={{ background: "linear-gradient(135deg, #D6FF00, #B8E000)", color: "#0F172A" }}>
+                          style={{ background: "#D6FF00", color: "#0F172A" }}>
                           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
                           Koreksi
                         </button>
@@ -887,7 +887,7 @@ export default function SanggahPage() {
               <button
                 type="button" onClick={handleSubmit} disabled={submitting}
                 className="w-full border-none rounded-full py-[15px] text-sm font-extrabold text-[#0F172A] flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] disabled:opacity-60"
-                style={{ background: "linear-gradient(135deg, #D6FF00, #B8E000)", boxShadow: "0 1px 2px rgba(214,255,0,0.12)", fontFamily: "inherit" }}>
+                style={{ background: "#D6FF00", boxShadow: "0 1px 2px rgba(214,255,0,0.12)", fontFamily: "inherit" }}>
                 {submitting ? <Loader2 size={16} className="animate-spin" /> : (
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 2 11 13M22 2 15 22l-4-9-9-4Z" /></svg>
                 )}
@@ -909,7 +909,7 @@ export default function SanggahPage() {
               </p>
               <button type="button" onClick={() => { setSuccessOpen(false); setSheetOpen(false); toast.success("Koreksi terkirim, menunggu review admin", { position: "bottom-center" }); }}
                 className="mt-5 w-full max-w-[250px] border-none rounded-full py-[15px] text-sm font-extrabold text-[#0F172A] white flex items-center justify-center transition-all duration-200 active:scale-[0.98]"
-                style={{ background: "linear-gradient(135deg, #D6FF00, #B8E000)", fontFamily: "inherit" }}>
+                style={{ background: "#D6FF00", fontFamily: "inherit" }}>
                 Selesai
               </button>
             </div>
@@ -1032,7 +1032,7 @@ export default function SanggahPage() {
                 type="button" onClick={handleSaveEdit} disabled={editSaving}
                 className="w-full border-none rounded-full py-[15px] text-sm font-extrabold text-[#0F172A] flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98]"
                 style={{
-                  background: "linear-gradient(135deg, #D6FF00, #B8E000)", fontFamily: "inherit",
+                  background: "#D6FF00", fontFamily: "inherit",
                   cursor: editSaving ? "wait" : "pointer", opacity: editSaving ? 0.75 : 1,
                 }}
               >

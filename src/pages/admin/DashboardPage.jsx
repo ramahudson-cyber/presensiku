@@ -141,7 +141,7 @@ export default function DashboardPage() {
     <div className="flex-1">
       <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
       {/* Hero Section — violet gradient, one-row compact, in-flow with margin (Variant B) */}
-      <div className="hero-card-bg mx-3 mt-3 sm:mx-4 sm:mt-4 md:mx-5 md:mt-5 lg:mx-6 lg:mt-6 xl:mx-8 xl:mt-8 bg-gradient-to-r from-[#E8FF66] via-[#D6FF00] to-[#A3CC00] rounded-[24px] shadow-xl ring-1 ring-blue-300/40">
+      <div className="hero-card-bg mx-3 mt-3 sm:mx-4 sm:mt-4 md:mx-5 md:mt-5 lg:mx-6 lg:mt-6 xl:mx-8 xl:mt-8 bg-[#D6FF00] rounded-[24px] shadow-xl ring-1 ring-blue-300/40">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-3 px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4">
           {/* Time block — tanggal pendek di mobile agar nama tidak terdesak */}
           <div className="shrink-0">
@@ -216,7 +216,7 @@ export default function DashboardPage() {
                 return (
                   <div key={i} className="flex-1 flex flex-col items-center gap-1 sm:gap-1.5 group">
                     <span className="text-[10px] sm:text-xs text-slate-700 font-semibold tabular-nums">{val}</span>
-                    <div className={`w-full rounded-t-lg md:rounded-t-xl transition-all duration-300 group-hover:scale-105 ${isToday ? "bg-gradient-to-t from-electric-violet to-periwinkle-glow shadow-lg" : "bg-gradient-to-t from-blue-300 to-blue-200 group-hover:from-blue-400 group-hover:to-blue-300"}`} style={{ height: `${(val / maxWeekly) * 100}%`, minHeight: val > 0 ? "6px" : "0" }} />
+                    <div className={`w-full rounded-t-lg md:rounded-t-xl transition-all duration-300 group-hover:scale-105 ${isToday ? "bg-[#D6FF00] shadow-lg" : "bg-[#D6FF00]/35 group-hover:bg-[#D6FF00]/55"}`} style={{ height: `${(val / maxWeekly) * 100}%`, minHeight: val > 0 ? "6px" : "0" }} />
                     <span className={`text-[10px] sm:text-xs ${isToday ? "font-bold text-electric-violet" : "text-slate-400"}`}>{DAYS[d.getDay()]}</span>
                   </div>
                 );

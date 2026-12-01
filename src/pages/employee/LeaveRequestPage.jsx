@@ -30,7 +30,7 @@ const T = {
   iconBg: "#F7FFE0",
   blue: "#D6FF00",
   blueDeep: "#B8E000",
-  hero: "linear-gradient(160deg,#E8FF66 0%,#D6FF00 30%,#BCE600 62%,#A3CC00 100%)",
+  hero: "#D6FF00",
   red: "#EF4444",
   amber: "#F59E0B",
   emerald: "#10B981",
@@ -265,7 +265,7 @@ export default function LeaveRequestPage() {
   if (authLoading) {
     return (
       <div style={{ minHeight: "100vh", background: "#F4F2FB" }}>
-        <div style={{ height: 62, background: "linear-gradient(135deg,#D6FF00,#B8E000)" }} />
+        <div style={{ height: 62, background: "#D6FF00" }} />
         <div className="mx-auto w-full max-w-md px-4" style={{ paddingTop: 18, display: "grid", gap: 14 }}>
           <div style={{ background: "#fff", borderRadius: 20, padding: 16, border: "1px solid rgba(31,41,55,0.08)", display: "grid", gap: 12 }}>
             <Skeleton width={130} height={12} />
@@ -639,7 +639,7 @@ export default function LeaveRequestPage() {
                   width: "100%", border: "none", borderRadius: 16, padding: 14, marginTop: 12,
                   cursor: loading ? "wait" : "pointer", fontFamily: "inherit", fontSize: 13,
                   fontWeight: 800, color: "#fff",
-                  background: `linear-gradient(135deg,${T.blue},${T.blueDeep})`,
+                  background: `#D6FF00`,
                   boxShadow: "0 1px 2px rgba(214,255,0,0.12)",
                   display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
                   transition: `transform .25s ${T.ease}, box-shadow .25s`, opacity: loading ? 0.7 : 1,
@@ -802,7 +802,7 @@ export default function LeaveRequestPage() {
               onClick={() => (riwayatQuery.trim() ? setRiwayatQuery("") : setView("form"))}
               style={{
                 marginTop: 18, display: "inline-flex", alignItems: "center", gap: 7,
-                background: `linear-gradient(135deg,${T.blue},${T.blueDeep})`, color: "#fff",
+                background: `#D6FF00`, color: "#fff",
                 border: "none", borderRadius: 9999, padding: "11px 22px",
                 fontSize: 12.5, fontWeight: 700, fontFamily: "inherit", cursor: "pointer",
                 boxShadow: "0 1px 2px rgba(214,255,0,0.12)",

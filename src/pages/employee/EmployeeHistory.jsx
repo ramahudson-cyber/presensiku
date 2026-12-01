@@ -246,11 +246,11 @@ export default function EmployeeHistory() {
   };
 
   const BAR_GRAD = {
-    hadir: "linear-gradient(180deg,#5FAEFF 0%,#D6FF00 62%,#B8E000 100%)",
-    terlambat: "linear-gradient(180deg,#FCD77A 0%,#F59E0B 62%,#D97706 100%)",
-    izin:  "linear-gradient(180deg,#C4B5FD 0%,#8B5CF6 62%,#7C3AED 100%)",
-    sakit: "linear-gradient(180deg,#5EE0B0 0%,#10B981 62%,#059669 100%)",
-    alpha: "linear-gradient(180deg,#FCA5A5 0%,#EF4444 62%,#DC2626 100%)",
+    hadir: "#D6FF00",
+    terlambat: "#F59E0B",
+    izin:  "#8B5CF6",
+    sakit: "#10B981",
+    alpha: "#EF4444",
   };
 
 
@@ -290,7 +290,7 @@ export default function EmployeeHistory() {
         <header
           className="relative overflow-hidden"
           style={{
-            background: "linear-gradient(148deg, #2E76F6 0%, #D6FF00 50%, #BCE600 100%)",
+            background: "#D6FF00",
             paddingTop: "calc(env(safe-area-inset-top, 0px) + 12px)",
             paddingBottom: 46,
           }}

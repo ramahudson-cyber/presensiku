@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="id" data-zcode-design>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview — Flat Tanpa Gradient, Teks Hitam</title>
+<style>
+  :root{
+    --lime:#D6FF00; --lime-hover:#B8E000; --lime-mid:#BCE600; --lime-dark:#A3CC00;
+    --green:#10B981; --green-soft:#84CC16;
+    --ink:#0F172A; --sec:#475569; --muted:#64748B; --line:#E2E8F0; --paper:#F4F2FB;
+    --amber:#F59E0B; --red:#EF4444;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);padding:32px 20px 64px}
+  .wrap{max-width:1200px;margin:0 auto}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#3F6212;background:#F7FFE0;border:1px solid #D9F99D;border-radius:999px;padding:5px 12px}
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 3px rgba(214,255,0,.3)}
+  h1{font-size:clamp(1.3rem,2.3vw,1.7rem);font-weight:800;letter-spacing:-.03em;margin-top:14px;line-height:1.35}
+  .lead{max-width:80ch;margin-top:10px;font-size:14px;line-height:1.7;color:var(--sec)}
+  .lead b{color:var(--ink)}
+
+  .swatches{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+  .sw{width:146px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+  .sw .c{height:52px}
+  .sw .m{padding:8px 10px 10px}
+  .sw b{display:block;font-size:13px;font-weight:800;line-height:1.4}
+  .sw span{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:2px}
+
+  .stage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:26px}
+  @media(max-width:980px){.stage{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:640px){.stage{grid-template-columns:minmax(0,1fr)}}
+  .col{max-width:330px;width:100%;margin:0 auto;min-width:0}
+  .cap{font-size:14px;font-weight:800;text-align:center;margin-top:10px;line-height:1.5}
+  .cap span{font-weight:700;color:#3F6212}
+  .phone{border:1px solid var(--line);border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 14px 34px -24px rgba(15,23,42,.35)}
+  .tagbar{background:var(--lime);color:var(--ink);font-size:12px;font-weight:800;text-align:center;padding:7px;}
+
+  /* Dashboard */
+  .dash{background:var(--paper);padding:15px;min-height:430px}
+  .dash .hero{background:var(--lime);border-radius:18px;padding:14px;color:var(--ink)}
+  .dash .hero h2{font-size:16px;font-weight:800;line-height:1.4}
+  .dash .hero p{font-size:12.5px;font-weight:700;margin-top:3px;line-height:1.4}
+  .dash .hero .btn{display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:var(--ink);color:var(--lime);border-radius:999px;padding:8px 14px;font-size:12px;font-weight:800}
+  .dash .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+  .dash .st{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px}
+  .dash .st b{display:block;font-size:19px;font-weight:800}
+  .dash .st span{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-top:2px}
+  .dash .bar{height:8px;border-radius:999px;background:var(--lime);margin-top:12px}
+
+  /* Presensi */
+  .pres{background:#E8F0F7;padding:14px;min-height:430px}
+  .pres .hero{background:var(--lime);border-radius:18px;padding:13px;color:var(--ink)}
+  .pres .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .pres .row b{font-size:13px;font-weight:800}
+  .pres .pill{font-size:12px;font-weight:800;border-radius:999px;background:#fff;color:var(--ink);padding:4px 9px}
+  .pres .clock{font-size:34px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;margin-top:8px;line-height:1.2}
+  .pres .sync{text-align:center;font-size:12px;font-weight:700;margin-top:2px}
+  .pres .card{background:#fff;border:1px solid var(--line);border-radius:18px;margin-top:16px;padding:12px}
+  .pres .card h3{font-size:14px;font-weight:800}
+  .pres .tl{margin-top:10px}
+  .pres .r{display:flex;gap:9px;min-height:38px}
+  .pres .b{width:14px;height:14px;border-radius:50%;background:var(--green);flex:none;margin-top:2px}
+  .pres .b.off{background:#CBD5E1}
+  .pres .t{font-size:13px;font-weight:800}
+  .pres .d{font-size:12px;font-weight:700;color:var(--muted);margin-top:2px}
+
+  /* Admin */
+  .admin{display:flex;min-height:430px;background:var(--paper)}
+  .admin .side{width:92px;flex:none;background:#fff;border-right:1px solid var(--line);padding:12px 8px}
+  .admin .side .logo{font-size:13px;font-weight:800;color:var(--ink)}
+  .admin .side .nv{font-size:12px;font-weight:700;color:var(--muted);padding:8px 7px;border-radius:10px;margin-top:8px}
+  .admin .side .nv.on{background:var(--lime);color:var(--ink)}
+  .admin .main{flex:1;min-width:0;padding:12px}
+  .admin .banner{background:var(--lime);border-radius:14px;padding:11px;color:var(--ink)}
+  .admin .banner b{font-size:14px;font-weight:800}
+  .admin .banner span{display:block;font-size:12px;font-weight:700;margin-top:2px}
+  .admin .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px;margin-top:10px}
+  .admin .card h3{font-size:13px;font-weight:800}
+  .admin .btn{display:inline-flex;align-items:center;gap:6px;background:var(--lime);color:var(--ink);border-radius:10px;padding:8px 10px;font-size:12px;font-weight:800;margin-top:8px}
+  .admin .arow{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+  .admin .arow span{font-size:12px;font-weight:700;color:var(--sec)}
+  .avatar{width:26px;height:26px;border-radius:50%;background:var(--lime);color:#000;display:grid;place-items:center;font-size:11px;font-weight:800;flex:none}
+
+  .panel{max-width:1200px;margin:28px auto 0;border:1px solid var(--line);border-radius:18px;background:#fff;padding:18px 20px}
+  .panel h2{font-size:17px;font-weight:800}
+  .panel ul{list-style:none;margin-top:12px;display:grid;gap:9px}
+  .panel li{display:flex;gap:9px;align-items:flex-start;font-size:14px;line-height:1.65;color:var(--sec)}
+  .panel li .n{width:21px;height:21px;border-radius:7px;background:var(--lime);color:var(--ink);display:grid;place-items:center;flex:none;font-size:12px;font-weight:800;margin-top:2px}
+  .panel li b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="eyebrow"><span class="dot"></span>Preview · Flat Colors</span>
+  <h1>Tanpa Gradient, Hijau Tenang, Teks Hitam</h1>
+  <p class="lead">Semua gradient dihapus: permukaan kini <b>satu warna solid</b>. Hijau neon <b>#ADFF2F</b> diganti hijau tenang <b>#84CC16</b>, dan setiap permukaan hijau/lime memakai <b>teks hitam</b> — bukan putih.</p>
+
+  <div class="swatches">
+    <div class="sw"><div class="c" style="background:#D6FF00;color:#000"></div><div class="m"><b>Lime utama</b><span>#D6FF00 · teks hitam</span></div></div>
+    <div class="sw"><div class="c" style="background:#B8E000"></div><div class="m"><b>Lime hover</b><span>#B8E000 · teks hitam</span></div></div>
+    <div class="sw"><div class="c" style="background:#84CC16"></div><div class="m"><b>Hijau tenang</b><span>#84CC16 (ganti neon)</span></div></div>
+    <div class="sw"><div class="c" style="background:#10B981;color:#000"></div><div class="m"><b>Status hadir</b><span>#10B981 · teks hitam</span></div></div>
+    <div class="sw"><div class="c" style="background:#F59E0B"></div><div class="m"><b>Terlambat</b><span>#F59E0B · tetap</span></div></div>
+    <div class="sw"><div class="c" style="background:#EF4444;color:#fff"></div><div class="m"><b>Alpha/Ditolak</b><span>#EF4444 · tetap</span></div></div>
+  </div>
+
+  <div class="stage">
+    <div class="col">
+      <div class="phone"><div class="tagbar">Dashboard pegawai</div>
+        <div class="dash">
+          <div class="hero"><h2>Selamat pagi, Rina</h2><p>Shift Pagi · 07.30 – 14.00</p><span class="btn">Absen sekarang</span></div>
+          <div class="stats">
+            <div class="st"><b>22</b><span>Hadir</span></div>
+            <div class="st"><b style="color:#B45309">2</b><span>Terlambat</span></div>
+          </div>
+          <div class="bar"></div>
+        </div>
+      </div>
+      <p class="cap">DASHBOARD — <span>header lime solid, teks hitam</span></p>
+    </div>
+
+    <div class="col">
+      <div class="phone"><div class="tagbar">Presensi</div>
+        <div class="pres">
+          <div class="hero">
+            <div class="row"><b>Puskesmas Ampenan</b><span class="pill">Dalam Radius</span></div>
+            <div class="clock">08.02.14</div>
+            <div class="sync">Wita · Tersinkron 08.01</div>
+          </div>
+          <div class="card"><h3>Riwayat Hari Ini</h3>
+            <div class="tl">
+              <div class="r"><span class="b"></span><div><div class="t">08.02 Wita</div><div class="d">Check In • Tepat Waktu</div></div></div>
+              <div class="r"><span class="b off"></span><div><div class="t">--.-- Wita</div><div class="d">Check Out • Belum absen</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="cap">PRESENSI — <span>kartu atas lime solid</span></p>
+    </div>
+
+    <div class="col">
+      <div class="phone"><div class="tagbar">Admin</div>
+        <div class="admin">
+          <div class="side"><div class="logo">Presensiku</div><div class="nv on">Pegawai</div><div class="nv">Jadwal</div><div class="nv">Gaji</div></div>
+          <div class="main">
+            <div class="banner"><b>Kelola Pegawai</b><span>Daftar pegawai instansi</span></div>
+            <div class="card"><h3>Pegawai</h3>
+              <span class="btn">+ Tambah pegawai</span>
+              <div class="arow"><span class="avatar">R</span><span>Rina Pratiwi</span></div>
+              <div class="arow"><span class="avatar" style="background:#BCE600;color:#000">A</span><span>Andi Saputra</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="cap">ADMIN — <span>avatar solid (tanpa gradient)</span></p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Perubahan</h2>
+    <ul>
+      <li><span class="n">1</span><span><b>Gradient dihapus total</b> — tombol, kartu, header, avatar, chart, skeleton, orb latar: semuanya warna solid.</span></li>
+      <li><span class="n">2</span><span><b>Hijau neon dihilangkan</b> — <code>#ADFF2F</code> diganti <code>#84CC16</code> yang lebih tenang.</span></li>
+      <li><span class="n">3</span><span><b>Teks hitam di permukaan hijau/lime</b> — tidak ada lagi teks putih di atas hijau.</span></li>
+      <li><span class="n">4</span><span><b>Hanya tampilan</b> — logika absen, database, dan guard tidak disentuh.</span></li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>

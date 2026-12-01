@@ -74,7 +74,7 @@ export default function OvertimeRulesPage() {
               <div style={{ position: "relative" }}>
                 <span aria-hidden="true" style={{
                   position: "absolute", left: 13, top: 14, bottom: 14, width: 1,
-                  background: "linear-gradient(to bottom, rgba(214,255,0,0.30), rgba(214,255,0,0.08))",
+                  background: "#D6FF00",
                 }} />
                 <ol style={{ listStyle: "none", margin: 0, padding: 0, position: "relative" }}>
                   {steps.map((text, i) => (

@@ -57,7 +57,7 @@ export default function AttendanceReadySheet({
               transition-[transform,box-shadow,opacity] duration-300 active:scale-95
               disabled:opacity-40 disabled:cursor-not-allowed"
             style={{
-              background: `linear-gradient(158deg, #D6FF00 0%, ${T.blue} 52%, ${T.blueDeep} 100%)`,
+              background: `#D6FF00`,
               boxShadow: "0 1px 2px rgba(24,84,168,0.12), inset 0 1px 0 rgba(255,255,255,0.06), inset 0 -8px 14px -8px rgba(9,44,92,0.06)",
             }}
           >

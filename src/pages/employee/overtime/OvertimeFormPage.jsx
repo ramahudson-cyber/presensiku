@@ -168,7 +168,7 @@ export default function OvertimeFormPage() {
             className="w-full flex items-center justify-center gap-2 active:scale-[0.99] transition"
             style={{
               marginTop: 18, height: 48, borderRadius: 16, border: "none",
-              background: "linear-gradient(135deg, #D6FF00, #B8E000)", color: "#fff",
+              background: "#D6FF00", color: "#fff",
               fontSize: 16, fontWeight: 700, boxShadow: OT.shadow,
               cursor: saving ? "wait" : "pointer", opacity: saving ? 0.7 : 1,
             }}>

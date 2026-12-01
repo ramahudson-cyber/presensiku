@@ -262,7 +262,7 @@ export default function EmployeeNotificationsPage() {
         {reminder.show && (
           <div className="rounded-3xl p-5 relative overflow-hidden border"
             style={{
-              background: "linear-gradient(135deg, #ECFDF5, #D1FAE5)",
+              background: "#D6FF00",
               borderColor: "rgba(16,185,129,0.2)",
             }}>
             <div className="flex gap-3 items-start">
@@ -285,7 +285,7 @@ export default function EmployeeNotificationsPage() {
         {endReminder.show && (
           <div className="rounded-3xl p-5 relative overflow-hidden border"
             style={{
-              background: "linear-gradient(135deg, #FEF3C7, #FDE68A)",
+              background: "#F59E0B",
               borderColor: "rgba(245,158,11,0.2)",
             }}>
             <div className="flex gap-3 items-start">

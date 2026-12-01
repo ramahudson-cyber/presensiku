@@ -454,7 +454,7 @@ export default function SchedulingPage() {
                       className={`w-full flex items-center gap-3 px-4 py-2.5 text-left border-t border-white/[0.05] transition-colors ${
                         isActive ? "bg-electric-violet/10" : "hover:bg-white/[0.03]"
                       }`}>
-                      <span className="w-[34px] h-[34px] rounded-full bg-gradient-to-br from-[#D6FF00] to-[#B8E000] flex items-center justify-center text-[#0F172A]-[11px] font-extrabold text-white shrink-0">
+                      <span className="w-[34px] h-[34px] rounded-full bg-[#D6FF00] flex items-center justify-center text-[11px] font-extrabold text-[#0F172A] shrink-0">
                         {r.name.trim().charAt(0).toUpperCase()}
                       </span>
                       <span className="flex-1 min-w-0">
@@ -502,7 +502,7 @@ export default function SchedulingPage() {
       {/* CALENDAR */}
       {!selectedUser ? (
         <div className="flex flex-col items-center justify-center min-h-[50vh] text-center p-8">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-electric-violet/20 to-deep-indigo/20 flex items-center justify-center mb-4 ring-1 ring-white/[0.06]">
+          <div className="w-16 h-16 rounded-2xl bg-[#D6FF00]/15 flex items-center justify-center mb-4 ring-1 ring-white/[0.06]">
             <Calendar size={32} className="text-periwinkle-glow" />
           </div>
           <p className="text-slate-mist font-medium">Pilih pegawai untuk mulai</p>
@@ -553,7 +553,7 @@ export default function SchedulingPage() {
                         <span className="text-[7px] font-bold tracking-wider">{shiftInfo.name}</span>
                       </div>
                     )}
-                    <div className={`absolute inset-0 rounded-2xl transition-opacity duration-300 opacity-0 group-hover:opacity-100 bg-gradient-to-t from-white/[0.06] to-transparent pointer-events-none`} />
+                    <div className={`absolute inset-0 rounded-2xl transition-opacity duration-300 opacity-0 group-hover:opacity-100 bg-transparent pointer-events-none`} />
                   </button>
                 );
               })}
@@ -623,7 +623,7 @@ export default function SchedulingPage() {
         confirmText="Ya, Hapus" onConfirm={confirmClearMonth} />
 
       {/* FOOTER INFO */}
-      <div className="flex items-center gap-2 p-3.5 rounded-2xl bg-gradient-to-r from-sky-500/5 to-blue-500/5 border border-sky-500/10 text-[11px] text-slate-mist">
+      <div className="flex items-center gap-2 p-3.5 rounded-2xl bg-[#D6FF00]/5 border border-sky-500/10 text-[11px] text-slate-mist">
           <div className="w-6 h-6 rounded-2xl bg-sky-500/10 flex items-center justify-center shrink-0">
           <UserCheck size={13} className="text-sky-400" />
         </div>
@@ -794,7 +794,7 @@ function EmployeeSearchContent({ employees, selectedIds, onToggle, onToggleAll, 
             className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-sm text-left cursor-pointer transition-all ${selectedIds.includes(emp.id) ? "bg-[#D6FF00]/10 text-gray-900 ring-1 ring-[#D9F99D]/40" : "text-gray-600 hover:bg-gray-50"}`}>
             <input type="checkbox" checked={selectedIds.includes(emp.id)} onChange={() => onToggle(emp.id)}
               className="accent-[#D6FF00] w-4 h-4 shrink-0" />
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#D6FF00] to-[#E8FF66] flex items-center justify-center text-xs font-bold text-white shrink-0">
+            <div className="w-8 h-8 rounded-full bg-[#D6FF00] flex items-center justify-center text-xs font-bold text-[#0F172A] shrink-0">
               {emp.full_name.charAt(0)}
             </div>
             <div className="flex-1 min-w-0">

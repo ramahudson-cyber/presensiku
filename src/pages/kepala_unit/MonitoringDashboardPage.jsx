@@ -26,7 +26,7 @@ function StatCard({ title, value, subtitle, icon: Icon, accent = "from-[#D6FF00]
           )}
           <p className="text-[10px] sm:text-xs text-slate-400 mt-0.5 sm:mt-2 truncate">{subtitle}</p>
         </div>
-        <div className={`p-2 sm:p-3 rounded-2xl bg-gradient-to-br ${accent} text-white shadow-[0_1px_2px_rgba(0,0,0,0.08)] shrink-0`}>
+        <div className={`p-2 sm:p-3 rounded-2xl ${accent} text-white shadow-[0_1px_2px_rgba(0,0,0,0.08)] shrink-0`}>
           <Icon size={16} className="sm:w-5 sm:h-5" />
         </div>
       </div>
@@ -261,7 +261,7 @@ export default function KepalaUnitDashboard() {
     <div className="flex-1">
       <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
       {/* ===== HERO — violet gradient, DESIGN.md ===== */}
-      <div className="hero-card-bg bg-gradient-to-r from-[#E8FF66] via-[#D6FF00] to-[#A3CC00] px-4 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-5 rounded-b-[32px]">
+      <div className="hero-card-bg bg-[#D6FF00] px-4 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-5 rounded-b-[32px]">
         {/* Top Row: Clock + Date + Shift Badge | Action Icons */}
         <div className="flex justify-between items-start mb-4">
           <div>
@@ -319,7 +319,7 @@ export default function KepalaUnitDashboard() {
 
         {/* Profile Section */}
         <div className="text-center">
-          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-white/40 to-white/10 border-2 border-white/40 shadow-[0_1px_2px_rgba(0,0,0,0.08)] flex items-center justify-center">
+          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white/20 border-2 border-white/40 shadow-[0_1px_2px_rgba(0,0,0,0.08)] flex items-center justify-center">
             <span className="text-3xl sm:text-4xl font-bold text-white">{userInitial}</span>
           </div>
           <div className="text-white/60 text-xs sm:text-sm font-medium mt-2 sm:mt-3">Selamat datang,</div>
@@ -373,8 +373,8 @@ export default function KepalaUnitDashboard() {
                     <div
                       className={`w-full rounded-t-lg md:rounded-t-xl transition-all duration-300 group-hover:scale-105 ${
                         isToday
-                          ? "bg-gradient-to-t from-electric-violet to-periwinkle-glow shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
-                          : "bg-gradient-to-t from-blue-300 to-blue-200 group-hover:from-blue-400 group-hover:to-blue-300"
+                          ? "bg-[#D6FF00] shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
+                          : "bg-[#D6FF00]/35 group-hover:bg-[#D6FF00]/55"
                       }`}
                       style={{ height: `${(val / maxWeekly) * 100}%`, minHeight: val > 0 ? "6px" : "0" }}
                     />

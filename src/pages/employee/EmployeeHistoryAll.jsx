@@ -216,7 +216,7 @@ export default function EmployeeHistoryAll() {
       <header
         className="relative shrink-0 z-10 px-4 text-[#0F172A]"
         style={{
-          background: "linear-gradient(155deg, #D6FF00 0%, #BCE600 55%, #A3CC00 100%)",
+          background: "#D6FF00",
           paddingTop: "calc(env(safe-area-inset-top, 0px) + 16px)",
           paddingBottom: 46,
         }}

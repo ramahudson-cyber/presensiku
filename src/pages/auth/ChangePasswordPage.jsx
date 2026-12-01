@@ -71,13 +71,13 @@ export default function ChangePasswordPage() {
   return (
     <div className="login-dark-bg min-h-screen relative overflow-hidden"
       style={{
-        background: 'linear-gradient(160deg, #4D7C0F 0%, #3F6212 30%, #65A800 70%, #2F4A0E 100%)'
+        background: '#D6FF00'
       }}>
       {/* Radial glow dari atas */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
-          background: 'radial-gradient(circle farthest-side at 0px -30%, rgb(75,57,239), rgba(6,3,17,0) 84%)'
+          background: '#D6FF00'
         }}
       />
 

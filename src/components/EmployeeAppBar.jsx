@@ -38,7 +38,7 @@ export default function EmployeeAppBar({ title, right = null, onBack, size = "md
     <header
       className="relative w-full"
       style={{
-        background: "linear-gradient(135deg, #D6FF00 0%, #B8E000 100%)",
+        background: "#D6FF00",
         color: "#FFFFFF",
         // +28px memberi ruang dari status bar / tepi atas layar.
         paddingTop: compact ? "calc(env(safe-area-inset-top, 0px) + 10px)" : "calc(env(safe-area-inset-top, 0px) + 28px)",

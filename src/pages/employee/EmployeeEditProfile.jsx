@@ -176,7 +176,7 @@ export default function EmployeeEditProfile() {
         <div className="text-center mb-8">
           <div
             className="relative w-24 h-24 mx-auto rounded-full p-[3px]"
-            style={{ background: "linear-gradient(135deg, #D6FF00, #B8E000)",
+            style={{ background: "#D6FF00",
                 color: "#0F172A", color: "#0F172A" }}
           >
             <div
@@ -285,7 +285,7 @@ export default function EmployeeEditProfile() {
               disabled={saving}
               className="w-full py-3.5 rounded-2xl text-sm font-semibold text-pure-white transition-all duration-200 active:scale-[0.98]"
               style={{
-                background: "linear-gradient(135deg, #D6FF00, #B8E000)",
+                background: "#D6FF00",
                 color: "#0F172A",
                 color: "#ffffff",
                 boxShadow: "0 1px 2px rgba(214,255,0,0.12)",

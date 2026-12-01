@@ -301,7 +301,7 @@ export default function EmployeeDashboard() {
     shadow: '0 4px 16px rgba(15,23,42,0.06)',
     shadowLg: '0 8px 24px rgba(15,23,42,0.08)',
     rowBg: 'rgba(15,23,42,0.02)',
-    rowBgActive: (c) => `linear-gradient(90deg, ${c}10, transparent)`,
+    rowBgActive: (c) => `${c}14`,
     donutTrack: 'rgba(0,0,0,0.06)',
     donutText: '#111827',
     donutSub: '#475563',
@@ -331,7 +331,7 @@ export default function EmployeeDashboard() {
         <div className="min-h-screen w-full font-sans pb-24">
           {/* HERO skeleton */}
           <div className="w-full rounded-b-[34px]"
-            style={{ background: 'linear-gradient(150deg, #3F6212 0%, #4D7C0F 38%, #65A800 72%, #3F6212 100%)', paddingBottom: 74 }}>
+            style={{ background: '#D6FF00', paddingBottom: 74 }}>
             <div className="relative max-w-md mx-auto" style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 10px)' }}>
               <div className="flex items-start justify-between gap-3 pl-4 pr-2">
                 <div className="flex items-center gap-3 min-w-0">
@@ -413,7 +413,7 @@ export default function EmployeeDashboard() {
       {/* HERO — header biru dengan gelombang berlapis. Kartu ringkasan menimpa
           tepi bawah header. Section Status Hari Ini & Menu sengaja tidak diubah. */}
       <div className="w-full rounded-b-[34px] text-white hero-card-bg emp-hero-drop relative"
-        style={{ background: 'linear-gradient(150deg, #3F6212 0%, #4D7C0F 38%, #65A800 72%, #3F6212 100%)', paddingBottom: 74 }}>
+        style={{ background: '#D6FF00', paddingBottom: 74 }}>
         <div className="absolute inset-0 overflow-hidden pointer-events-none rounded-b-[34px]" aria-hidden="true">
           <svg className="absolute inset-0 w-full h-full" viewBox="0 0 390 230" preserveAspectRatio="none" fill="none">
             <defs>
@@ -481,7 +481,7 @@ export default function EmployeeDashboard() {
               </div>
               <Link to="/employee/attendance"
                 className="mt-3 w-full h-[42px] rounded-full flex items-center justify-center gap-1 whitespace-nowrap text-[#0F172A] text-[11px] font-extrabold active:scale-[0.98] transition"
-                style={{ background: 'linear-gradient(135deg, #D6FF00 0%, #B8E000 100%)', boxShadow: '0 1px 2px rgba(214,255,0,0.12)', padding: '0 6px' }}>
+                style={{ background: '#D6FF00', boxShadow: '0 1px 2px rgba(214,255,0,0.12)', padding: '0 6px' }}>
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
                   <path d="M12 4.5a7.5 7.5 0 0 0-7.5 7.5v3" /><path d="M12 4.5A7.5 7.5 0 0 1 19.5 12v4.5" />
                   <path d="M12 8a4 4 0 0 0-4 4v5" /><path d="M12 8a4 4 0 0 1 4 4v5.5" />
@@ -715,7 +715,7 @@ export default function EmployeeDashboard() {
           ].map((item) => (
             <Link key={item.to} to={item.to} className="flex flex-col items-center gap-2.5 py-1 group">
               <span className="hero-card-bg relative w-16 h-16 rounded-[22px] flex items-center justify-center shadow-[0_1px_2px_rgba(214,255,0,0.08)] transition-transform group-hover:-translate-y-0.5 group-active:scale-95"
-                style={{ background: 'linear-gradient(135deg, #D6FF00 0%, #B8E000 100%)' }}>
+                style={{ background: '#D6FF00' }}>
                 <item.icon size={30} strokeWidth={2} style={{ color: "#0F172A" }} />
                 {item.badge && unreadNotif > 0 && (
                   <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold grid place-items-center shadow">
@@ -804,7 +804,7 @@ export default function EmployeeDashboard() {
           if (!r.show) return null;
           return (
             <div className="rounded-3xl p-4 relative overflow-hidden border"
-              style={{ background: "linear-gradient(135deg, #ECFDF5, #D1FAE5)", borderColor: "rgba(16,185,129,0.2)" }}>
+              style={{ background: "#D6FF00", borderColor: "rgba(16,185,129,0.2)" }}>
               <div className="flex gap-3 items-start">
                 <div className="w-9 h-9 rounded-2xl bg-emerald-100 flex items-center justify-center shrink-0">
                   <Bell size={16} className="text-emerald-600" />
@@ -827,7 +827,7 @@ export default function EmployeeDashboard() {
           if (!rEnd.show) return null;
           return (
             <div className="rounded-3xl p-4 relative overflow-hidden border"
-              style={{ background: "linear-gradient(135deg, #FEF3C7, #FDE68A)", borderColor: "rgba(245,158,11,0.2)" }}>
+              style={{ background: "#F59E0B", borderColor: "rgba(245,158,11,0.2)" }}>
               <div className="flex gap-3 items-start">
                 <div className="w-9 h-9 rounded-2xl bg-amber-100 flex items-center justify-center shrink-0">
                   <Sunset size={16} className="text-amber-600" />

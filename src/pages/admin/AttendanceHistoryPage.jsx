@@ -77,12 +77,12 @@ const initials = (name) => {
 
 const avatarGradient = (name = "") => {
   const grads = [
-    "from-electric-violet to-deep-indigo",
-    "from-sky-500 to-blue-700",
-    "from-emerald-500 to-teal-700",
-    "from-green-yellow to-electric-violet",
-    "from-rose-500 to-pink-700",
-    "from-sky-500 to-blue-700",
+    'bg-[#D6FF00]',
+    'bg-[#10B981]',
+    'bg-[#8B5CF6]',
+    'bg-[#F59E0B]',
+    'bg-[#EF4444]',
+    'bg-[#3F6212]',
   ];
   let sum = 0;
   for (let i = 0; i < name.length; i++) sum += name.charCodeAt(i);
@@ -130,7 +130,7 @@ function OfflineBadge({ row }) {
 function SummaryCard({ label, value, accent, icon: Icon }) {
   return (
     <div className={`${cardBase} p-4 flex items-center gap-3 hover:scale-[1.02]`}>
-      <div className={`p-2.5 rounded-2xl bg-gradient-to-br ${accent} text-pure-white shadow shrink-0`}>
+      <div className={`p-2.5 rounded-2xl ${accent} text-pure-white shadow shrink-0`}>
         <Icon size={18} />
       </div>
       <div className="min-w-0">
@@ -312,7 +312,7 @@ function TodayMonitorPanel() {
               <div>
                 {done.map((r) => (
                   <div key={r.key} className="flex items-center gap-3 py-2 border-b border-white/[0.04] last:border-0">
-                    <div className={`w-8 h-8 rounded-full bg-gradient-to-br ${avatarGradient(r.name)} flex items-center justify-center text-white text-[10px] font-bold shrink-0`}>
+                    <div className={`w-8 h-8 rounded-full ${avatarGradient(r.name)} flex items-center justify-center text-white text-[10px] font-bold shrink-0`}>
                       {initials(r.name)}
                     </div>
                     <div className="flex-1 min-w-0">
@@ -365,7 +365,7 @@ function TodayMonitorPanel() {
               <div>
                 {notYet.map((r) => (
                   <div key={r.key} className="flex items-center gap-3 py-2 border-b border-white/[0.04] last:border-0">
-                    <div className={`w-8 h-8 rounded-full bg-gradient-to-br ${avatarGradient(r.name)} flex items-center justify-center text-white text-[10px] font-bold shrink-0`}>
+                    <div className={`w-8 h-8 rounded-full ${avatarGradient(r.name)} flex items-center justify-center text-white text-[10px] font-bold shrink-0`}>
                       {initials(r.name)}
                     </div>
                     <div className="flex-1 min-w-0">
@@ -770,7 +770,7 @@ export default function AttendanceHistoryPage() {
                       </td>
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2.5">
-                          <div className={`w-8 h-8 rounded-full overflow-hidden bg-gradient-to-br ${avatarGradient(r.profiles?.full_name)} flex items-center justify-center text-pure-white text-xs font-bold shadow shrink-0`}>
+                          <div className={`w-8 h-8 rounded-full overflow-hidden ${avatarGradient(r.profiles?.full_name)} flex items-center justify-center text-pure-white text-xs font-bold shadow shrink-0`}>
                             {r.profiles?.avatar_url ? (
                               <img
                                 src={r.profiles.avatar_url}
@@ -822,7 +822,7 @@ export default function AttendanceHistoryPage() {
               {records.map(r => (
                 <div key={r.id} className="p-4 hover:bg-white/[0.03] transition-all">
                   <div className="flex items-start gap-3">
-                    <div className={`w-10 h-10 rounded-full overflow-hidden bg-gradient-to-br ${avatarGradient(r.profiles?.full_name)} flex items-center justify-center text-white text-xs font-bold shadow shrink-0`}>
+                    <div className={`w-10 h-10 rounded-full overflow-hidden ${avatarGradient(r.profiles?.full_name)} flex items-center justify-center text-white text-xs font-bold shadow shrink-0`}>
                       {r.profiles?.avatar_url ? (
                         <img
                           src={r.profiles.avatar_url}

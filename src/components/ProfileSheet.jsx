@@ -45,7 +45,7 @@ export default function ProfileSheet({ open, onClose }) {
         {/* Identitas */}
         <div className="flex items-center gap-4">
           <div className="relative w-16 h-16 shrink-0 rounded-2xl p-[2.5px]"
-            style={{ background: 'linear-gradient(135deg, #D6FF00, #A3CC00, #E8FF66)' }}>
+            style={{ background: '#D6FF00' }}>
             <div className="w-full h-full rounded-[14px] flex items-center justify-center overflow-hidden"
               style={{ background: avatarUrl ? 'transparent' : T.iconBg }}>
               {avatarUrl ? (

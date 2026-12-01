@@ -1249,8 +1249,8 @@ export default function AttendancePage() {
       )}
 
       {/* Ambient Glow Orbs */}
-      <div className="absolute top-[-120px] right-[-80px] w-[300px] h-[300px] bg-[radial-gradient(circle,rgba(214,255,0,0.08)_0%,transparent_70%)] rounded-full pointer-events-none z-[1]"></div>
-      <div className="absolute bottom-[-100px] left-[-60px] w-[250px] h-[250px] bg-[radial-gradient(circle,rgba(74,222,128,0.05)_0%,transparent_70%)] rounded-full pointer-events-none z-[1]"></div>
+      <div className="absolute top-[-120px] right-[-80px] w-[300px] h-[300px] bg-[#D6FF00] rounded-full pointer-events-none z-[1]"></div>
+      <div className="absolute bottom-[-100px] left-[-60px] w-[250px] h-[250px] bg-[#D6FF00] rounded-full pointer-events-none z-[1]"></div>
 
       {/* Map Fullscreen */}
       <div className="absolute inset-0 z-0">
@@ -1296,7 +1296,7 @@ export default function AttendancePage() {
         <div className="pointer-events-auto space-y-2">
           {/* Location Card — ungu + jam server */}
           <div className="rounded-[18px] p-3.5 border border-white/20 shadow-[0_2px_4px_rgba(138,0,204,0.08)] text-white"
-            style={{ background: "linear-gradient(135deg, #D6FF00 0%, #B8E000 100%)" }}>
+            style={{ background: "#D6FF00" }}>
             {/* Row 1: Location + Status Pill */}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
@@ -1362,7 +1362,7 @@ export default function AttendancePage() {
           {/* Status IZIN/SAKIT — pengganti fingerprint saat cuti khusus */}
           {todayAttendance && (todayAttendance.attendance_status === "izin" || todayAttendance.attendance_status === "sakit") && (
             <div className="pointer-events-auto flex flex-col items-center gap-3 mt-auto pb-16">
-              <div className="w-[120px] h-[120px] rounded-full bg-gradient-to-br from-[#D6FF00] via-[#B8E000] to-[#65A800] flex flex-col items-center justify-center shadow-[0_1px_2px_rgba(214,255,0,0.08)]">
+              <div className="w-[120px] h-[120px] rounded-full bg-[#D6FF00] flex flex-col items-center justify-center shadow-[0_1px_2px_rgba(214,255,0,0.08)]">
                 <span className="text-[22px] font-extrabold tracking-wide text-white hero-card-bg">
                   {todayAttendance.attendance_status === "izin" ? "IZIN" : "SAKIT"}
                 </span>
@@ -1379,7 +1379,7 @@ export default function AttendancePage() {
           {/* Status SANGGAH — pengganti fingerprint saat hari ini teratasi sanggahan */}
           {isSanggahCorrected && (
             <div className="pointer-events-auto flex flex-col items-center gap-3 mt-auto pb-16">
-              <div className="w-[120px] h-[120px] rounded-full bg-gradient-to-br from-[#D6FF00] via-[#B8E000] to-[#65A800] flex flex-col items-center justify-center shadow-[0_1px_2px_rgba(214,255,0,0.08)]">
+              <div className="w-[120px] h-[120px] rounded-full bg-[#D6FF00] flex flex-col items-center justify-center shadow-[0_1px_2px_rgba(214,255,0,0.08)]">
                 <span className="text-[22px] font-extrabold tracking-wide text-white hero-card-bg">
                   Koreksi
                 </span>
@@ -1485,7 +1485,7 @@ export default function AttendancePage() {
         <div className="pb-2">
           <div className="flex flex-col items-center text-center gap-3 mb-4">
             <div className="w-16 h-16 rounded-2xl flex items-center justify-center"
-              style={{ background: 'linear-gradient(145deg, #D6FF00 0%, #D6FF00 50%, #B8E000 100%)', boxShadow: '0 1px 2px rgba(214,255,0,0.12)' }}>
+              style={{ background: '#D6FF00', boxShadow: '0 1px 2px rgba(214,255,0,0.12)' }}>
               <Sunset size={28} />
             </div>
             <div>
@@ -1517,7 +1517,7 @@ export default function AttendancePage() {
               onClick={() => { setShowCheckoutConfirm(false); handleCheckOut(); }}
               disabled={saving}
               className="flex-1 py-3 rounded-full text-[#0F172A] text-sm font-bold transition-all active:scale-95 disabled:opacity-50"
-              style={{ background: 'linear-gradient(145deg, #D6FF00 0%, #D6FF00 50%, #B8E000 100%)', boxShadow: '0 1px 2px rgba(214,255,0,0.12)' }}
+              style={{ background: '#D6FF00', boxShadow: '0 1px 2px rgba(214,255,0,0.12)' }}
             >
               {saving ? "Menyimpan..." : "Ya, Absen Pulang"}
             </button>
@@ -1548,8 +1548,8 @@ export default function AttendancePage() {
           <div className="relative w-full max-w-sm rounded-3xl bg-white border border-slate-200 overflow-hidden shadow-[0_2px_4px_rgba(15,23,42,0.08)] animate-slide-up"
                onClick={e => e.stopPropagation()}>
             {/* Gradient orbs */}
-            <div className="absolute top-[-60px] right-[-60px] w-[180px] h-[180px] rounded-full bg-[radial-gradient(circle,rgba(214,255,0,0.10)_0%,transparent_70%)] pointer-events-none"></div>
-            <div className="absolute bottom-[-40px] left-[-40px] w-[120px] h-[120px] rounded-full bg-[radial-gradient(circle,rgba(74,222,128,0.08)_0%,transparent_70%)] pointer-events-none"></div>
+            <div className="absolute top-[-60px] right-[-60px] w-[180px] h-[180px] rounded-full bg-[#D6FF00] pointer-events-none"></div>
+            <div className="absolute bottom-[-40px] left-[-40px] w-[120px] h-[120px] rounded-full bg-[#D6FF00] pointer-events-none"></div>
 
             {/* Close button */}
             <div className="absolute top-4 right-4 z-10">
@@ -1567,7 +1567,7 @@ export default function AttendancePage() {
               {/* Icon */}
               <div className="relative mb-5">
                 <div className="absolute inset-0 rounded-full animate-ping opacity-20" style={{ boxShadow: '0 1px 2px rgba(214,255,0,0.12)', animationDuration: '2s' }}></div>
-                <div className="relative w-20 h-20 rounded-2xl flex items-center justify-center bg-[linear-gradient(135deg,rgba(214,255,0,0.15)_0%,rgba(184,224,0,0.1)_100%)] border border-[rgba(214,255,0,0.25)]">
+                <div className="relative w-20 h-20 rounded-2xl flex items-center justify-center bg-[#D6FF00] border border-[rgba(214,255,0,0.25)]">
                     <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#3F6212" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ filter: 'drop-shadow(0 1px 2px rgba(214,255,0,0.12))' }}>
                     <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
                     <line x1="16" y1="2" x2="16" y2="6"/>
@@ -1591,7 +1591,7 @@ export default function AttendancePage() {
 
               {/* Tutup button */}
               <button onClick={() => setShowScheduleAlert(false)}
-                className="w-full py-3.5 px-6 rounded-xl text-[#0F172A] font-bold text-sm tracking-wide shadow-lg active:scale-[0.97] transition-all duration-150 bg-[linear-gradient(135deg,#D6FF00,#B8E000,#65A800)] hover:shadow-[0_1px_2px_rgba(214,255,0,0.08)] hover:scale-[1.02]">
+                className="w-full py-3.5 px-6 rounded-xl text-[#0F172A] font-bold text-sm tracking-wide shadow-lg active:scale-[0.97] transition-all duration-150 bg-[#D6FF00] hover:shadow-[0_1px_2px_rgba(214,255,0,0.08)] hover:scale-[1.02]">
                 Tutup
               </button>
             </div>

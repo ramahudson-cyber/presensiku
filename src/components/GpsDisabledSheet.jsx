@@ -23,7 +23,7 @@ export default function GpsDisabledSheet({ open, onClose, onRetry }) {
     >
       <div className="pb-2">
         <div className="flex flex-col items-center text-center gap-3 mb-4">
-          <div className="w-14 h-14 rounded-2xl flex items-center justify-center bg-[linear-gradient(135deg,rgba(214,255,0,0.14)_0%,rgba(184,224,0,0.10)_100%)] border border-[rgba(214,255,0,0.25)]">
+          <div className="w-14 h-14 rounded-2xl flex items-center justify-center bg-[#D6FF00] border border-[rgba(214,255,0,0.25)]">
             <MapPinOff size={26} className="text-[#3F6212]" />
           </div>
           <p className="text-sm text-gray-600 leading-relaxed max-w-[300px]">

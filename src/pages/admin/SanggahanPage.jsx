@@ -24,11 +24,12 @@ const initials = (name) => {
 };
 const avatarGradient = (name = "") => {
   const grads = [
-    "from-electric-violet to-deep-indigo",
-    "from-sky-500 to-blue-700",
-    "from-emerald-500 to-teal-700",
-    "from-green-yellow to-electric-violet",
-    "from-rose-500 to-pink-700",
+    'bg-[#D6FF00]',
+    'bg-[#10B981]',
+    'bg-[#8B5CF6]',
+    'bg-[#F59E0B]',
+    'bg-[#EF4444]',
+    'bg-[#3F6212]',
   ];
   const hash = [...name].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
   return grads[hash % grads.length];
@@ -86,7 +87,7 @@ function SanggahanCard({ item, onApprove, onRejectClick, onCancelClick, processi
   return (
     <div className="rounded-2xl bg-white/[0.04] border border-white/[0.06] p-4 hover:bg-white/[0.06] transition-all">
       <div className="flex items-start gap-3">
-        <div className={`w-10 h-10 rounded-full bg-gradient-to-br ${avatarGradient(item.profiles?.full_name)} flex items-center justify-center text-white text-xs font-bold shadow shrink-0`}>
+        <div className={`w-10 h-10 rounded-full ${avatarGradient(item.profiles?.full_name)} flex items-center justify-center text-white text-xs font-bold shadow shrink-0`}>
           {initials(item.profiles?.full_name)}
         </div>
         <div className="flex-1 min-w-0">
@@ -137,7 +138,7 @@ function SanggahanCard({ item, onApprove, onRejectClick, onCancelClick, processi
           <button
             onClick={() => onApprove(item)} disabled={processing}
             className="flex-1 py-2.5 rounded-full text-xs font-bold text-white transition-all active:scale-[0.98] disabled:opacity-50"
-            style={{ background: 'linear-gradient(135deg, #10B981, #059669)' }}
+            style={{ background: '#10B981' }}
           >
             ✓ Setujui & Koreksi
           </button>
@@ -325,7 +326,7 @@ export default function SanggahanPage() {
         <button
           onClick={openCreateModal}
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold text-[#0F172A] shadow-lg transition-all active:scale-[0.98]"
-          style={{ background: 'linear-gradient(135deg, #D6FF00, #B8E000)' }}
+          style={{ background: '#D6FF00' }}
         >
           <UserPlus size={13} /> Koreksi Pegawai
         </button>
@@ -483,7 +484,7 @@ export default function SanggahanPage() {
               </button>
               <button onClick={handleApprove} disabled={processing}
                 className="flex-1 py-2.5 rounded-full text-white text-sm font-bold transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2"
-                style={{ background: 'linear-gradient(135deg, #10B981, #059669)' }}>
+                style={{ background: '#10B981' }}>
                 {processing ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle2 size={14} />}
                 Setujui & Koreksi
               </button>

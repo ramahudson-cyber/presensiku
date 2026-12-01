@@ -38,7 +38,7 @@ const T = {
 };
 
 // Header hero — gradasi 4 stop dari DESIGN.md (Turquoise → Bright → Blue → Indigo)
-const HERO_GRADIENT = 'linear-gradient(165deg, #4D7C0F 0%, #3F6212 34%, #65A800 68%, #2F4A0E 100%)';
+const HERO_GRADIENT = '#3F6212';
 
 // ── Lucide-compatible inline SVGs (stroke #D6FF00) ──
 const icons = {
@@ -73,7 +73,7 @@ const InfoRow = ({ icon, label, value, active = true }) => (
   <div
     className="flex items-start gap-3 rounded-xl px-4 py-3.5 transition-all duration-300 hover:translate-x-1"
     style={{
-      background: active ? `linear-gradient(90deg, #D6FF0010, transparent)` : "transparent",
+      background: active ? '#F7FFE0' : "transparent",
       borderLeft: `2px solid ${active ? "transparent" : "#D6FF0033"}`,
       opacity: active ? 1 : 0.5,
       boxShadow: T.rowShadow,
@@ -181,7 +181,7 @@ export default function EmployeeProfile() {
   return (
     <div
       className="min-h-screen w-full font-sans absolute top-0 left-0 right-0 pb-24"
-      style={{ background: 'linear-gradient(180deg, #EEF1FB 0%, #F4F2FB 34%)', color: T.text }}
+      style={{ background: '#D6FF00', color: T.text }}
     >
       <div className="md:hidden">
       {/* ── HEADER HERO — biru besar, identitas di dalamnya ──
@@ -214,7 +214,7 @@ export default function EmployeeProfile() {
         <div className="mt-9">
           <div
             className="w-[104px] h-[104px] rounded-[28px] p-1"
-            style={{ background: 'linear-gradient(135deg, #FFFFFF, rgba(255,255,255,0.55))', boxShadow: '0 1px 2px rgba(23,84,168,0.12)' }}
+            style={{ background: '#FFFFFF', boxShadow: '0 1px 2px rgba(23,84,168,0.12)' }}
           >
             <div
               className="w-full h-full rounded-[24px] overflow-hidden grid place-items-center"

@@ -170,14 +170,14 @@ export default function OvertimeDashboard() {
       <header
         className="relative overflow-hidden"
         style={{
-          background: "linear-gradient(160deg, #E8FF66 0%, #D6FF00 30%, #BCE600 62%, #A3CC00 100%)",
+          background: "#D6FF00",
           paddingTop: "calc(env(safe-area-inset-top, 0px) + 16px)",
           paddingBottom: 44,
         }}
       >
         <span className="pointer-events-none absolute" style={{
           inset: 0,
-          background: "linear-gradient(118deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.05) 34%, rgba(255,255,255,0) 58%)",
+          background: "#D6FF00",
         }} />
         <span className="pointer-events-none absolute rounded-full" style={{
           width: 240, height: 240, right: -84, top: -104, background: "rgba(255,255,255,0.10)",
@@ -334,7 +334,7 @@ export default function OvertimeDashboard() {
               className="w-full flex items-center justify-center gap-2 active:scale-[0.99] transition"
               style={{
                 marginTop: 16, height: 48, borderRadius: 16, border: "none",
-                background: "linear-gradient(135deg, #D6FF00, #B8E000)", color: "#fff",
+                background: "#D6FF00", color: "#fff",
                 fontSize: 16, fontWeight: 700, cursor: "pointer", boxShadow: OT.shadow,
               }}>
               <Icon.send size={17} />

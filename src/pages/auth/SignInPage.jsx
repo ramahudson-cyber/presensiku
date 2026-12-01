@@ -434,10 +434,10 @@ export default function SignInPage() {
       <div
         className="relative flex flex-col items-center justify-center overflow-hidden flex-[35_1_0%] min-h-[200px] lg:flex-1 lg:min-h-0 lg:h-screen lg:px-12"
         style={{
-          background: "linear-gradient(160deg,#4D7C0F 0%,#3F6212 34%,#65A800 66%,#2F4A0E 100%)",
+          background: "#D6FF00",
         }}
       >
-        <div className="absolute inset-0 pointer-events-none" style={{ backgroundImage: "radial-gradient(rgba(255,255,255,0.5) 1.2px, transparent 1.3px)", backgroundSize: "18px 18px", opacity: 0.45, maskImage: "radial-gradient(circle at 50% 45%, #000 25%, transparent 76%)", WebkitMaskImage: "radial-gradient(circle at 50% 45%, #000 25%, transparent 76%)" }} />
+        <div className="absolute inset-0 pointer-events-none" style={{ background: "#D6FF00", backgroundSize: "18px 18px", opacity: 0.45, maskImage: "radial-gradient(circle at 50% 45%, #000 25%, transparent 76%)", WebkitMaskImage: "radial-gradient(circle at 50% 45%, #000 25%, transparent 76%)" }} />
         <svg viewBox="0 0 300 192" fill="none" className="relative w-full max-w-[280px] h-[180px] lg:max-w-[440px] lg:h-[290px]">
           <g stroke="#fff" strokeOpacity="0.16" strokeWidth="1.6" strokeLinecap="round">
             <path d="M8 38h88M120 26h72M202 42h90" />
@@ -656,7 +656,7 @@ export default function SignInPage() {
 
                   <div
                     className="w-full py-3.5 sm:py-4 px-8 rounded-full text-pure-white font-bold text-sm flex items-center justify-center gap-2.5"
-                    style={{ background: "linear-gradient(135deg, #4D7C0F 0%, #3F6212 55%, #2F4A0E 100%)", boxShadow: "0 1px 2px rgba(214,255,0,0.12)" }}
+                    style={{ background: "#D6FF00", boxShadow: "0 1px 2px rgba(214,255,0,0.12)" }}
                   >
                     <button
                       type="submit"
@@ -730,7 +730,7 @@ export default function SignInPage() {
                     type="submit"
                     disabled={loading || otpCode.length !== 6}
                     className="w-full py-3.5 sm:py-4 px-8 rounded-full text-white font-bold text-sm flex items-center justify-center gap-2.5 disabled:opacity-40 transition-all"
-                    style={{ background: "linear-gradient(135deg, #4D7C0F 0%, #3F6212 55%, #2F4A0E 100%)" }}
+                    style={{ background: "#D6FF00" }}
                   >
                     {loading ? (
                       <>
@@ -793,7 +793,7 @@ export default function SignInPage() {
                     onClick={checkApprovalStatus}
                     disabled={loading}
                     className="w-full py-3.5 sm:py-4 px-8 rounded-full text-white font-bold text-sm flex items-center justify-center gap-2.5 disabled:opacity-40"
-                    style={{ background: "linear-gradient(135deg, #4D7C0F 0%, #3F6212 55%, #2F4A0E 100%)" }}
+                    style={{ background: "#D6FF00" }}
                   >
                     {loading ? (
                       <>
@@ -837,7 +837,7 @@ export default function SignInPage() {
           <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 animate-fade-in">
             <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
             <div className="relative z-10 w-full max-w-sm rounded-[28px] border border-white/10 p-7 text-center animate-slide-up"
-              style={{ background: 'linear-gradient(160deg, #2A1745 0%, #17102B 100%)', boxShadow: '0 2px 4px rgba(0,0,0,0.04)' }}>
+              style={{ background: '#D6FF00', boxShadow: '0 2px 4px rgba(0,0,0,0.04)' }}>
               <div className="w-14 h-14 rounded-full bg-rose-500/15 flex items-center justify-center mx-auto mb-4">
                 <XCircle size={28} className="text-rose-400" />
               </div>

@@ -434,7 +434,7 @@ export default function EmployeeSchedule() {
 
   return (
     <div className="min-h-screen w-full font-sans absolute top-0 left-0 right-0 pb-24 overflow-hidden"
-      style={{ background: "linear-gradient(168deg, #65A800 0%, #D6FF00 58%, #B8E000 100%)", color: "#fff" }}>
+      style={{ background: "#D6FF00", color: "#fff" }}>
       <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
 
       {/* ── TOPBAR — kembali tanpa background, judul di tengah ── */}
@@ -590,7 +590,7 @@ export default function EmployeeSchedule() {
 
       {loading && (
         <div className="fixed inset-0 z-40 overflow-y-auto"
-          style={{ background: "linear-gradient(168deg, #65A800 0%, #D6FF00 58%, #B8E000 100%)" }}>
+          style={{ background: "#D6FF00" }}>
           <div className="mx-auto max-w-md px-4" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 18px)" }}>
             <div className="flex items-center justify-between">
               <Skeleton dark width={36} height={36} radius={999} />

@@ -148,7 +148,7 @@ export default function BottomNav({ hidden = false }) {
                 to={centerPath}
                 aria-label="Buka presensi"
                 className="hero-card-bg flex h-16 w-16 items-center justify-center rounded-full border-4 border-white text-3xl shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
-                style={{ background: "linear-gradient(135deg, #D6FF00, #B8E000)", color: "#0F172A" }}
+                style={{ background: "#D6FF00", color: "#0F172A" }}
               >
                 <FingerprintPattern size={28} className="text-white" />
               </NavLink>
@@ -168,7 +168,7 @@ export default function BottomNav({ hidden = false }) {
               : "h-[68px] grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
           }`}
           style={{
-            background: "linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.99))",
+            background: "#FFFFFF",
             backdropFilter: "blur(20px)",
           }}
         >

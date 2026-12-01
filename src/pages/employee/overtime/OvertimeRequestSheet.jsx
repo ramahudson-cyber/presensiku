@@ -295,7 +295,7 @@ export default function OvertimeRequestSheet({ open, onClose, onSubmitted }) {
             className="flex-1 flex items-center justify-center gap-2 rounded-[13px] text-[#0F172A] active:scale-[0.99] transition disabled:opacity-60"
             style={{
               height: 46, border: "none", fontSize: 13.5, fontWeight: 700,
-              background: "linear-gradient(135deg, #D6FF00, #B8E000)",
+              background: "#D6FF00",
               boxShadow: "0 1px 2px rgba(214,255,0,0.12)", cursor: saving ? "wait" : "pointer",
             }}>
             <Icon.send size={16} sw={1.8} />
@@ -317,7 +317,7 @@ export default function OvertimeRequestSheet({ open, onClose, onSubmitted }) {
             style={{
               marginTop: 22, width: "100%", maxWidth: 250, height: 46, border: "none",
               fontSize: 13.5, fontWeight: 700,
-              background: "linear-gradient(135deg, #D6FF00, #B8E000)",
+              background: "#D6FF00",
               boxShadow: "0 1px 2px rgba(214,255,0,0.12)",
             }}>
             Selesai
