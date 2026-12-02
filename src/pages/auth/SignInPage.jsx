@@ -41,8 +41,8 @@ export default function SignInPage() {
   const [userEmail, setUserEmail] = useState("");
   const [, setDeviceDebug] = useState("");
   const [userName, setUserName] = useState("");
-  // Nama instansi untuk sapaan "Selamat datang kembali" — dari DB (RPC
-  // get_active_location, SECURITY DEFINER jadi bisa dipanggil tanpa sesi).
+  // Nama pegawai untuk sapaan "Selamat datang kembali". Sebelum login nama
+  // asli belum diketahui; sumbernya cache sesi terakhir di perangkat ini.
   const [orgName, setOrgName] = useState("");
   const [userId, setUserId] = useState("");
   const appVersion = getCurrentVersion().version;
@@ -53,10 +53,23 @@ export default function SignInPage() {
   useEffect(() => {
     const kick = setTimeout(async () => {
       try {
-        const { data } = await supabase.rpc("get_active_location");
-        const first = Array.isArray(data) ? data[0] : data;
-        if (first?.name) setOrgName(first.name);
-      } catch { /* nama instansi opsional — jangan blokir login */ }
+        // Nama pegawai yang terakhir login di perangkat ini (cache lokal).
+        // Tidak memakai nama lokasi: sapaan harus menyebut orangnya.
+        const raw = localStorage.getItem("presensiku:lastUser");
+        const cached = raw ? JSON.parse(raw) : null;
+        if (cached?.full_name) { setOrgName(cached.full_name); return; }
+
+        // Fallback: sesi Supabase yang masih tersimpan (mis. sesi kedaluwarsa
+        // tapi profil masih ada di storage) — hanya untuk membaca nama.
+        const keys = Object.keys(localStorage).filter((k) => /^sb-/.test(k));
+        for (const k of keys) {
+          try {
+            const parsed = JSON.parse(localStorage.getItem(k));
+            const name = parsed?.user?.user_metadata?.full_name;
+            if (name) { setOrgName(name); return; }
+          } catch { /* lanjut */ }
+        }
+      } catch { /* sapaan opsional — jangan blokir login */ }
     }, 0);
     return () => clearTimeout(kick);
   }, []);
@@ -207,6 +220,14 @@ export default function SignInPage() {
           return;
         }
       }
+
+      // Simpan nama pegawai agar sapaan di kunjungan berikutnya menyebut
+      // orangnya, bukan nama lokasi.
+      try {
+        if (profile.full_name) {
+          localStorage.setItem("presensiku:lastUser", JSON.stringify({ full_name: profile.full_name }));
+        }
+      } catch { /* cache opsional */ }
 
       await withTimeout((async () => {
         if (rememberMe) {
@@ -444,11 +465,10 @@ export default function SignInPage() {
   };
 
   return (
-    <div className="min-h-dvh w-full flex flex-col lg:flex-row overflow-hidden" style={{ background: "#F4F2FB" }}>
-      {/* KARTU LOGIN TUNGGAL — latar putih, tanpa header biru & tanpa bottom sheet */}
-      {/* SHEET/KANAN +-65% — putih; mobile: sheet, desktop: panel kanan */}
+    <div className="min-h-dvh w-full flex flex-col items-center overflow-hidden" style={{ background: "#FFFFFF" }}>
+      {/* KARTU LOGIN TUNGGAL — putih penuh, tanpa header biru & tanpa bottom sheet */}
       <div
-        className="relative z-10 flex flex-col overflow-hidden w-full max-w-[440px] mx-auto my-6 rounded-[14px] bg-white border border-[#EAEAEA]"
+        className="relative w-full max-w-[440px] flex-1 flex flex-col overflow-hidden bg-white"
       >
         <div className="flex-1 min-h-0 overflow-y-auto px-6 pb-7 pt-6">
           {/* CARD — desktop: form login & OTP dalam kartu di atas latar abu muda;
@@ -470,9 +490,6 @@ export default function SignInPage() {
                     {orgName || "e-Hadir"}
                   </h2>
                 </div>
-                <p className="text-xs mt-3 mb-5" style={{ color: "#64748B" }}>
-                  Masuk dengan username atau email terdaftar.
-                </p>
                 {error && (
                   <div className="mb-4 p-3 rounded-[14px] flex items-start gap-2.5"
                     style={{ background: "#FEF2F2", border: "1px solid #FECACA" }}>
@@ -642,7 +659,7 @@ export default function SignInPage() {
                       type="submit"
                       disabled={loading}
                       className="w-full flex items-center justify-center gap-2.5 disabled:opacity-40"
-                      style={{ background: "transparent", border: 0, color: "inherit", font: "inherit", cursor: loading ? "default" : "pointer" }}
+                      style={{ background: "transparent", border: 0, color: "#FFFFFF", font: "inherit", cursor: loading ? "default" : "pointer" }}
                     >
                       {loading ? (
                         <>
