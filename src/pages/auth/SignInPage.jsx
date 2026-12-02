@@ -20,7 +20,7 @@ import {
   isBiometricEnabled, setBiometricEnabled, authenticateBiometric,
 } from "../../services/storageService";
 import {
-  AlertCircle, Mail, Clock, RefreshCw, ArrowLeft, Loader2, Eye, EyeOff, Smartphone, ShieldCheck, XCircle
+  AlertCircle, Mail, Clock, RefreshCw, ArrowLeft, Loader2, Eye, EyeOff, ShieldCheck, XCircle
 } from "lucide-react";
 
 export default function SignInPage() {
@@ -445,66 +445,15 @@ export default function SignInPage() {
 
   return (
     <div className="min-h-dvh w-full flex flex-col lg:flex-row overflow-hidden" style={{ background: "#F4F2FB" }}>
-      {/* ATAS/KIRI +-35% — peta fokus + gelombang radius (Preview B) */}
-      <div
-        className="relative flex flex-col items-center justify-center overflow-hidden flex-[35_1_0%] min-h-[200px] lg:flex-1 lg:min-h-0 lg:h-screen lg:px-12"
-        style={{
-          background: "linear-gradient(160deg,#39C0DF 0%,#32ACFB 34%,#3F93FD 66%,#4A7CFB 100%)",
-        }}
-      >
-        <div className="absolute inset-0 pointer-events-none" style={{ backgroundImage: "radial-gradient(rgba(255,255,255,0.5) 1.2px, transparent 1.3px)", backgroundSize: "18px 18px", opacity: 0.45, maskImage: "radial-gradient(circle at 50% 45%, #000 25%, transparent 76%)", WebkitMaskImage: "radial-gradient(circle at 50% 45%, #000 25%, transparent 76%)" }} />
-        <svg viewBox="0 0 300 192" fill="none" className="relative w-full max-w-[280px] h-[180px] lg:max-w-[440px] lg:h-[290px]">
-          <g stroke="#fff" strokeOpacity="0.16" strokeWidth="1.6" strokeLinecap="round">
-            <path d="M8 38h88M120 26h72M202 42h90" />
-            <path d="M8 122h68M102 142h108M232 120h62" />
-            <path d="M58 10v38M162 10v32M252 12v30M38 142v42M140 150v34M242 132v50" />
-            <path d="M0 76h300M0 106h300" strokeOpacity="0.09" />
-          </g>
-          <g fill="#fff" fillOpacity="0.07">
-            <rect x="20" y="48" width="28" height="18" rx="5" />
-            <rect x="130" y="40" width="34" height="20" rx="5" />
-            <rect x="214" y="54" width="26" height="16" rx="5" />
-            <rect x="54" y="114" width="30" height="18" rx="5" />
-            <rect x="160" y="114" width="36" height="18" rx="5" />
-          </g>
-          <g stroke="#fff" strokeWidth="1.7">
-            <circle className="emp-radar" cx="150" cy="96" r="24" strokeOpacity="0.6" />
-            <circle className="emp-radar emp-radar-2" cx="150" cy="96" r="24" strokeOpacity="0.6" />
-            <circle className="emp-radar emp-radar-3" cx="150" cy="96" r="24" strokeOpacity="0.6" />
-          </g>
-          <g className="emp-pin-float">
-            <circle cx="150" cy="96" r="25" fill="#fff" fillOpacity="0.16" stroke="#fff" strokeOpacity="0.55" strokeWidth="1.6" />
-            <path d="M150 80c-6.1 0-11 4.7-11 10.5 0 7.3 11 17.5 11 17.5s11-10.2 11-17.5C161 84.7 156.1 80 150 80z" fill="#fff" />
-            <circle cx="150" cy="90.8" r="3.7" fill="#2F8BF8" />
-          </g>
-        </svg>
-        {/* Identitas — hanya desktop */}
-        <div className="hidden lg:flex flex-col items-center text-center">
-          <div className="text-[34px] font-extrabold tracking-[0.24em]" style={{ color: "#FFFFFF", marginRight: "-0.24em" }}>
-            PRESENSIKU
-          </div>
-          <p className="text-sm mt-3" style={{ color: "rgba(255,255,255,0.85)" }}>
-            Absen anti ribet,
-            <br />
-            kerja makin greget!
-          </p>
-          <p className="text-[11px] font-bold mt-4 tracking-[0.3em]" style={{ color: "rgba(255,255,255,0.6)" }}>
-            Disiplin · Akurat · Optimal
-          </p>
-        </div>
-      </div>
-
+      {/* KARTU LOGIN TUNGGAL — latar putih, tanpa header biru & tanpa bottom sheet */}
       {/* SHEET/KANAN +-65% — putih; mobile: sheet, desktop: panel kanan */}
       <div
-        className="relative z-10 flex flex-col overflow-hidden flex-[65_1_0%] min-h-0 -mt-6 rounded-t-[32px] bg-white shadow-[0_2px_4px_rgba(15,23,42,0.08)] lg:flex-1 lg:w-1/2 lg:h-screen lg:mt-0 lg:rounded-none"
+        className="relative z-10 flex flex-col overflow-hidden w-full max-w-[440px] mx-auto my-6 rounded-[14px] bg-white border border-[#EAEAEA]"
       >
-        <div className="flex justify-center pt-2.5 pb-1 shrink-0 lg:hidden">
-          <span className="block rounded-full" style={{ width: 42, height: 5, background: "#E2E8F0" }} />
-        </div>
-        <div className="flex-1 min-h-0 overflow-y-auto px-5 sm:px-7 pb-6 lg:overflow-visible lg:px-14 lg:flex lg:flex-col lg:justify-center lg:bg-[#F6F8FC]">
+        <div className="flex-1 min-h-0 overflow-y-auto px-6 pb-7 pt-6">
           {/* CARD — desktop: form login & OTP dalam kartu di atas latar abu muda;
               mobile tetap full-bleed di sheet putih */}
-          <div className="w-full lg:max-w-[440px] lg:mx-auto lg:p-9 lg:rounded-[26px] lg:bg-white lg:border lg:border-slate-100 lg:shadow-[0_2px_4px_rgba(15,23,42,0.08)]">
+          <div className="w-full">
             {/* LOGIN STEP */}
             {step === "login" && (
               <>
@@ -532,51 +481,55 @@ export default function SignInPage() {
                   </div>
                 )}
                 <form onSubmit={handleSubmit} className="space-y-4">
-                  <div>
-                    <label className="block text-[11.5px] font-normal tracking-normal mb-1.5" style={{ color: "#64748B" }}>
+                  <div className="relative">
+                    <label htmlFor="login-username" className="absolute -top-[7px] left-3 z-10 px-1.5 bg-white text-[12px] font-normal"
+                      style={{ color: "#6B6B68" }}>
                       Username / Email
                     </label>
                     <div
-                      className="flex items-center gap-2.5 rounded-[14px] border px-3.5"
-                      style={{ background: "#FAFAFC", borderColor: "rgba(31,41,55,0.08)" }}
+                      className="flex items-center gap-2.5 rounded-[8px] border px-3.5"
+                      style={{ background: "#FFFFFF", borderColor: "#EAEAEA" }}
                     >
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
                         <path d="M4 6h16v12H4z" />
                         <path d="m4 7 8 6 8-6" />
                       </svg>
                       <input
+                        id="login-username"
                         type="text"
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
                         placeholder="nama@email.com"
                         required
                         disabled={loading}
-                        className="flex-1 min-w-0 py-3 bg-transparent text-sm outline-none disabled:opacity-40"
-                        style={{ color: "#0F172A" }}
+                        className="flex-1 min-w-0 py-3.5 bg-transparent text-sm font-normal outline-none disabled:opacity-40"
+                        style={{ color: "#2F3437" }}
                       />
                     </div>
                   </div>
-                  <div>
-                    <label className="block text-[11.5px] font-normal tracking-normal mb-1.5" style={{ color: "#64748B" }}>
+                  <div className="relative">
+                    <label htmlFor="login-password" className="absolute -top-[7px] left-3 z-10 px-1.5 bg-white text-[12px] font-normal"
+                      style={{ color: "#6B6B68" }}>
                       Password
                     </label>
                     <div
-                      className="flex items-center gap-2.5 rounded-[14px] border px-3.5"
-                      style={{ background: "#FAFAFC", borderColor: "rgba(31,41,55,0.08)" }}
+                      className="flex items-center gap-2.5 rounded-[8px] border px-3.5"
+                      style={{ background: "#FFFFFF", borderColor: "#EAEAEA" }}
                     >
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
                         <rect x="4" y="10" width="16" height="10" rx="2" />
                         <path d="M8 10V7a4 4 0 0 1 8 0v3" />
                       </svg>
                       <input
+                        id="login-password"
                         type={showPassword ? "text" : "password"}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="Masukkan password"
                         required
                         disabled={loading}
-                        className="flex-1 min-w-0 py-3 bg-transparent text-sm outline-none disabled:opacity-40"
-                        style={{ color: "#0F172A" }}
+                        className="flex-1 min-w-0 py-3.5 bg-transparent text-sm font-normal outline-none disabled:opacity-40"
+                        style={{ color: "#2F3437" }}
                       />
                       <button
                         type="button"
@@ -702,15 +655,6 @@ export default function SignInPage() {
                     </button>
                   </div>
                 </form>
-                <div
-                  className="mt-4 p-3 rounded-[14px] flex items-start gap-2.5"
-                  style={{ background: "#EEF6FF", border: "1px solid rgba(47,139,248,0.16)" }}
-                >
-                  <Smartphone size={13} className="shrink-0 mt-0.5" style={{ color: "#2F8BF8" }} />
-                  <span className="text-[10px] leading-relaxed" style={{ color: "#3A5A7A" }}>
-                    Perangkat baru memerlukan verifikasi OTP via email dan persetujuan admin.
-                  </span>
-                </div>
               </>
             )}
 
