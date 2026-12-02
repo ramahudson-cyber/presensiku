@@ -497,7 +497,7 @@ export default function SignInPage() {
                     <p className="text-xs sm:text-sm" style={{ color: "#B91C1C" }}>{error}</p>
                   </div>
                 )}
-                <form onSubmit={handleSubmit} className="space-y-4">
+                <form onSubmit={handleSubmit} className="space-y-4 mt-8">
                   <div className="relative">
                     <label htmlFor="login-username" className="absolute -top-[7px] left-3 z-10 px-1.5 bg-white text-[12px] font-normal"
                       style={{ color: "#6B6B68" }}>
