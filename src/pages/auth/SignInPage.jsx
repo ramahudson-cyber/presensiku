@@ -23,6 +23,52 @@ import {
   AlertCircle, Mail, Clock, RefreshCw, ArrowLeft, Loader2, Eye, EyeOff, ShieldCheck, XCircle
 } from "lucide-react";
 
+// Motion premium halaman login: ilustrasi masuk halus lalu mengapung
+// pelan selamanya; cincin cahaya bernapas di belakangnya. Semua properti
+// transform/opacity agar tetap di compositor (tanpa layout shift).
+const LOGIN_MOTION_CSS = `
+  .login-illus-wrap {
+    position: relative;
+    display: grid;
+    place-items: center;
+  }
+  .login-illus-wrap::before {
+    content: "";
+    position: absolute;
+    width: 62%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(25,118,210,0.13) 0%, rgba(25,118,210,0.04) 55%, rgba(25,118,210,0) 72%);
+    filter: blur(14px);
+    animation: loginHalo 5.5s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .login-illus {
+    position: relative;
+    animation:
+      loginIllusIn 0.9s cubic-bezier(.16,1,.3,1) both,
+      loginFloat 6s ease-in-out 0.9s infinite;
+    will-change: transform;
+  }
+  @keyframes loginIllusIn {
+    0%   { opacity: 0; transform: translateY(18px) scale(.94); }
+    60%  { opacity: 1; transform: translateY(-3px) scale(1.012); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes loginFloat {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-7px); }
+  }
+  @keyframes loginHalo {
+    0%, 100% { opacity: .55; transform: scale(1); }
+    50%      { opacity: 1; transform: scale(1.08); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .login-illus, .login-illus-wrap::before { animation: none !important; }
+    .login-illus { opacity: 1 !important; transform: none !important; }
+  }
+`;
+
 export default function SignInPage() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -477,13 +523,16 @@ export default function SignInPage() {
             {/* LOGIN STEP */}
             {step === "login" && (
               <>
+                <style>{LOGIN_MOTION_CSS}</style>
                 <div className="relative">
-                  <img src={ilustrasiAkun} alt="" aria-hidden="true"
-                    className="block mx-auto mb-0 select-none"
-                    style={{ width: 132, maxWidth: "45%", height: "auto" }} />
+                  <div className="login-illus-wrap">
+                    <img src={ilustrasiAkun} alt="" aria-hidden="true"
+                      className="login-illus block mx-auto mb-0 select-none"
+                      style={{ width: 132, maxWidth: "45%", height: "auto" }} />
+                  </div>
                   <span aria-hidden="true" className="pointer-events-none absolute -top-16 -right-10 w-48 h-48 rounded-full"
                     style={{ background: "radial-gradient(circle, rgba(25,118,210,0.16) 0%, rgba(25,118,210,0.05) 45%, rgba(25,118,210,0) 70%)", filter: "blur(18px)" }} />
-                  <p className="text-[20px] font-light tracking-tight leading-tight mt-6" style={{ color: "#3A3A38" }}>
+                  <p className="text-[20px] font-light tracking-tight leading-tight mt-10" style={{ color: "#3A3A38" }}>
                     Selamat datang kembali,
                   </p>
                   <h2 className="text-[22px] font-semibold tracking-tight leading-tight mt-0.5" style={{ color: "#0F172A" }}>
