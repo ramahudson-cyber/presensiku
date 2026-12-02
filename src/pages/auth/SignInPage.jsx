@@ -479,11 +479,11 @@ export default function SignInPage() {
               <>
                 <div className="relative">
                   <img src={ilustrasiAkun} alt="" aria-hidden="true"
-                    className="block mx-auto mb-1 select-none"
+                    className="block mx-auto mb-0 select-none"
                     style={{ width: 132, maxWidth: "45%", height: "auto" }} />
                   <span aria-hidden="true" className="pointer-events-none absolute -top-16 -right-10 w-48 h-48 rounded-full"
                     style={{ background: "radial-gradient(circle, rgba(25,118,210,0.16) 0%, rgba(25,118,210,0.05) 45%, rgba(25,118,210,0) 70%)", filter: "blur(18px)" }} />
-                  <p className="text-[20px] font-light tracking-tight leading-tight" style={{ color: "#3A3A38" }}>
+                  <p className="text-[20px] font-light tracking-tight leading-tight mt-6" style={{ color: "#3A3A38" }}>
                     Selamat datang kembali,
                   </p>
                   <h2 className="text-[22px] font-semibold tracking-tight leading-tight mt-0.5" style={{ color: "#0F172A" }}>
