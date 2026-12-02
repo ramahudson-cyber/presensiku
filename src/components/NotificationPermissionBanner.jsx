@@ -35,7 +35,7 @@ export default function NotificationPermissionBanner() {
       setPermission(typeof Notification !== "undefined" ? Notification.permission : "unsupported");
       if (ok) toast.success("Notifikasi aktif 🎉");
       else if (typeof Notification !== "undefined" && Notification.permission === "denied")
-        toast.warning("Izin diblokir — aktifkan via Settings → Safari/Presensiku → Notifikasi");
+        toast.warning("Izin diblokir — aktifkan via Settings → Safari/e-Hadir → Notifikasi");
     } catch (err) {
       toast.error(err.message || "Gagal mengaktifkan notifikasi");
     } finally {
@@ -61,7 +61,7 @@ export default function NotificationPermissionBanner() {
         <div className="text-xs text-sky-800 flex-1">
           <p className="font-bold">Ingin notifikasi real-time?</p>
           <p className="mt-0.5 leading-relaxed">
-            Buka menu <b>Share</b> → <b>Add to Home Screen</b>, lalu buka Presensiku dari ikonnya
+            Buka menu <b>Share</b> → <b>Add to Home Screen</b>, lalu buka e-Hadir dari ikonnya
             (butuh iOS 16.4+). Notifikasi hanya bekerja di mode aplikasi.
           </p>
         </div>

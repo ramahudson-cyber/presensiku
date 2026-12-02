@@ -305,7 +305,7 @@ export default function OvertimeManagementPage() {
         toast.info("Tidak ada data untuk diekspor");
         return;
       }
-      const orgName = user?.override_org?.name || user?.organization?.name || "Presensiku";
+      const orgName = user?.override_org?.name || user?.organization?.name || "e-Hadir";
       await exportExcelWorkbook({
         filename: `lembur-${monthFilter || "semua"}.xlsx`,
         sheetName: "Lembur",

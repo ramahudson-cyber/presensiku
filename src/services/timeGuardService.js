@@ -157,7 +157,7 @@ export async function readTimeSignals() {
 
 export function timeTamperMessage(signals) {
   if (signals?.needsUpdate) {
-    return "Aplikasi perlu diperbarui untuk memverifikasi waktu absensi. Perbarui Presensiku lalu coba lagi.";
+    return "Aplikasi perlu diperbarui untuk memverifikasi waktu absensi. Perbarui e-Hadir lalu coba lagi.";
   }
   if (signals?.autoTimeOn === false) {
     return "Aktifkan 'Tanggal & waktu otomatis' di pengaturan HP, lalu coba absen lagi.";

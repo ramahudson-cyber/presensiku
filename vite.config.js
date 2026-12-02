@@ -15,8 +15,8 @@ export default defineConfig({
       // supaya tidak dobel di precache manifest.
       includeAssets: ["manifest.json"],
       manifest: {
-        name: "Presensiku",
-        short_name: "Presensiku",
+        name: "e-Hadir",
+        short_name: "e-Hadir",
         description: "Aplikasi Presensi Pegawai",
         start_url: "/",
         display: "standalone",

@@ -14,7 +14,7 @@ const PAGES = {
   "/admin/schedules": { icon: CalendarDays, title: "Jadwal Kerja", desc: "Susun jadwal shift per bulan" },
   "/admin/leave": { icon: FileText, title: "Izin, Sakit, Cuti", desc: "Kelola pengajuan izin, sakit, dan cuti" },
   "/admin/announcements": { icon: Megaphone, title: "Pengumuman", desc: "Berita untuk seluruh pegawai" },
-  "/admin/organizations": { icon: Building2, title: "Kelola Instansi", desc: "Instansi platform Presensiku" },
+  "/admin/organizations": { icon: Building2, title: "Kelola Instansi", desc: "Instansi platform e-Hadir" },
   "/admin/settings": { icon: Settings, title: "Pengaturan", desc: "Konfigurasi aplikasi & instansi" },
   "/admin/overtime": { icon: Clock, title: "Kelola Lembur", desc: "Setujui pengajuan, buatkan lembur, dan rekap uang lembur" },
   "/admin/sanggahan": { icon: MessageSquareWarning, title: "Koreksi Absensi", desc: "Review koreksi absensi pegawai" },
@@ -25,7 +25,7 @@ const PAGES = {
 function Header() {
   const navigate = useNavigate();
   const location = useLocation();
-  const page = PAGES[location.pathname] || { icon: LayoutDashboard, title: "Presensiku", desc: "" };
+  const page = PAGES[location.pathname] || { icon: LayoutDashboard, title: "e-Hadir", desc: "" };
   const Icon = page.icon;
 
   const handleLogout = async () => {

@@ -34,7 +34,7 @@ const displayLen = (v) => (v == null ? 0 : v instanceof Date ? 10 : String(v).le
  */
 export async function buildExcelBuffer({
   sheetName = "Data",
-  orgName = "Presensiku",
+  orgName = "e-Hadir",
   docTitle = "",
   header = [],
   rows = [],
@@ -44,7 +44,7 @@ export async function buildExcelBuffer({
   const mod = await import("exceljs");
   const ExcelJS = mod.default ?? mod;
   const wb = new ExcelJS.Workbook();
-  wb.creator = "Presensiku";
+  wb.creator = "e-Hadir";
   const ws = wb.addWorksheet(sheetName, {
     views: [{ showGridLines: false, state: "frozen", ySplit: 6, xSplit: 1 }],
     pageSetup: { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 },
@@ -67,8 +67,8 @@ export async function buildExcelBuffer({
 
   // ── Kop (baris 2-4, merged selebar tabel) ──
   const kop = [
-    { text: (orgName || "Presensiku").toUpperCase(), size: 14, bold: true, color: BRAND.text900 },
-    { text: `Presensiku — ${docTitle}`, size: 12, bold: true, color: BRAND.primary },
+    { text: (orgName || "e-Hadir").toUpperCase(), size: 14, bold: true, color: BRAND.text900 },
+    { text: `e-Hadir — ${docTitle}`, size: 12, bold: true, color: BRAND.primary },
     {
       text: `Dicetak: ${new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" })} ${new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}`,
       size: 9,

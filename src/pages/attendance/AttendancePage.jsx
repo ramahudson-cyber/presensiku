@@ -832,7 +832,7 @@ export default function AttendancePage() {
       }
       if (mockCheck.needsUpdate) {
         setIsFakeGPS(true);
-        setError("Aplikasi Presensiku Anda perlu diperbarui untuk melanjutkan absen. Silakan update ke versi terbaru.");
+        setError("Aplikasi e-Hadir Anda perlu diperbarui untuk melanjutkan absen. Silakan update ke versi terbaru.");
         logSecurityOnce("app-integrity", 5 * 60 * 1000, "APP_INTEGRITY_MISSING", {
           severity: "warning",
           location: { ...integritySignal, ...(currentCoords || {}) },
@@ -1106,7 +1106,7 @@ export default function AttendancePage() {
       }
       if (mockCheck.needsUpdate) {
         setIsFakeGPS(true);
-        setError("Aplikasi Presensiku Anda perlu diperbarui untuk melanjutkan absen. Silakan update ke versi terbaru.");
+        setError("Aplikasi e-Hadir Anda perlu diperbarui untuk melanjutkan absen. Silakan update ke versi terbaru.");
         logSecurityOnce("app-integrity", 5 * 60 * 1000, "APP_INTEGRITY_MISSING", {
           severity: "warning",
           location: { ...integritySignal, ...(currentCoords || {}) },

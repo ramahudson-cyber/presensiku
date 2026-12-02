@@ -14,7 +14,7 @@ import {
 // Sumber: public/version.json — ubah konstanta ini saat rilis agar footer,
 // dialog "Tentang Aplikasi", dan versi live selalu sinkron.
 const APP = {
-  nama: "Presensiku",
+  nama: "e-Hadir",
   tagline: "Aplikasi Absensi Digital",
   versi: "1.6.11",
   build: 22,

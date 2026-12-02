@@ -15,10 +15,10 @@ export default function BlockPage() {
               Akses Terbatas
             </h1>
             <p className="text-slate-600 mb-4">
-              Halaman ini hanya bisa diakses melalui Aplikasi <strong>Presensiku</strong>.
+              Halaman ini hanya bisa diakses melalui Aplikasi <strong>e-Hadir</strong>.
             </p>
             <p className="text-slate-500 text-sm">
-              Silakan login melalui Aplikasi Presensiku yang sudah terinstall di HP Android Anda.
+              Silakan login melalui Aplikasi e-Hadir yang sudah terinstall di HP Android Anda.
             </p>
           </>
         ) : (
@@ -28,10 +28,10 @@ export default function BlockPage() {
               Akses Terbatas
             </h1>
             <p className="text-slate-600 mb-4">
-              Halaman ini hanya bisa diakses melalui Aplikasi <strong>Presensiku</strong> di HP Android.
+              Halaman ini hanya bisa diakses melalui Aplikasi <strong>e-Hadir</strong> di HP Android.
             </p>
             <p className="text-slate-500 text-sm">
-              Akses dari laptop/desktop hanya untuk Admin. Silakan buka melalui HP Android yang sudah terinstall aplikasi Presensiku.
+              Akses dari laptop/desktop hanya untuk Admin. Silakan buka melalui HP Android yang sudah terinstall aplikasi e-Hadir.
             </p>
           </>
         )}

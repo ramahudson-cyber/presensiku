@@ -89,7 +89,7 @@ export async function authenticateBiometric() {
     if (!Capacitor.isNativePlatform()) return true;
     const { BiometricAuth } = await import("@aparajita/capacitor-biometric-auth");
     const result = await withTimeout(BiometricAuth.authenticate({
-      reason: "Login ke Presensiku",
+      reason: "Login ke e-Hadir",
       cancelTitle: "Batal",
     }), 10000, "BiometricAuth.authenticate");
     return result.authenticated === true;

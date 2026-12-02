@@ -73,8 +73,8 @@ export default function WelcomePage() {
       </div>
 
       <footer className="m-foot">
-        <p className="m-foot-p">Presensiku</p>
-        <p className="m-foot-v">v{appVersion} — Presensiku</p>
+        <p className="m-foot-p">e-Hadir</p>
+        <p className="m-foot-v">v{appVersion} — e-Hadir</p>
       </footer>
     </div>
   );

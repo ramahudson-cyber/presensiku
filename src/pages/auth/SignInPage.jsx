@@ -518,7 +518,7 @@ export default function SignInPage() {
                     Selamat datang kembali,
                   </p>
                   <h2 className="text-[22px] font-semibold tracking-tight leading-tight mt-0.5" style={{ color: "#0F172A" }}>
-                    {orgName || "Presensiku"}
+                    {orgName || "e-Hadir"}
                   </h2>
                 </div>
                 <p className="text-xs mt-3 mb-5" style={{ color: "#64748B" }}>
@@ -845,7 +845,7 @@ export default function SignInPage() {
 
           {/* Footer */}
           <p className="text-center text-[10px] mt-5 tracking-[0.65px]" style={{ color: "#94A3B8" }}>
-            Presensiku v{appVersion}
+            e-Hadir v{appVersion}
             {/* Tautan bantuan: membuka diagnosa DI DALAM dokumen aplikasi ini.
                 Di iOS, PWA dan tab browser punya penyimpanan terpisah — membuka
                 tab baru akan membaca storage yang salah dan hasilnya menyesatkan. */}

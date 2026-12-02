@@ -265,7 +265,7 @@ export default function SecurityAttendancePage() {
   const handleExport = async (kind) => {
     setExporting(true);
     try {
-      const orgName = user?.override_org?.name || user?.organization?.name || "Presensiku";
+      const orgName = user?.override_org?.name || user?.organization?.name || "e-Hadir";
 
       if (kind === "events") {
         if (!filteredEvents.length) {

@@ -94,7 +94,7 @@ export async function detectMockLocation() {
 
 export function mockBlockMessage(mockCheck) {
   if (mockCheck?.emulator) {
-    return "Absen tidak diizinkan dari emulator. Gunakan perangkat HP asli dengan aplikasi Presensiku.";
+    return "Absen tidak diizinkan dari emulator. Gunakan perangkat HP asli dengan aplikasi e-Hadir.";
   }
   if (mockCheck?.mockAppDetected && Array.isArray(mockCheck.mockApps) && mockCheck.mockApps.length > 0) {
     return `Terdeteksi aplikasi lokasi palsu (${mockCheck.mockApps.join(", ")}). Matikan aplikasi tersebut lalu hubungi admin jika memang bukan milik Anda.`;

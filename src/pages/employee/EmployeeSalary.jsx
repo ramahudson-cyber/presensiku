@@ -125,7 +125,7 @@ function EmployeeSalaryPage() {
   };
 
   const downloadSlip = (line) => {
-    const orgName = user?.organization?.name || "Presensiku";
+    const orgName = user?.organization?.name || "e-Hadir";
     const win = window.open("", "_blank", "width=720,height=900");
     if (!win) return;
     const rows = [
@@ -354,7 +354,7 @@ function EmployeeSalaryPage() {
           ))
         )}
 
-        <p className="text-center text-[10px] text-slate-400 pt-2">v{getCurrentVersion().version} — Presensiku</p>
+        <p className="text-center text-[10px] text-slate-400 pt-2">v{getCurrentVersion().version} — e-Hadir</p>
       </div>
     </div>
   );
