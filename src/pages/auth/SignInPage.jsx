@@ -5,6 +5,7 @@ import { useAuth } from "../../context/AuthContext";
 import { supabase } from "../../lib/supabase";
 import { getBlockDeviceType, getDeviceType, isPegawaiWebBlocked, isNativePlatform } from "../../lib/devicePlatform";
 import { getCurrentVersion } from "../../services/updateService";
+import ilustrasiAkun from "../../assets/undraw-access-account.svg";
 import {
   getDeviceInfo,
   checkDeviceBinding,
@@ -40,11 +41,25 @@ export default function SignInPage() {
   const [userEmail, setUserEmail] = useState("");
   const [, setDeviceDebug] = useState("");
   const [userName, setUserName] = useState("");
+  // Nama instansi untuk sapaan "Selamat datang kembali" — dari DB (RPC
+  // get_active_location, SECURITY DEFINER jadi bisa dipanggil tanpa sesi).
+  const [orgName, setOrgName] = useState("");
   const [userId, setUserId] = useState("");
   const appVersion = getCurrentVersion().version;
 
   const navigate = useNavigate();
   const { refreshUser, isAuthenticated, setLoading: setAuthLoading, loading: authLoading } = useAuth();
+
+  useEffect(() => {
+    const kick = setTimeout(async () => {
+      try {
+        const { data } = await supabase.rpc("get_active_location");
+        const first = Array.isArray(data) ? data[0] : data;
+        if (first?.name) setOrgName(first.name);
+      } catch { /* nama instansi opsional — jangan blokir login */ }
+    }, 0);
+    return () => clearTimeout(kick);
+  }, []);
 
   const redirectAfterLogin = (profile) => {
     if (profile?.role !== "super_admin" && profile?.password_changed !== true) {
@@ -493,9 +508,21 @@ export default function SignInPage() {
             {/* LOGIN STEP */}
             {step === "login" && (
               <>
-                <h2 className="text-2xl font-extrabold tracking-tight leading-none" style={{ color: "#0F172A" }}>Masuk</h2>
-                <p className="text-xs mt-2 mb-5" style={{ color: "#475569" }}>
-                  Gunakan username atau email terdaftar.
+                <div className="relative">
+                  <img src={ilustrasiAkun} alt="" aria-hidden="true"
+                    className="block mx-auto mb-1 select-none"
+                    style={{ width: 132, maxWidth: "45%", height: "auto" }} />
+                  <span aria-hidden="true" className="pointer-events-none absolute -top-16 -right-10 w-48 h-48 rounded-full"
+                    style={{ background: "radial-gradient(circle, rgba(25,118,210,0.16) 0%, rgba(25,118,210,0.05) 45%, rgba(25,118,210,0) 70%)", filter: "blur(18px)" }} />
+                  <p className="text-[20px] font-light tracking-tight leading-tight" style={{ color: "#3A3A38" }}>
+                    Selamat datang kembali,
+                  </p>
+                  <h2 className="text-[22px] font-semibold tracking-tight leading-tight mt-0.5" style={{ color: "#0F172A" }}>
+                    {orgName || "Presensiku"}
+                  </h2>
+                </div>
+                <p className="text-xs mt-3 mb-5" style={{ color: "#64748B" }}>
+                  Masuk dengan username atau email terdaftar.
                 </p>
                 {error && (
                   <div className="mb-4 p-3 rounded-[14px] flex items-start gap-2.5"
@@ -506,7 +533,7 @@ export default function SignInPage() {
                 )}
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div>
-                    <label className="block text-[11px] font-extrabold tracking-tight mb-1.5" style={{ color: "#94A3B8" }}>
+                    <label className="block text-[11.5px] font-normal tracking-normal mb-1.5" style={{ color: "#64748B" }}>
                       Username / Email
                     </label>
                     <div
@@ -530,7 +557,7 @@ export default function SignInPage() {
                     </div>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-extrabold tracking-tight mb-1.5" style={{ color: "#94A3B8" }}>
+                    <label className="block text-[11.5px] font-normal tracking-normal mb-1.5" style={{ color: "#64748B" }}>
                       Password
                     </label>
                     <div
@@ -655,8 +682,8 @@ export default function SignInPage() {
                   {/* Note for Ingat Saya removed from checkbox label */}
 
                   <div
-                    className="w-full py-3.5 sm:py-4 px-8 rounded-full text-pure-white font-bold text-sm flex items-center justify-center gap-2.5"
-                    style={{ background: "linear-gradient(135deg, #39C0DF 0%, #2F8BF8 55%, #4A7CFB 100%)", boxShadow: "0 1px 2px rgba(47,139,248,0.12)" }}
+                    className="w-full py-3.5 sm:py-4 px-8 rounded-[8px] text-white font-semibold text-sm flex items-center justify-center gap-2.5"
+                    style={{ background: "#1976D2", boxShadow: "0 8px 20px -10px rgba(25,118,210,0.55)" }}
                   >
                     <button
                       type="submit"
@@ -822,13 +849,7 @@ export default function SignInPage() {
             {/* Tautan bantuan: membuka diagnosa DI DALAM dokumen aplikasi ini.
                 Di iOS, PWA dan tab browser punya penyimpanan terpisah — membuka
                 tab baru akan membaca storage yang salah dan hasilnya menyesatkan. */}
-            <span style={{ margin: "0 6px", opacity: 0.5 }}>·</span>
-            <a
-              href="#/cek-sesi"
-              style={{ color: "#2F8BF8", textDecoration: "none", fontWeight: 600 }}
-            >
-              Cek sesi
-            </a>
+
           </p>
         </div>
       </div>
