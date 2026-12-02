@@ -524,7 +524,7 @@ export default function SignInPage() {
             {step === "login" && (
               <>
                 <style>{LOGIN_MOTION_CSS}</style>
-                <div className="relative">
+                <div className="relative pt-14">
                   <div className="login-illus-wrap">
                     <img src={ilustrasiAkun} alt="" aria-hidden="true"
                       className="login-illus block mx-auto mb-0 select-none"
