@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="id" data-zcode-design>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview — Header Profil Bergaya Kartu</title>
+<style>
+  :root{
+    --navy-1:#0B2A4A;
+    --navy-2:#12395E;
+    --navy-3:#1B4B73;
+    --blue:#1976D2;
+    --ink:#0F172A;
+    --body:#334155;
+    --muted:#64748B;
+    --line:#E7EAF0;
+    --paper:#F1F5F9;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--body);padding:32px 20px 64px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1080px;margin:0 auto}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#0B2A4A;background:#E2EAF3;border-radius:999px;padding:5px 12px}
+  h1{font-size:clamp(1.25rem,2.2vw,1.6rem);font-weight:700;letter-spacing:-.02em;margin-top:14px;line-height:1.35;color:var(--ink)}
+  .lead{max-width:80ch;margin-top:9px;font-size:14px;line-height:1.65;color:#475569}
+
+  .stage{display:flex;flex-wrap:wrap;gap:28px;margin-top:26px;align-items:flex-start}
+  .col{width:392px;max-width:100%}
+  .cap{font-size:14px;font-weight:600;text-align:center;margin-top:12px;color:#475569}
+  .cap b{color:var(--ink)}
+
+  /* ── kartu profil ── */
+  .card{
+    position:relative;background:#fff;border-radius:18px;overflow:hidden;
+    border:1px solid var(--line);box-shadow:0 10px 30px -22px rgba(11,42,74,.4);
+  }
+  /* banner bergelombang navy */
+  .banner{position:relative;height:118px;overflow:hidden}
+  .banner .base{position:absolute;inset:0;background:linear-gradient(135deg,var(--navy-1) 0%,var(--navy-2) 55%,var(--navy-3) 100%)}
+  .banner svg{position:absolute;inset:0;width:100%;height:100%}
+
+  /* avatar menumpuk tepi banner */
+  .avatar-wrap{position:absolute;left:20px;top:72px;width:94px;height:94px;z-index:2}
+  .avatar{
+    width:94px;height:94px;border-radius:50%;background:#DCE3EC;overflow:hidden;
+    border:4px solid #fff;display:grid;place-items:center;
+    box-shadow:0 4px 14px -8px rgba(11,42,74,.45);
+  }
+  .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+  .avatar .initials{font-size:30px;font-weight:700;color:#48586B;letter-spacing:.02em}
+  .cam{
+    position:absolute;right:-2px;bottom:2px;width:32px;height:32px;border-radius:50%;
+    background:var(--blue);display:grid;place-items:center;border:3px solid #fff;
+  }
+  .cam svg{width:14px;height:14px;stroke:#fff;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .cam .badge{position:absolute;top:-1px;right:-1px;width:9px;height:9px;border-radius:50%;background:#FF6B6B;border:2px solid #fff}
+
+  /* isi teks */
+  .body{padding:58px 20px 22px}
+  .name{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .name h2{font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.25;color:var(--ink)}
+  .verified{width:19px;height:19px;flex:none}
+  .meta{margin-top:9px;font-size:13.5px;line-height:1.65}
+  .meta .nik{color:var(--blue);font-weight:600}
+  .meta .sep{color:#64748B;margin:0 6px}
+  .meta .job{color:#334155;font-weight:500}
+  .meta .org{color:#475569}
+  .shift{margin-top:7px;font-size:13px;color:#475569}
+  .shift b{color:#334155;font-weight:600}
+
+  /* panel keterangan */
+  .notes{flex:1;min-width:300px;max-width:440px}
+  .notes h2{font-size:15px;font-weight:700;color:var(--ink)}
+  .notes ul{list-style:none;margin-top:14px;display:grid;gap:11px}
+  .notes li{display:flex;gap:10px;font-size:14px;line-height:1.6;color:var(--body)}
+  .notes li .n{width:21px;height:21px;border-radius:6px;background:#E2EAF3;color:#0B2A4A;display:grid;place-items:center;flex:none;font-size:12px;font-weight:700;margin-top:1px}
+  .notes li b{color:var(--ink)}
+  .fields{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+  .fields .r{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:6px 0}
+  .fields .r span{color:#475569}
+  .fields .r b{color:var(--ink);font-weight:600;text-align:right}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="eyebrow">Preview · Profil Pegawai</span>
+  <h1>Header Profil Bergaya Kartu</h1>
+  <p class="lead">Banner navy bergelombang dengan avatar bulat yang menumpuk di tepi bawah, lalu nama + centang verifikasi, NIK biru, jabatan, unit kerja, dan shift. Semua nilai diambil dari data profil pegawai di database.</p>
+
+  <div class="stage">
+    <div class="col">
+      <div class="card">
+        <div class="banner">
+          <div class="base"></div>
+          <svg viewBox="0 0 392 118" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 96C60 60 120 40 196 46c76 6 130 30 196 8v64H0Z" fill="#1F557F" opacity=".65"/>
+            <path d="M0 112c70-30 140-44 208-34 68 10 122 22 184 6v34H0Z" fill="#2A6693" opacity=".5"/>
+            <path d="M-20 40C50 8 120 -6 196 4c76 10 130 34 216 12" stroke="rgba(255,255,255,.18)" stroke-width="2" fill="none"/>
+          </svg>
+        </div>
+
+        <div class="avatar-wrap">
+          <div class="avatar">
+            <span class="initials">NP</span>
+          </div>
+          <span class="cam">
+            <span class="badge"></span>
+            <svg viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.2"/></svg>
+          </span>
+        </div>
+
+        <div class="body">
+          <div class="name">
+            <h2>Nadia Prameswari</h2>
+            <svg class="verified" viewBox="0 0 24 24" aria-label="Terverifikasi">
+              <circle cx="12" cy="12" r="10" fill="#1976D2"/>
+              <path d="m7.5 12.2 3 3 6-6.4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <p class="meta">
+            <span class="nik">NIK 20230418</span>
+            <span class="sep">·</span>
+            <span class="job">UI/UX Designer</span>
+          </p>
+          <p class="meta org">Divisi Produk Digital · Kantor Pusat Jakarta</p>
+          <p class="shift">Shift Reguler (08:30 – 17:30)</p>
+        </div>
+      </div>
+      <p class="cap">SESUDAH — <b>banner navy + avatar menumpuk</b></p>
+    </div>
+
+    <aside class="notes">
+      <h2>Sumber data (real database)</h2>
+      <ul>
+        <li><span class="n">1</span><span><b>Nama + centang</b> dari <code>profiles.full_name</code>; centang muncul karena akun aktif &amp; terhubung instansi.</span></li>
+        <li><span class="n">2</span><span><b>NIK</b> biru di baris pertama — di aplikasi ini kolomnya <code>username</code> yang dipakai sebagai nomor induk pegawai.</span></li>
+        <li><span class="n">3</span><span><b>Jabatan</b> dari <code>profiles.position</code>; <b>unit kerja</b> dari <code>organization.name</code> / <code>department</code>.</span></li>
+        <li><span class="n">4</span><span><b>Shift</b> dibaca dari jadwal hari ini (<code>employee_schedules</code> + <code>shift_schedules</code>) — bukan teks statis.</span></li>
+        <li><span class="n">5</span><span><b>Avatar</b> dari <code>avatar_url</code>; bila kosong memakai inisial seperti contoh ini.</span></li>
+      </ul>
+
+      <div class="fields">
+        <h2>Detail visual</h2>
+        <div class="r"><span>Banner</span><b>Navy #0B2A4A → #1B4B73, gelombang SVG</b></div>
+        <div class="r"><span>Avatar</span><b>94px, border putih 4px, menumpuk -34px</b></div>
+        <div class="r"><span>Tombol kamera</span><b>Biru #1976D2, badge merah</b></div>
+        <div class="r"><span>Nama</span><b>22px bold + centang biru</b></div>
+        <div class="r"><span>Baris info</span><b>NIK biru · jabatan · unit · shift</b></div>
+      </div>
+    </aside>
+  </div>
+</div>
+</body>
+</html>

@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "../../lib/supabase";
 import { getCurrentVersion } from "../../services/updateService";
 import { toast } from "react-toastify";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Camera } from "lucide-react";
 import BottomSheet from "../../components/BottomSheet";
 import {
   Info, MapPin, FileText, Users, Database, Eye,
@@ -38,7 +38,6 @@ const T = {
 };
 
 // Header hero — gradasi 4 stop dari DESIGN.md (Turquoise → Bright → Blue → Indigo)
-const HERO_GRADIENT = 'linear-gradient(165deg, #39C0DF 0%, #32ACFB 34%, #3F93FD 68%, #4A7CFB 100%)';
 
 // ── Lucide-compatible inline SVGs (stroke #2F8BF8) ──
 const icons = {
@@ -155,6 +154,8 @@ export default function EmployeeProfile() {
   const location = useLocation();
   const [loggingOut, setLoggingOut] = useState(false);
   const [sheet, setSheet] = useState(null); // 'about' | 'privacy' | null
+  // Shift hari ini dibaca dari jadwal di DB (bukan teks statis).
+  const [todayShift, setTodayShift] = useState(null);
 
   // Pola kembali yang sama dengan EmployeeAppBar: deep link / refresh
   // tidak punya riwayat internal → beranda pegawai, bukan keluar aplikasi.
@@ -162,6 +163,31 @@ export default function EmployeeProfile() {
     if (location.key && location.key !== "default") return navigate(-1);
     navigate("/employee");
   };
+
+  useEffect(() => {
+    if (!user?.id) return undefined;
+    const kick = setTimeout(async () => {
+      try {
+        const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Makassar" }).format(new Date());
+        const { data: sched } = await supabase
+          .from("employee_schedules")
+          .select("shift_code")
+          .eq("user_id", user.id)
+          .eq("date", today)
+          .maybeSingle();
+        if (!sched?.shift_code) return;
+        const { data: defs } = await supabase
+          .from("shift_schedules")
+          .select("shift_code, start_time, end_time")
+          .eq("shift_code", sched.shift_code)
+          .order("start_time")
+          .limit(1);
+        const def = defs?.[0];
+        setTodayShift(def ? { code: sched.shift_code, start: String(def.start_time).slice(0, 5), end: String(def.end_time).slice(0, 5) } : { code: sched.shift_code });
+      } catch { /* shift opsional di header */ }
+    }, 0);
+    return () => clearTimeout(kick);
+  }, [user?.id]);
 
   const avatarUrl = user?.avatar_url || user?.user_metadata?.avatar_url || null;
   const initial = user?.full_name?.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase() || '--';
@@ -184,68 +210,84 @@ export default function EmployeeProfile() {
       style={{ background: 'linear-gradient(180deg, #EEF1FB 0%, #F4F2FB 34%)', color: T.text }}
     >
       <div className="md:hidden">
-      {/* ── HEADER HERO — biru besar, identitas di dalamnya ──
-          hero-card-bg WAJIB: override global light-mode (index.css) memaksa
-          .text-white jadi gelap; kelas ini mengembalikan teks putih. */}
-      <header
-        className="hero-card-bg relative flex flex-col items-center rounded-b-[32px] px-5 text-white"
-        style={{
-          background: HERO_GRADIENT,
-          paddingTop: 'calc(env(safe-area-inset-top, 0px) + 20px)',
-          paddingBottom: 52,
-          boxShadow: '0 8px 24px rgba(15,23,42,0.08)',
-        }}
-      >
-        {/* App bar: kembali kiri, judul tengah */}
-        <div className="relative w-full flex items-center px-1">
-          <button
-            type="button"
-            onClick={handleBack}
-            aria-label="Kembali"
-            className="grid place-items-center rounded-[13px] transition-transform active:scale-95 shrink-0"
-            style={{ width: 38, height: 38, background: 'rgba(255,255,255,0.16)', border: '1px solid rgba(255,255,255,0.22)' }}
-          >
-            <ArrowLeft size={18} />
-          </button>
-          <h1 className="absolute left-1/2 -translate-x-1/2 text-[17px] font-bold tracking-tight">Profil Saya</h1>
-        </div>
+      {/* ── HEADER KARTU — banner navy bergelombang + avatar menumpuk ── */}
+      <div className="px-3 pt-2">
+        <div className="relative rounded-[18px] overflow-visible bg-white"
+          style={{ border: '1px solid #E7EAF0', boxShadow: '0 10px 30px -22px rgba(11,42,74,0.4)' }}>
 
-        {/* Foto di tengah header — avatar_url Supabase, fallback inisial */}
-        <div className="mt-9">
-          <div
-            className="w-[104px] h-[104px] rounded-[28px] p-1"
-            style={{ background: 'linear-gradient(135deg, #FFFFFF, rgba(255,255,255,0.55))', boxShadow: '0 1px 2px rgba(23,84,168,0.12)' }}
-          >
-            <div
-              className="w-full h-full rounded-[24px] overflow-hidden grid place-items-center"
-              style={{ background: avatarUrl ? 'transparent' : 'rgba(255,255,255,0.18)' }}
-            >
-              {avatarUrl ? (
-                <img src={avatarUrl} alt={`Foto profil ${user?.full_name || 'pengguna'}`} className="w-full h-full object-cover" />
-              ) : (
-                <span className="text-[30px] font-extrabold text-white">{initial}</span>
-              )}
+          {/* App bar di atas banner */}
+          <div className="absolute top-0 left-0 right-0 z-20 flex items-center px-3"
+            style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 10px)' }}>
+            <button type="button" onClick={handleBack} aria-label="Kembali"
+              className="grid place-items-center rounded-[11px] transition-transform active:scale-95"
+              style={{ width: 34, height: 34, background: 'rgba(255,255,255,0.18)', border: '1px solid rgba(255,255,255,0.3)', color: '#fff' }}>
+              <ArrowLeft size={16} />
+            </button>
+          </div>
+
+          {/* Banner navy bergelombang */}
+          <div className="relative h-[118px] overflow-hidden rounded-t-[18px]">
+            <div className="absolute inset-0" style={{ background: 'linear-gradient(135deg,#0B2A4A 0%,#12395E 55%,#1B4B73 100%)' }} />
+            <svg className="absolute inset-0 w-full h-full" viewBox="0 0 392 118" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 96C60 60 120 40 196 46c76 6 130 30 196 8v64H0Z" fill="#1F557F" opacity=".65" />
+              <path d="M0 112c70-30 140-44 208-34 68 10 122 22 184 6v34H0Z" fill="#2A6693" opacity=".5" />
+              <path d="M-20 40C50 8 120 -6 196 4c76 10 130 34 216 12" stroke="rgba(255,255,255,.18)" strokeWidth="2" fill="none" />
+            </svg>
+          </div>
+
+          {/* Avatar menumpuk tepi banner */}
+          <div className="absolute left-5 z-10" style={{ top: 72 }}>
+            <div className="relative" style={{ width: 94, height: 94 }}>
+              <div className="w-full h-full rounded-full overflow-hidden grid place-items-center bg-[#DCE3EC]"
+                style={{ border: '4px solid #fff', boxShadow: '0 4px 14px -8px rgba(11,42,74,0.45)' }}>
+                {avatarUrl ? (
+                  <img src={avatarUrl} alt={`Foto profil ${user?.full_name || 'pengguna'}`} className="w-full h-full object-cover" />
+                ) : (
+                  <span className="text-[30px] font-bold" style={{ color: '#48586B', letterSpacing: '.02em' }}>{initial}</span>
+                )}
+              </div>
+              <button type="button" onClick={() => navigate('/employee/profile/edit')}
+                aria-label="Ubah foto profil"
+                className="absolute grid place-items-center rounded-full active:scale-95 transition-transform"
+                style={{ right: -2, bottom: 2, width: 32, height: 32, background: '#1976D2', border: '3px solid #fff' }}>
+                <Camera size={14} color="#fff" />
+                <span className="absolute rounded-full" style={{ top: -1, right: -1, width: 9, height: 9, background: '#FF6B6B', border: '2px solid #fff' }} />
+              </button>
             </div>
           </div>
-        </div>
 
-        {/* Identitas */}
-        <div className="text-center pt-4">
-          <h2 className="text-[20px] font-extrabold tracking-tight leading-tight" style={{ textShadow: '0 1px 8px rgba(9,44,92,0.18)' }}>
-            {user?.full_name || '-'}
-          </h2>
-          <div className="mt-2 flex items-center justify-center">
-            <span
-              className="inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full text-[10.5px] font-bold"
-              style={{ background: 'rgba(255,255,255,0.18)', border: '1px solid rgba(255,255,255,0.3)' }}
-            >
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              {user?.role === 'pegawai' ? 'Pegawai' : user?.role || '-'}
-            </span>
+          {/* Identitas */}
+          <div className="px-5 pb-5" style={{ paddingTop: 58 }}>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <h2 className="text-[22px] font-bold tracking-tight leading-tight" style={{ color: '#0F172A' }}>
+                {user?.full_name || '-'}
+              </h2>
+              <svg width="19" height="19" viewBox="0 0 24 24" aria-label="Terverifikasi" className="shrink-0">
+                <circle cx="12" cy="12" r="10" fill="#1976D2" />
+                <path d="m7.5 12.2 3 3 6-6.4" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+
+            <p className="mt-2 text-[13.5px] leading-relaxed">
+              <span className="font-semibold" style={{ color: '#1976D2' }}>NIK {user?.username || '-'}</span>
+              {user?.position && (
+                <>
+                  <span style={{ color: '#64748B', margin: '0 6px' }}>·</span>
+                  <span className="font-medium" style={{ color: '#334155' }}>{user.position}</span>
+                </>
+              )}
+            </p>
+
+            <p className="text-[13.5px] leading-relaxed" style={{ color: '#475569' }}>{unitKerja}</p>
+
+            <p className="mt-1.5 text-[13px]" style={{ color: '#475569' }}>
+              {todayShift
+                ? <>Shift {todayShift.code}{todayShift.start ? ` (${todayShift.start} – ${todayShift.end})` : ''}</>
+                : 'Tidak ada shift hari ini'}
+            </p>
           </div>
-          <p className="mt-1.5 text-[11px]" style={{ color: 'rgba(255,255,255,0.8)' }}>{user?.position || '-'}</p>
         </div>
-      </header>
+      </div>
 
       {/* ── BOTTOM SHEET — seluruh menu terbungkus panel putih menindih header ──
           Tindihan 46px menutup zona lengkungan sudut header (32px) agar tidak
