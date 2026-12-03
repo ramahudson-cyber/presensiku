@@ -539,6 +539,9 @@ export default function SignInPage() {
                     {orgName || "e-Hadir"}
                   </h2>
                 </div>
+                <h3 className="text-[15px] font-semibold tracking-tight mt-8 mb-3" style={{ color: "#0F172A" }}>
+                  Masuk
+                </h3>
                 {error && (
                   <div className="mb-4 p-3 rounded-[14px] flex items-start gap-2.5"
                     style={{ background: "#FEF2F2", border: "1px solid #FECACA" }}>
@@ -546,7 +549,7 @@ export default function SignInPage() {
                     <p className="text-xs sm:text-sm" style={{ color: "#B91C1C" }}>{error}</p>
                   </div>
                 )}
-                <form onSubmit={handleSubmit} className="space-y-4 mt-8">
+                <form onSubmit={handleSubmit} className="space-y-4">
                   <div className="relative">
                     <label htmlFor="login-username" className="absolute -top-[7px] left-3 z-10 px-1.5 bg-white text-[12px] font-normal"
                       style={{ color: "#6B6B68" }}>
