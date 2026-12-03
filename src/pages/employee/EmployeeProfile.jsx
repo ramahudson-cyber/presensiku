@@ -210,10 +210,9 @@ export default function EmployeeProfile() {
       style={{ background: 'linear-gradient(180deg, #EEF1FB 0%, #F4F2FB 34%)', color: T.text }}
     >
       <div className="md:hidden">
-      {/* ── HEADER KARTU — banner navy bergelombang + avatar menumpuk ── */}
-      <div className="px-3 pt-2">
-        <div className="relative rounded-[18px] overflow-visible bg-white"
-          style={{ border: '1px solid #E7EAF0', boxShadow: '0 10px 30px -22px rgba(11,42,74,0.4)' }}>
+      {/* ── HEADER FULL-BLEED — banner biru (DESIGN.md) + avatar menumpuk ── */}
+      <div className="w-full">
+        <div className="relative overflow-visible bg-white">
 
           {/* App bar di atas banner */}
           <div className="absolute top-0 left-0 right-0 z-20 flex items-center px-3"
@@ -226,11 +225,11 @@ export default function EmployeeProfile() {
           </div>
 
           {/* Banner navy bergelombang */}
-          <div className="relative h-[118px] overflow-hidden rounded-t-[18px]">
-            <div className="absolute inset-0" style={{ background: 'linear-gradient(135deg,#0B2A4A 0%,#12395E 55%,#1B4B73 100%)' }} />
+          <div className="relative overflow-hidden" style={{ height: 118 + 0 }}>
+            <div className="absolute inset-0" style={{ background: 'linear-gradient(135deg,#39C0DF 0%,#32ACFB 34%,#3F93FD 68%,#4A7CFB 100%)' }} />
             <svg className="absolute inset-0 w-full h-full" viewBox="0 0 392 118" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M0 96C60 60 120 40 196 46c76 6 130 30 196 8v64H0Z" fill="#1F557F" opacity=".65" />
-              <path d="M0 112c70-30 140-44 208-34 68 10 122 22 184 6v34H0Z" fill="#2A6693" opacity=".5" />
+              <path d="M0 96C60 60 120 40 196 46c76 6 130 30 196 8v64H0Z" fill="#2F8BF8" opacity=".28" />
+              <path d="M0 112c70-30 140-44 208-34 68 10 122 22 184 6v34H0Z" fill="#39C0DF" opacity=".22" />
               <path d="M-20 40C50 8 120 -6 196 4c76 10 130 34 216 12" stroke="rgba(255,255,255,.18)" strokeWidth="2" fill="none" />
             </svg>
           </div>
@@ -292,9 +291,9 @@ export default function EmployeeProfile() {
       {/* ── BOTTOM SHEET — seluruh menu terbungkus panel putih menindih header ──
           Tindihan 46px menutup zona lengkungan sudut header (32px) agar tidak
           ada celah latar di kiri-kanan sudut sheet. */}
-      <div className="relative z-10 max-w-md mx-auto px-3 -mt-[46px]">
+      <div className="relative z-10 w-full -mt-[46px]">
         <div
-          className="rounded-t-[28px] bg-white pt-2 px-3 pb-2"
+          className="rounded-t-[28px] bg-white pt-2 pb-2"
           style={{ boxShadow: '0 -1px 2px rgba(15,23,42,0.05), inset 0 1px 0 rgba(255,255,255,0.06)' }}
         >
           <div className="w-10 h-1 rounded-full mx-auto mt-1 mb-1" style={{ background: 'rgba(15,23,42,0.14)' }} aria-hidden="true" />
