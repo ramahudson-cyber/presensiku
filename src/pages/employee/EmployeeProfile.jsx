@@ -206,7 +206,7 @@ export default function EmployeeProfile() {
 
   return (
     <div
-      className="min-h-screen w-full font-sans absolute top-0 left-0 right-0 pb-24"
+      className="min-h-screen w-full font-sans absolute top-0 left-0 right-0"
       style={{ background: 'linear-gradient(180deg, #EEF1FB 0%, #F4F2FB 34%)', color: T.text }}
     >
       <div className="md:hidden">
