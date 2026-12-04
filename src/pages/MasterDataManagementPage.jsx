@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { MasterService } from "../services/masterService";
 import { useAuth } from "../context/AuthContext";
-import { Pencil, Trash2, Plus, X, Briefcase, ClipboardList, ShieldCheck, Info } from "lucide-react";
+import { Pencil, Trash2, Plus, X, Briefcase, ClipboardList, ShieldCheck } from "lucide-react";
 
 const SECTIONS = [
   { key: "positions", label: "Jabatan", desc: "Daftar jabatan pegawai instansi", type: "position",
@@ -61,17 +61,11 @@ export default function MasterDataManagementPage() {
 
   return (
     <div className="p-6 md:p-8 text-slate-900 w-full">
-      <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
-        <div>
-          <h1 className="text-[23px] font-extrabold tracking-tight leading-tight">Kelola Master Data</h1>
-          <p className="text-[13px] font-semibold text-slate-500 mt-1 leading-relaxed">
-            Tambah, edit, atau hapus Jabatan dan Status Kepegawaian milik instansi Anda.
-          </p>
-        </div>
-        <span className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3 py-2 text-[12px] font-extrabold text-blue-800 whitespace-nowrap">
-          <ShieldCheck size={13} strokeWidth={2.2} />
-          Hanya terlihat di instansi Anda
-        </span>
+      <div className="mb-5">
+        <h1 className="text-[23px] font-extrabold tracking-tight leading-tight">Kelola Master Data</h1>
+        <p className="text-[13px] font-semibold text-slate-500 mt-1 leading-relaxed">
+          Tambah, edit, atau hapus Jabatan dan Status Kepegawaian milik instansi Anda.
+        </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -158,7 +152,7 @@ export default function MasterDataManagementPage() {
                     className="flex-1 min-w-0 rounded-[10px] border border-slate-200 bg-white px-3 py-2.5 text-[13px] text-slate-900"
                   />
                   <button onClick={() => handleAdd(section.type)}
-                    className="shrink-0 inline-flex items-center gap-2 rounded-[10px] bg-blue-700 px-4 py-2.5 text-[13px] font-extrabold text-white hover:bg-blue-800 transition">
+                    className="shrink-0 inline-flex items-center gap-2 rounded-[10px] bg-[#2F8BF8] px-4 py-2.5 text-[13px] font-extrabold text-white hover:bg-[#1F74E0] transition">
                     <Plus size={15} /> Tambah
                   </button>
                 </div>
@@ -168,12 +162,6 @@ export default function MasterDataManagementPage() {
         })}
       </div>
 
-      <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3.5">
-        <span className="text-blue-700 mt-0.5 shrink-0"><Info size={16} /></span>
-        <p className="text-[13px] font-semibold text-blue-900 leading-relaxed">
-          Setiap jabatan dan status yang Anda tambahkan hanya muncul di instansi ini. Baris yang sudah dibuat bisa diedit atau dihapus lewat tombol pensil dan sampah di samping nama.
-        </p>
-      </div>
     </div>
   );
 }
