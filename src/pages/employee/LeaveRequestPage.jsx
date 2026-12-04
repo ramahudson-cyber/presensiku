@@ -292,10 +292,10 @@ export default function LeaveRequestPage() {
   }
 
   const backBtn = {
-    width: 36, height: 36, marginLeft: -8, border: `1px solid rgba(255,255,255,0.3)`,
-    background: "rgba(255,255,255,0.15)", color: "#fff", borderRadius: 12,
+    width: 36, height: 36, marginLeft: -8,
+    background: "none", border: "none", color: "#fff", borderRadius: 12,
     display: "flex", alignItems: "center", justifyContent: "center",
-    cursor: "pointer", flex: "none", transition: `transform .25s ${T.ease}, background .25s`, fontFamily: "inherit",
+    cursor: "pointer", flex: "none", transition: `transform .25s ${T.ease}`, fontFamily: "inherit",
   };
   const typeCardBase = {
     position: "relative", textAlign: "left", padding: 14, borderRadius: 20, cursor: "pointer",
