@@ -206,10 +206,10 @@ export default function EmployeeProfile() {
 
   return (
     <div
-      className="min-h-screen w-full font-sans absolute top-0 left-0 right-0"
+      className="min-h-screen w-full font-sans absolute top-0 left-0 right-0 flex flex-col"
       style={{ background: 'linear-gradient(180deg, #EEF1FB 0%, #F4F2FB 34%)', color: T.text }}
     >
-      <div className="md:hidden">
+      <div className="md:hidden flex flex-col flex-1">
       {/* ── HEADER FULL-BLEED — banner biru (DESIGN.md) + avatar menumpuk ── */}
       <div className="w-full">
         <div className="relative overflow-visible bg-white">
@@ -291,9 +291,9 @@ export default function EmployeeProfile() {
       {/* ── BOTTOM SHEET — seluruh menu terbungkus panel putih menindih header ──
           Tindihan 46px menutup zona lengkungan sudut header (32px) agar tidak
           ada celah latar di kiri-kanan sudut sheet. */}
-      <div className="relative z-10 w-full -mt-[46px]">
+      <div className="relative z-10 w-full -mt-[46px] flex-1 flex flex-col">
         <div
-          className="rounded-t-[28px] bg-white pt-2 pb-2"
+          className="rounded-t-[28px] bg-white pt-2 pb-2 flex-1"
           style={{ boxShadow: '0 -1px 2px rgba(15,23,42,0.05), inset 0 1px 0 rgba(255,255,255,0.06)' }}
         >
           <div className="w-10 h-1 rounded-full mx-auto mt-1 mb-1" style={{ background: 'rgba(15,23,42,0.14)' }} aria-hidden="true" />
