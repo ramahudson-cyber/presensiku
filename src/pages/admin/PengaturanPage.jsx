@@ -113,7 +113,7 @@ function TabProfilPuskesmas() {
     try {
       const { data, error } = await supabase
         .from("attendance_locations")
-        .select("id, name, address, latitude, longitude, radius_meter, is_active, created_at")
+        .select("id, name, address, latitude, longitude, radius_meter, is_active, created_at, created_by, organization_id")
         .order("is_active", { ascending: false })
         .order("created_at", { ascending: false });
 
@@ -265,6 +265,8 @@ function TabProfilPuskesmas() {
     }
   };
 
+  // Ownership-only: trigger trg_attendance_location_context (migration
+  // 20260924000002) masih menolak UPDATE lokasi milik admin lain.
   const canManageLocation = (loc) => isSuperAdmin || loc.created_by === user?.id;
 
   const handleDelete = (id, name) => {
