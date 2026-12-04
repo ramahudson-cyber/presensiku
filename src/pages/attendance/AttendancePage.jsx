@@ -591,7 +591,7 @@ export default function AttendancePage() {
     if (isAlphaLocked) return "Absensi ditutup karena jadwal hari ini sudah berstatus Alpha.";
     if (locationStatus === "error") return "Lokasi belum terbaca. Aktifkan GPS lalu muat ulang halaman.";
     if (locationStatus === "invalid") return `Anda di luar radius ${radiusM ? radiusM + " m" : ""} dari ${locName}. Mendekat ke titik absensi untuk mengaktifkan tombol.`;
-    if (!todayAttendance && !shiftDefinition) return "Tidak ada jadwal shift hari ini. Absen hanya dibuka bila ada lembur yang disetujui.";
+    if (!todayAttendance && !shiftDefinition) return "Tidak ada jadwal shift hari ini.";
     if (!checkInGate.open) return `Waktu absen belum dibuka. Tombol aktif pukul ${gateOpensAt} Wita (${checkInGate.minutesUntil} menit lagi).`;
     if (checkoutLateBlocked) return "Batas absen pulang sudah lewat, sehingga absen pulang tidak bisa dicatat lagi.";
     if (locationStatus === "checking" && !todayAttendance) return "Memverifikasi posisi Anda ke server…";
