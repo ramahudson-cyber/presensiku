@@ -223,6 +223,7 @@ export default function EmployeeProfile() {
               style={{ width: 34, height: 34, background: isPegawai ? 'none' : 'rgba(255,255,255,0.18)', border: isPegawai ? 'none' : '1px solid rgba(255,255,255,0.3)', color: '#fff' }}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 19l-7-7 7-7" /></svg>
             </button>
+            <span className="ml-2 text-[16px] font-bold tracking-tight" style={{ color: '#fff' }}>Profil</span>
           </div>
 
           {/* Banner navy bergelombang */}
@@ -262,20 +263,10 @@ export default function EmployeeProfile() {
               <h2 className="text-[22px] font-bold tracking-tight leading-tight" style={{ color: '#0F172A' }}>
                 {user?.full_name || '-'}
               </h2>
-              <svg width="19" height="19" viewBox="0 0 24 24" aria-label="Terverifikasi" className="shrink-0">
-                <circle cx="12" cy="12" r="10" fill="#1976D2" />
-                <path d="m7.5 12.2 3 3 6-6.4" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
             </div>
 
             <p className="mt-2 text-[13.5px] leading-relaxed">
-              <span className="font-semibold" style={{ color: '#1976D2' }}>NIK {user?.username || '-'}</span>
-              {user?.position && (
-                <>
-                  <span style={{ color: '#64748B', margin: '0 6px' }}>·</span>
-                  <span className="font-medium" style={{ color: '#334155' }}>{user.position}</span>
-                </>
-              )}
+              <span className="font-semibold" style={{ color: '#1976D2' }}>{user?.position || '-'}</span>
             </p>
 
             <p className="text-[13.5px] leading-relaxed" style={{ color: '#475569' }}>{unitKerja}</p>
