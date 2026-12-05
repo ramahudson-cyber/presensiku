@@ -105,16 +105,16 @@ export function StatusBadge({ status }) {
   );
 }
 
-// App bar ringan untuk sub-halaman (putih, tombol kembali bulat)
+// App bar ringan untuk sub-halaman (putih, tombol kembali polos)
 export function LightAppBar({ title, onBack, right = null }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "16px 16px 8px" }}>
       <button type="button" onClick={onBack} aria-label="Kembali"
         style={{
           width: 40, height: 40, borderRadius: "50%", flexShrink: 0,
-          background: "#fff", border: `1px solid ${OT.border}`, color: OT.text,
+          background: "none", border: "none", color: OT.text,
           display: "flex", alignItems: "center", justifyContent: "center",
-          boxShadow: OT.rowShadow, cursor: "pointer",
+          cursor: "pointer",
         }}>
         <Icon.back size={17} sw={2.6} />
       </button>

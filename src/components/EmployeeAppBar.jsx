@@ -55,10 +55,9 @@ export default function EmployeeAppBar({ title, right = null, onBack, size = "md
             width: compact ? 36 : 40,
             height: compact ? 36 : 40,
             color: "#FFFFFF",
-            ...(compact ? { border: "1px solid rgba(255,255,255,0.3)", background: "rgba(255,255,255,0.15)" } : {}),
           }}
-          onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(255,255,255,0.16)"; }}
-          onMouseLeave={(e) => { e.currentTarget.style.background = compact ? "rgba(255,255,255,0.15)" : "transparent"; }}
+          onMouseEnter={(e) => { if (!compact) e.currentTarget.style.background = "rgba(255,255,255,0.16)"; }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
         >
           <ChevronLeft size={compact ? 20 : 24} strokeWidth={2.4} />
         </button>

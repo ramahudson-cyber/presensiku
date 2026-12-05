@@ -426,8 +426,8 @@ export default function SanggahPage() {
       >
         <button
           style={{
-            width: 36, height: 36, marginLeft: -8, border: "1px solid rgba(255,255,255,0.3)",
-            background: "rgba(255,255,255,0.15)", color: "#fff", borderRadius: 12,
+            width: 36, height: 36, marginLeft: -8,
+            background: "none", border: "none", color: "#fff", borderRadius: 12,
             display: "flex", alignItems: "center", justifyContent: "center",
             cursor: "pointer", flex: "none", fontFamily: "inherit",
           }}

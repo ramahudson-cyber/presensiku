@@ -302,7 +302,7 @@ export default function EmployeeHistory() {
           <div className="relative px-4 flex items-start justify-between">
             <button type="button" onClick={() => navigate("/employee")} aria-label="Kembali"
               className="w-11 h-11 rounded-full active:scale-95 transition flex items-center justify-center shrink-0"
-              style={{ background: "rgba(255,255,255,0.22)", color: "#fff" }}>
+              style={{ background: "none", color: "#fff" }}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M15 19l-7-7 7-7" />
               </svg>

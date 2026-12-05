@@ -150,6 +150,7 @@ const DataItem = ({ icon: Icon, nama, isi }) => (
 // ==============================
 export default function EmployeeProfile() {
   const { user } = useAuth();
+  const isPegawai = user?.role === 'pegawai';
   const navigate = useNavigate();
   const location = useLocation();
   const [loggingOut, setLoggingOut] = useState(false);
@@ -219,7 +220,7 @@ export default function EmployeeProfile() {
             style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 10px)' }}>
             <button type="button" onClick={handleBack} aria-label="Kembali"
               className="grid place-items-center rounded-[11px] transition-transform active:scale-95"
-              style={{ width: 34, height: 34, background: 'rgba(255,255,255,0.18)', border: '1px solid rgba(255,255,255,0.3)', color: '#fff' }}>
+              style={{ width: 34, height: 34, background: isPegawai ? 'none' : 'rgba(255,255,255,0.18)', border: isPegawai ? 'none' : '1px solid rgba(255,255,255,0.3)', color: '#fff' }}>
               <ArrowLeft size={16} />
             </button>
           </div>
@@ -399,8 +400,8 @@ export default function EmployeeProfile() {
               type="button"
               onClick={handleBack}
               aria-label="Kembali"
-              className="w-10 h-10 rounded-xl bg-white border flex items-center justify-center text-slate-600 hover:bg-[#EEF6FF] active:translate-y-px transition"
-              style={{ borderColor: T.border }}
+              className={`w-10 h-10 rounded-xl flex items-center justify-center text-slate-600 transition ${isPegawai ? '' : 'bg-white border hover:bg-[#EEF6FF]'} active:translate-y-px`}
+              style={isPegawai ? undefined : { borderColor: T.border }}
             >
               <ArrowLeft size={18} />
             </button>
