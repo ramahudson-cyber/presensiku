@@ -3,6 +3,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "../../lib/supabase";
 import { getCurrentVersion } from "../../services/updateService";
+import { getSetting } from "../../lib/settings";
 import { toast } from "react-toastify";
 import { Camera } from "lucide-react";
 import BottomSheet from "../../components/BottomSheet";
@@ -52,6 +53,7 @@ const icons = {
   info:       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>,
   logOut:     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>,
   chevron:    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>,
+  face:       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 8V5a2 2 0 0 1 2-2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M21 16v3a2 2 0 0 1-2 2h-3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M9 10h.01"/><path d="M15 10h.01"/><path d="M9.5 14.5a3.5 3.5 0 0 0 5 0"/></svg>,
 };
 
 
@@ -157,6 +159,27 @@ export default function EmployeeProfile() {
   const [sheet, setSheet] = useState(null); // 'about' | 'privacy' | null
   // Shift hari ini dibaca dari jadwal di DB (bukan teks statis).
   const [todayShift, setTodayShift] = useState(null);
+  // Face recognition: menu hanya tampil bila instansi mengaktifkannya.
+  const [faceEnabled, setFaceEnabled] = useState(false);
+  const [faceEnrolled, setFaceEnrolled] = useState(false);
+
+  useEffect(() => {
+    if (!user?.id) return undefined;
+    let cancelled = false;
+    (async () => {
+      const on = (await getSetting("face_recognition_enabled", "false")) === "true";
+      if (cancelled) return;
+      setFaceEnabled(on);
+      if (!on) return;
+      const { data } = await supabase
+        .from("face_enrollments")
+        .select("user_id")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (!cancelled) setFaceEnrolled(!!data);
+    })();
+    return () => { cancelled = true; };
+  }, [user?.id]);
 
   // Pola kembali yang sama dengan EmployeeAppBar: deep link / refresh
   // tidak punya riwayat internal → beranda pegawai, bukan keluar aplikasi.
@@ -317,6 +340,11 @@ export default function EmployeeProfile() {
             <MenuRow icon={icons.bell} title="Pengumuman"
               desc="Pengumuman & pemberitahuan"
               onClick={() => navigate("/employee/notifications")} />
+            {faceEnabled && (
+              <MenuRow icon={icons.face} title="Daftar Wajah"
+                desc={faceEnrolled ? "Terdaftar — absen diverifikasi wajah" : "Belum terdaftar"}
+                onClick={() => navigate("/employee/face-enrollment")} />
+            )}
           </div>
         </Card>
 

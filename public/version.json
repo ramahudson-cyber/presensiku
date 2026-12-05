@@ -1,10 +1,10 @@
 {
   "version": "1.8.4",
-  "versionCode": 31,
-  "webVersionCode": 110,
+  "versionCode": 32,
+  "webVersionCode": 111,
   "apkUrl": "https://github.com/ramahudson-cyber/presensiku/releases/download/v1.8.4/app-release.apk",
   "apkUrlFallback": "https://github.com/ramahudson-cyber/presensiku/releases/latest/download/app-release.apk",
-  "changelog": "Daftar pegawai kini menampilkan email kontak; email juga bisa dicari.",
+  "changelog": "Fitur verifikasi wajah (opsional per instansi): cegah titip absen. Hanya menyimpan 128 angka per pegawai, bukan foto.",
   "requiresNativeUpdate": true,
   "forceUpdate": false
 }

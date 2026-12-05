@@ -1,4 +1,5 @@
 import { Routes, Route, Navigate } from "react-router-dom";
+import { lazy, Suspense } from "react";
 import WelcomePage from "../pages/auth/WelcomePage";
 import SignInPage from "../pages/auth/SignInPage";
 import ChangePasswordPage from "../pages/auth/ChangePasswordPage";
@@ -21,6 +22,9 @@ import EmployeeProfile from "../pages/employee/EmployeeProfile";
 import EmployeeHistory from "../pages/employee/EmployeeHistory";
 import EmployeeHistoryAll from "../pages/employee/EmployeeHistoryAll";
 import EmployeeEditProfile from "../pages/employee/EmployeeEditProfile";
+// Halaman wajah memuat face-api.js (±660 KB). Di-lazy agar bobot itu TIDAK
+// ikut terunduh pegawai yang fitur wajahnya dimatikan.
+const FaceEnrollmentPage = lazy(() => import("../pages/employee/FaceEnrollmentPage"));
 import SchedulingPage from "../pages/admin/SchedulingPage";
 import LeaveManagementPage from "../pages/admin/LeaveManagementPage";
 import LeaveRequestPage from "../pages/employee/LeaveRequestPage";
@@ -146,6 +150,9 @@ function AppRoutes() {
         <Route path="schedule" element={<EmployeeSchedule />} />
         <Route path="profile" element={<EmployeeProfile />} />
         <Route path="profile/edit" element={<EmployeeEditProfile />} />
+        <Route path="face-enrollment" element={
+          <Suspense fallback={null}><FaceEnrollmentPage /></Suspense>
+        } />
         <Route path="history" element={<EmployeeHistory />} />
         <Route path="history/all" element={<EmployeeHistoryAll />} />
         <Route path="leave" element={<LeaveRequestPage />} />

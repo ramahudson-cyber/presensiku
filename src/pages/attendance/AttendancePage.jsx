@@ -28,6 +28,8 @@ import { getMondayFirstDayOfWeek, getWitaDateKey, getWitaParts, isShiftEnded, is
 import usePullToRefresh from "../../hooks/usePullToRefresh";
 import PullToRefreshIndicator from "../../components/PullToRefreshIndicator";
 import OfflineNoticeDialog from "../../components/OfflineNoticeDialog";
+import FaceVerifySheet from "../../components/FaceVerifySheet";
+import { getSetting } from "../../lib/settings";
 
 const SHIFT_NAMES = { PG: "Pagi", SR: "Sore", SI: "Siang", ML: "Malam" };
 
@@ -86,6 +88,12 @@ export default function AttendancePage() {
   // Apakah jam server pernah tersinkron (syarat absen offline).
   const [hasServerOffset, setHasServerOffset] = useState(() => getServerOffset() !== null);
   const [showCheckoutConfirm, setShowCheckoutConfirm] = useState(false);
+  // Verifikasi wajah (opsional per instansi). Selama flag mati, state ini
+  // tidak pernah dipakai sehingga alur absen lama berjalan apa adanya.
+  const [faceGate, setFaceGate] = useState(null); // null | { mode, storedDesc }
+  // Hasil verifikasi wajah yang menunggu ditulis setelah absen tersimpan.
+  // Dipisah dari payload upsert supaya alur absen lama tidak berubah.
+  const faceResultRef = useRef(null);
   const [serverOffset, setServerOffset] = useState(0);
   const [displayTime, setDisplayTime] = useState(new Date());
 
@@ -805,6 +813,71 @@ export default function AttendancePage() {
     }
   }, [isOnline]);
 
+  // Tulis hasil verifikasi wajah SETELAH absen tersimpan. Best-effort:
+  // kegagalan di sini tidak boleh membatalkan absen yang sudah sah.
+  // Dipisah dari payload upsert supaya alur absen lama tidak berubah.
+  const persistFaceResult = async (userId) => {
+    const r = faceResultRef.current;
+    if (!r) return;
+    faceResultRef.current = null;
+    try {
+      await supabase
+        .from("attendance")
+        .update({
+          face_verified: r.match,
+          face_distance: r.distance,
+          face_fail_reason: r.reason || null,
+        })
+        .eq("user_id", userId)
+        .eq("date", getWitaDateKey());
+    } catch { /* best-effort */ }
+  };
+
+  // ── Gerbang verifikasi wajah ─────────────────────────────────────────────
+  // Satu pemeriksaan di DEPAN alur absen. Bila fitur dimatikan (default),
+  // fungsi ini langsung meloloskan dan alur lama berjalan apa adanya —
+  // tidak ada validasi lama yang dibedah.
+  const passFaceGate = async (mode) => {
+    let enabled = false;
+    try {
+      enabled = (await getSetting("face_recognition_enabled", "false")) === "true";
+    } catch {
+      enabled = false; // ragu = jangan halangi absen
+    }
+    if (!enabled) return true;
+
+    // Absen offline tidak mungkin memverifikasi wajah (butuh kamera + model);
+    // jangan sampai fitur ini mematikan kemampuan absen tanpa sinyal.
+    if (!isOnline) return true;
+
+    let storedDesc = null;
+    try {
+      const { data } = await supabase
+        .from("face_enrollments")
+        .select("descriptor")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      storedDesc = data?.descriptor || null;
+    } catch {
+      return true; // gagal baca data wajah ≠ alasan menolak absen
+    }
+
+    if (!storedDesc) {
+      setError("Daftarkan wajah Anda dulu di menu Profil → Daftar Wajah.");
+      navigate("/employee/face-enrollment");
+      return false;
+    }
+
+    // Tunggu verifikasi lewat sheet.
+    return new Promise((resolve) => {
+      setFaceGate({
+        mode,
+        storedDesc,
+        resolve,
+      });
+    });
+  };
+
   const handleCheckIn = async () => {
     setError("");
     setSuccessMsg("");
@@ -812,6 +885,9 @@ export default function AttendancePage() {
       setError("Absensi ditutup. Jadwal hari ini sudah berstatus Alpha.");
       return;
     }
+    // Gerbang wajah: dijalankan di DEPAN, sebelum validasi & penyimpanan lama.
+    // Kalau flag mati, fungsi ini langsung meloloskan tanpa efek samping.
+    if (!(await passFaceGate("checkin"))) return;
     setSaving(true);
     try {
       const mockCheck = await detectMockLocation();
@@ -1062,6 +1138,8 @@ export default function AttendancePage() {
 
       if (error) throw error;
 
+      persistFaceResult(user.id);
+
       setTodayAttendance(inserted);
       setResultData(inserted);
       setResultType("in");
@@ -1088,6 +1166,7 @@ export default function AttendancePage() {
   const handleCheckOut = async () => {
     setError("");
     setSuccessMsg("");
+    if (!(await passFaceGate("checkout"))) return;
     setSaving(true);
     try {
       const mockCheck = await detectMockLocation();
@@ -1176,6 +1255,8 @@ export default function AttendancePage() {
         .single();
 
       if (error) throw error;
+
+      persistFaceResult(user.id);
 
       setTodayAttendance(updated);
       setResultData(updated);
@@ -1540,6 +1621,24 @@ export default function AttendancePage() {
         hasQueued={offlineQueued}
         canQueue={hasServerOffset}
       />
+
+      {/* ── Verifikasi wajah (hanya muncul bila flag instansi aktif) ── */}
+      {faceGate && (
+        <FaceVerifySheet
+          open
+          mode={faceGate.mode}
+          storedDesc={faceGate.storedDesc}
+          onClose={() => {
+            faceGate.resolve(false);
+            setFaceGate(null);
+          }}
+          onPass={({ distance }) => {
+            faceResultRef.current = { match: true, distance, reason: null };
+            faceGate.resolve(true);
+            setFaceGate(null);
+          }}
+        />
+      )}
 
 {/* Premium Schedule Alert */}
       {showScheduleAlert && (

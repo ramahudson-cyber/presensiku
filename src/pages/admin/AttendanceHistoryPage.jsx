@@ -104,6 +104,42 @@ function StatusBadge({ status }) {
 
 // Badge untuk absen yang masuk lewat antrean offline (tercatat terlambat
 // dari waktu kejadiannya). Admin perlu tahu mana yang bukan real-time.
+/**
+ * Penanda hasil verifikasi wajah. null = belum diperiksa (fitur mati /
+ * absen offline), true = cocok, false = tidak cocok (perlu ditinjau).
+ */
+function FaceBadge({ row }) {
+  const v = row?.faceVerified;
+  if (v === null || v === undefined) return null;
+  const ok = v === true;
+  const dist = row?.faceDistance;
+  return (
+    <span
+      title={
+        ok
+          ? `Wajah cocok${dist != null ? ` (jarak ${Number(dist).toFixed(2)})` : ""}`
+          : row?.faceFailReason || "Wajah tidak cocok"
+      }
+      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ring-1 shrink-0"
+      style={{
+        background: ok ? "rgba(16,185,129,0.12)" : "rgba(239,68,68,0.12)",
+        color: ok ? "#059669" : "#B91C1C",
+        borderColor: ok ? "rgba(16,185,129,0.3)" : "rgba(239,68,68,0.3)",
+      }}
+    >
+      <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+        {ok ? (
+          <polyline points="20 6 9 17 4 12" />
+        ) : (
+          <><path d="M18 6 6 18" /><path d="m6 6 12 12" /></>
+        )}
+      </svg>
+      {ok ? "Wajah sesuai" : "Wajah tidak sesuai"}
+    </span>
+  );
+}
+
 function OfflineBadge({ row }) {
   if (!row?.offline_recorded) return null;
   const synced = row.synced_at
@@ -167,7 +203,7 @@ function TodayMonitorPanel() {
         // absensi hari ini, sehingga select("*") (JSONB client_integrity +
         // location_* ~1 KB/baris) jadi sumber egress terbesar di aplikasi.
         supabase.from("attendance")
-          .select("user_id, attendance_status, clock_in_time, clock_out_time, notes, location_in, profiles(full_name, position, avatar_url)")
+          .select("user_id, attendance_status, clock_in_time, clock_out_time, notes, location_in, face_verified, face_distance, face_fail_reason, profiles(full_name, position, avatar_url)")
           .eq("date", today),
         supabase.from("shift_schedules").select("shift_code, day_of_week, start_time, end_time, crosses_midnight, is_working_day").eq("day_of_week", dowToday),
         supabase.from("shifts").select("code, name"),
@@ -202,6 +238,9 @@ function TodayMonitorPanel() {
             clockIn: att.clock_in_time,
             clockOut: att.clock_out_time,
             notes: att.notes || "",
+            faceVerified: att.face_verified,
+            faceDistance: att.face_distance,
+            faceFailReason: att.face_fail_reason,
             sub,
             // Data lokasi absen (dari JSONB location_in). Fallback aman: data
             // lama tanpa lokasi -> null, ditampilkan sebagai "–".
@@ -337,6 +376,7 @@ function TodayMonitorPanel() {
                     <div className="shrink-0 text-right">
                       <div className="flex items-center justify-end gap-1.5 flex-wrap">
                         <StatusBadge status={isSanggahRow(r) ? "sanggah" : r.status} />
+                        <FaceBadge row={r} />
                         <OfflineBadge row={r.raw || r} />
                       </div>
                       <p className="text-[10px] text-slate-mist mt-1 tabular-nums">

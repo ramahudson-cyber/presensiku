@@ -12,7 +12,7 @@ import {
   CheckCircle2, AlertTriangle, Activity, Eye, Smartphone,
   Mail, Clock as ClockIcon, XCircle, Inbox, MapPinned,
   Briefcase, User, IdCard, Calendar, Bell, Sun,
-  Package, Wallet,
+  Package, Wallet, ScanFace,
 } from "lucide-react";
 import TabShift from "./ShiftManagement";
 import MasterDataManagementPage from "../MasterDataManagementPage";
@@ -1490,6 +1490,7 @@ function TabModul() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [payrollOn, setPayrollOn] = useState(false);
+  const [faceOn, setFaceOn] = useState(false);
   // Konfigurasi lembur (custom oleh admin, berlaku per instansi)
   const [otConfig, setOtConfig] = useState({ rate_per_hour: 15000, min_minutes: 30, max_hours_per_day: 4 });
   const [otSaving, setOtSaving] = useState(false);
@@ -1498,6 +1499,7 @@ function TabModul() {
     (async () => {
       try {
         setPayrollOn((await getSetting("payroll_enabled", "false")) === "true");
+        setFaceOn((await getSetting("face_recognition_enabled", "false")) === "true");
       } catch { /* biarkan default */ }
       finally { setLoading(false); }
     })();
@@ -1552,6 +1554,27 @@ function TabModul() {
     }
   };
 
+  const toggleFace = async () => {
+    const next = !faceOn;
+    const msg = next
+      ? "Aktifkan Verifikasi Wajah?\n\nPegawai wajib mendaftarkan wajah, dan setiap absen harus cocok dengan wajah terdaftar. Absen yang wajahnya tidak cocok akan DITOLAK."
+      : "Nonaktifkan Verifikasi Wajah?\n\nAbsensi kembali seperti semula tanpa pemeriksaan wajah. Data wajah pegawai TIDAK dihapus dan dipakai lagi saat fitur diaktifkan.";
+    if (!window.confirm(msg)) return;
+    setSaving(true);
+    try {
+      await setSettingValue("face_recognition_enabled", next ? "true" : "false", "face");
+      setFaceOn(next);
+      toast.success(next ? "Verifikasi wajah diaktifkan" : "Verifikasi wajah dinonaktifkan");
+      setTimeout(() => window.location.reload(), 1200);
+    } catch (err) {
+      console.error(err);
+      setFaceOn(!next);
+      toast.error("Gagal mengubah verifikasi wajah: " + (err.message || ""));
+    } finally {
+      setSaving(false);
+    }
+  };
+
   if (loading) {
     return <TabSkeleton rows={4} />;
   }
@@ -1594,6 +1617,37 @@ function TabModul() {
           Pengaturan berlaku untuk instansi aktif saat ini. Sidebar dan menu pegawai menyesuaikan
           setelah halaman dimuat ulang.
         </p>
+      </div>
+
+      <div className={`${cardBase} p-4 flex items-center justify-between gap-4`}>
+        <div className="flex items-start gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-xl bg-blue-600/20 flex items-center justify-center shrink-0">
+            <ScanFace size={18} className="text-periwinkle-glow" />
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <p className="text-sm font-medium text-pure-white">Verifikasi wajah saat absen</p>
+              <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${faceOn ? "bg-emerald-500/15 text-emerald-300" : "bg-white/10 text-slate-mist"}`}>
+                {faceOn ? "AKTIF" : "NONAKTIF"}
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-mist mt-1 leading-relaxed">
+              Pegawai mendaftarkan wajah, lalu setiap absen harus cocok. Mencegah titip absen.
+            </p>
+            <p className="text-[10px] text-slate-mist/70 mt-1">
+              Hanya menyimpan 128 angka per pegawai (bukan foto) — hemat kuota. Menonaktifkan
+              mengembalikan absensi seperti semula tanpa menghapus data wajah.
+            </p>
+          </div>
+        </div>
+        <button
+          onClick={toggleFace}
+          disabled={saving}
+          title={faceOn ? "Nonaktifkan verifikasi wajah" : "Aktifkan verifikasi wajah"}
+          className={`relative shrink-0 w-12 h-7 rounded-full transition-colors duration-200 disabled:opacity-50 ${faceOn ? "bg-emerald-500" : "bg-white/15"}`}
+        >
+          <span className={`absolute top-1 left-1 w-5 h-5 rounded-full bg-white shadow transition-transform duration-200 ${faceOn ? "translate-x-5" : ""}`} />
+        </button>
       </div>
 
       {/* ── PENGATURAN LEMBUR ── */}
