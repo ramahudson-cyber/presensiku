@@ -1,10 +1,10 @@
 {
   "version": "1.8.4",
   "versionCode": 32,
-  "webVersionCode": 112,
+  "webVersionCode": 113,
   "apkUrl": "https://github.com/ramahudson-cyber/presensiku/releases/download/v1.8.4/app-release.apk",
   "apkUrlFallback": "https://github.com/ramahudson-cyber/presensiku/releases/latest/download/app-release.apk",
-  "changelog": "Perbaikan tombol refresh update: memuat versi terbaru tanpa cache.",
+  "changelog": "Tombol sakelar di tab Modul kini terlihat (sebelumnya menyatu dengan latar putih).",
   "requiresNativeUpdate": true,
   "forceUpdate": false
 }

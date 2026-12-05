@@ -1606,7 +1606,8 @@ function TabModul() {
           onClick={togglePayroll}
           disabled={saving}
           title={payrollOn ? "Nonaktifkan Modul Gaji" : "Aktifkan Modul Gaji"}
-          className={`relative shrink-0 w-12 h-7 rounded-full transition-colors duration-200 disabled:opacity-50 ${payrollOn ? "bg-emerald-500" : "bg-white/15"}`}
+          className={`relative shrink-0 w-12 h-7 rounded-full transition-colors duration-200 disabled:opacity-50 ${payrollOn ? "bg-emerald-500" : "bg-slate-400 ring-1 ring-slate-500/40"}`}
+          aria-pressed={payrollOn}
         >
           <span className={`absolute top-1 left-1 w-5 h-5 rounded-full bg-white shadow transition-transform duration-200 ${payrollOn ? "translate-x-5" : ""}`} />
         </button>
@@ -1644,7 +1645,8 @@ function TabModul() {
           onClick={toggleFace}
           disabled={saving}
           title={faceOn ? "Nonaktifkan verifikasi wajah" : "Aktifkan verifikasi wajah"}
-          className={`relative shrink-0 w-12 h-7 rounded-full transition-colors duration-200 disabled:opacity-50 ${faceOn ? "bg-emerald-500" : "bg-white/15"}`}
+          className={`relative shrink-0 w-12 h-7 rounded-full transition-colors duration-200 disabled:opacity-50 ${faceOn ? "bg-emerald-500" : "bg-slate-400 ring-1 ring-slate-500/40"}`}
+          aria-pressed={faceOn}
         >
           <span className={`absolute top-1 left-1 w-5 h-5 rounded-full bg-white shadow transition-transform duration-200 ${faceOn ? "translate-x-5" : ""}`} />
         </button>
