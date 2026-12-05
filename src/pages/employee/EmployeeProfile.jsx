@@ -528,7 +528,8 @@ export default function EmployeeProfile() {
 
       {/* ═══ SHEET: TENTANG APLIKASI ═══ */}
       <BottomSheet open={sheet === 'about'} onClose={() => setSheet(null)}
-        title="Tentang Aplikasi" subtitle={`${APP.nama} — ${APP.tagline}`}>
+        title="Tentang Aplikasi" subtitle={`${APP.nama} — ${APP.tagline}`}
+        bottomPad="calc(1rem + env(safe-area-inset-bottom, 0px))">
         <div className="pb-2">
           {/* Brand */}
           <div className="pb-4">
@@ -591,7 +592,8 @@ export default function EmployeeProfile() {
 
       {/* ═══ SHEET: KEBIJAKAN PRIVASI ═══ */}
       <BottomSheet open={sheet === 'privacy'} onClose={() => setSheet(null)}
-        title="Kebijakan Privasi" subtitle="Diperbarui September 2026">
+        title="Kebijakan Privasi" subtitle="Diperbarui September 2026"
+        bottomPad="calc(1rem + env(safe-area-inset-bottom, 0px))">
         <div className="pb-2">
           <p className="text-[11px] leading-relaxed pb-4" style={{ color: T.textSec }}>
             {APP.nama} menghormati privasi setiap pengguna. Kebijakan ini menjelaskan data apa yang
