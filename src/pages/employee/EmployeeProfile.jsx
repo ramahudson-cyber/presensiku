@@ -219,12 +219,12 @@ export default function EmployeeProfile() {
           <div className="absolute top-0 left-0 right-0 z-20 flex items-center justify-between px-3"
             style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 10px)' }}>
             <button type="button" onClick={handleBack} aria-label="Kembali"
-              className="grid place-items-center rounded-[11px] transition-transform active:scale-95"
-              style={{ width: 34, height: 34, background: isPegawai ? 'none' : 'rgba(255,255,255,0.18)', border: isPegawai ? 'none' : '1px solid rgba(255,255,255,0.3)', color: '#fff' }}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 19l-7-7 7-7" /></svg>
+              className="grid place-items-center rounded-full transition-transform active:scale-95"
+              style={{ width: 36, height: 36, background: isPegawai ? 'none' : 'rgba(255,255,255,0.18)', border: isPegawai ? 'none' : '1px solid rgba(255,255,255,0.3)', color: '#fff' }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M15 19l-7-7 7-7" /></svg>
             </button>
             <span className="text-[16px] font-bold tracking-tight" style={{ color: '#fff' }}>Profil</span>
-            <span style={{ width: 34 }} aria-hidden="true" />
+            <span style={{ width: 36 }} aria-hidden="true" />
           </div>
 
           {/* Banner navy bergelombang */}
