@@ -216,14 +216,15 @@ export default function EmployeeProfile() {
         <div className="relative overflow-visible bg-white">
 
           {/* App bar di atas banner */}
-          <div className="absolute top-0 left-0 right-0 z-20 flex items-center px-3"
+          <div className="absolute top-0 left-0 right-0 z-20 flex items-center justify-between px-3"
             style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 10px)' }}>
             <button type="button" onClick={handleBack} aria-label="Kembali"
               className="grid place-items-center rounded-[11px] transition-transform active:scale-95"
               style={{ width: 34, height: 34, background: isPegawai ? 'none' : 'rgba(255,255,255,0.18)', border: isPegawai ? 'none' : '1px solid rgba(255,255,255,0.3)', color: '#fff' }}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 19l-7-7 7-7" /></svg>
             </button>
-            <span className="ml-2 text-[16px] font-bold tracking-tight" style={{ color: '#fff' }}>Profil</span>
+            <span className="text-[16px] font-bold tracking-tight" style={{ color: '#fff' }}>Profil</span>
+            <span style={{ width: 34 }} aria-hidden="true" />
           </div>
 
           {/* Banner navy bergelombang */}
