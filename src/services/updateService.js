@@ -1,11 +1,14 @@
 const VERSION_URL = (typeof window !== 'undefined' ? window.location.origin : 'https://presensiku-beige.vercel.app') + '/version.json';
 const CURRENT_VERSION = "1.8.4";
-const CURRENT_VERSION_CODE = 31;
+// WAJIB disamakan dengan public/version.json setiap deploy. Kalau lebih kecil
+// dari version.json, aplikasi mengira selalu ada update → popup muncul berulang
+// dan tombol refresh tidak menyelesaikan apa pun.
+const CURRENT_VERSION_CODE = 32;
 // Channel update khusus web/PWA — terpisah dari versionCode (milik alur update APK).
 // Bump field `webVersionCode` di public/version.json pada deploy web berisi perubahan UI.
 // PENTING: angka ini harus dibump BERSAMAAN dengan version.json — kalau tertinggal,
 // bundle lama me-reload otomatis setiap kali aplikasi dibuka dan memotong flow login/OTP.
-const CURRENT_WEB_VERSION_CODE = 84;
+const CURRENT_WEB_VERSION_CODE = 112;
 
 export async function checkUpdate() {
   try {

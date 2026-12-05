@@ -1,10 +1,10 @@
 {
   "version": "1.8.4",
   "versionCode": 32,
-  "webVersionCode": 111,
+  "webVersionCode": 112,
   "apkUrl": "https://github.com/ramahudson-cyber/presensiku/releases/download/v1.8.4/app-release.apk",
   "apkUrlFallback": "https://github.com/ramahudson-cyber/presensiku/releases/latest/download/app-release.apk",
-  "changelog": "Fitur verifikasi wajah (opsional per instansi): cegah titip absen. Hanya menyimpan 128 angka per pegawai, bukan foto.",
+  "changelog": "Perbaikan tombol refresh update: memuat versi terbaru tanpa cache.",
   "requiresNativeUpdate": true,
   "forceUpdate": false
 }

@@ -82,6 +82,11 @@ export default function UpdateDialog() {
 
   if (!update) return null;
 
+  // Update APK hanya bisa dipasang di aplikasi native. Di Chrome/Safari popup
+  // ini tidak berguna: tombol refresh hanya memuat ulang halaman lalu popup
+  // muncul lagi karena version.json masih menandai ada APK baru.
+  if (!isNative && update.apkUrl) return null;
+
   const isForce = update.forceUpdate === true;
 
   const label = done
@@ -138,8 +143,19 @@ export default function UpdateDialog() {
     }
   };
 
-  const handleRefresh = () => {
-    window.location.reload();
+  // Reload paksa: location.reload() biasa masih memakai cache Chrome/Safari,
+  // sehingga version.json lama terbaca lagi dan popup muncul kembali. Parameter
+  // unik memaksa permintaan baru; service worker juga diperbarui lebih dulu.
+  const handleRefresh = async () => {
+    try {
+      if ("serviceWorker" in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.update().catch(() => {})));
+      }
+    } catch { /* SW opsional — tetap lanjut reload */ }
+    const url = new URL(window.location.href);
+    url.searchParams.set("_v", String(Date.now()));
+    window.location.replace(url.toString());
   };
 
   const openInstallSettings = () => {
