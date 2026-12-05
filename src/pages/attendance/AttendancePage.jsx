@@ -4,7 +4,7 @@ import { toast } from "react-toastify";
 import { useAuth } from "../../context/AuthContext";
 import { supabase } from "../../lib/supabase";
 import {
-  CheckCircle2, Loader2, ShieldAlert, Plus, Minus, ArrowLeft, Sunset
+  CheckCircle2, Loader2, ShieldAlert, Plus, Minus, Sunset
 } from "lucide-react";
 import LocationMap from "../../components/LocationMap";
 import AttendanceResultSheet from "../../components/AttendanceResultSheet";
@@ -1289,7 +1289,7 @@ export default function AttendancePage() {
         {/* Back + Presensi Title */}
         <div className="pointer-events-auto flex items-center gap-3 mb-3">
           <button onClick={() => navigate(-1)} className="active:scale-90 transition-transform">
-            <ArrowLeft size={24} className="text-black" />
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="text-black"><path d="M15 19l-7-7 7-7" /></svg>
           </button>
           <h1 className="text-xl font-bold text-black">Presensi</h1>
         </div>

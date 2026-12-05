@@ -226,8 +226,7 @@ export default function EmployeeHistoryAll() {
             className="w-10 h-10 rounded-full active:scale-95 transition flex items-center justify-center"
             style={{ background: "none", border: "none", cursor: "pointer" }}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M19 12H5" />
-              <path d="M12 19l-7-7 7-7" />
+              <path d="M15 19l-7-7 7-7" />
             </svg>
           </button>
 

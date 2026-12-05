@@ -331,7 +331,7 @@ export default function LeaveRequestPage() {
       >
         <button style={backBtn} aria-label="Kembali" onClick={() => navigate(-1)}>
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M10 19l-7-7m0 0 7-7m-7 7h18" />
+            <path d="M15 19l-7-7 7-7" />
           </svg>
         </button>
         <h1 style={{ fontSize: 14.5, fontWeight: 800, color: "#fff", letterSpacing: "-0.01em", margin: 0 }}>

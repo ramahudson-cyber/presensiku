@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Copy } from "lucide-react";
+import { Copy } from "lucide-react";
 
 // Halaman bantu: menampilkan apa yang TERSIMPAN di perangkat ini.
 //
@@ -88,7 +88,7 @@ export default function DiagnosaSesiPage() {
       <header className="bg-[#2F8BF8] px-4 pt-[calc(env(safe-area-inset-top,0px)+12px)] pb-3 flex items-center gap-3">
         <button type="button" onClick={() => navigate(-1)} aria-label="Kembali"
           className="w-9 h-9 rounded-full bg-white/20 text-white flex items-center justify-center">
-          <ArrowLeft size={17} />
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 19l-7-7 7-7" /></svg>
         </button>
         <h1 className="text-white text-[15px] font-extrabold m-0">Diagnosa Sesi</h1>
       </header>
