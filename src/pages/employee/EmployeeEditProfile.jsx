@@ -61,15 +61,12 @@ export default function EmployeeEditProfile() {
     if (!file) return;
 
     if (!file.type?.startsWith("image/")) {
-      toast.error("File harus berupa gambar (JPG, PNG, atau WebP).");
+      toast.error("File harus berupa gambar (JPG, PNG, WebP, atau HEIC).");
       return;
     }
-    // HEIC (foto iPhone) tidak bisa dibaca browser dan ditolak bucket avatars.
-    // Tolak di sini dengan pesan jelas, daripada gagal diam-diam saat upload.
-    if (/heic|heif/i.test(file.type) || /\.hei[cf]$/i.test(file.name)) {
-      toast.error("Foto HEIC belum didukung. Di iPhone: Setelan → Kamera → Format → \"Paling Kompatibel\", lalu pilih ulang foto.");
-      return;
-    }
+    // HEIC (foto iPhone) didukung lewat compressImage: iOS Safari mengonversi
+    // sendiri, Chrome/Android memakai heic2any yang diunduh saat dibutuhkan.
+    // Semua hasilnya JPEG kecil, jadi kuota Supabase tetap hemat.
 
     setPreparing(true);
     setAvatarError(null);

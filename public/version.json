@@ -1,10 +1,10 @@
 {
   "version": "1.8.4",
   "versionCode": 32,
-  "webVersionCode": 115,
+  "webVersionCode": 116,
   "apkUrl": "https://github.com/ramahudson-cyber/presensiku/releases/download/v1.8.4/app-release.apk",
   "apkUrlFallback": "https://github.com/ramahudson-cyber/presensiku/releases/latest/download/app-release.apk",
-  "changelog": "Diagnostik foto profil: alasan kegagalan kini tampil di layar.",
+  "changelog": "Dukungan foto HEIC (iPhone): otomatis dikonversi ke JPEG kecil, hemat kuota 94%.",
   "requiresNativeUpdate": true,
   "forceUpdate": false
 }
