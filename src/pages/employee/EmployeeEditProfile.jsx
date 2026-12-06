@@ -4,6 +4,7 @@ import { useAuth } from "../../context/AuthContext";
 import { supabase } from "../../lib/supabase";
 import { toast } from "react-toastify";
 import EmployeeAppBar from "../../components/EmployeeAppBar";
+import { compressImage } from "../../lib/imageCompress";
 
 // Light-mode tokens — per DESIGN.md
 const T = {
@@ -16,6 +17,8 @@ const T = {
   sub: '#6B7280',
   shadow: '0 1px 2px rgba(0,0,0,0.05)',
   iconBg: '#EEF6FF',
+  // Latar input read-only (email/username tidak bisa diubah di sini).
+  rowBg: 'rgba(15,23,42,0.02)',
 };
 
 export default function EmployeeEditProfile() {
@@ -31,6 +34,9 @@ export default function EmployeeEditProfile() {
   const [preview, setPreview] = useState(user?.avatar_url || null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  // Sedang mengompres foto — menahan tombol Simpan agar tidak ditekan sebelum
+  // avatarFile siap (penyebab lain foto "hilang" tanpa error).
+  const [preparing, setPreparing] = useState(false);
 
   // Sinkron ulang saat user tiba (misal refresh langsung di halaman edit)
   useEffect(() => {
@@ -41,42 +47,52 @@ export default function EmployeeEditProfile() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id, user?.avatar_url]);
 
-  const handleAvatarChange = (e) => {
+  // Pakai helper kompresi bersama (src/lib/imageCompress.js), bukan rantai
+  // FileReader → Image → toBlob sendiri. Versi lama tidak punya img.onerror:
+  // bila gambar gagal di-decode (mis. HEIC iPhone di Chrome) rantainya berhenti
+  // diam-diam, avatarFile tetap null, lalu simpan menampilkan "berhasil"
+  // padahal foto tidak pernah terunggah.
+  const handleAvatarChange = async (e) => {
     const file = e.target.files?.[0];
+    e.target.value = ""; // pilih file yang sama lagi harus tetap memicu onChange
     if (!file) return;
 
-// SELALU kompres ke 256px sebelum upload. Avatar tampil kecil di UI,
-    // jadi file besar (ratusan KB) hanya membebani kuota egress Supabase:
-    // setiap perangkat mengunduhnya ulang. 256px JPEG q0.82 ≈ 10–25 KB.
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        const MAX = 256;
-        // Rasio tunggal: perkecil ke maks 256px; gambar kecil tidak diperbesar.
-        const scale = Math.min(1, MAX / Math.max(img.width, img.height));
-        const w = Math.max(1, Math.round(img.width * scale));
-        const h = Math.max(1, Math.round(img.height * scale));
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, w, h);
-        canvas.toBlob((blob) => {
-          if (!blob) { setAvatarFile(file); setPreview(ev.target.result); return; }
-          const compressed = new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
-          setAvatarFile(compressed);
-          setPreview(ev.target.result);
-        }, "image/jpeg", 0.82);
-      };
-      img.src = ev.target.result;
-    };
-    reader.readAsDataURL(file);
+    if (!file.type?.startsWith("image/")) {
+      toast.error("File harus berupa gambar (JPG, PNG, atau WebP).");
+      return;
+    }
+    // HEIC (foto iPhone) tidak bisa dibaca browser dan ditolak bucket avatars.
+    // Tolak di sini dengan pesan jelas, daripada gagal diam-diam saat upload.
+    if (/heic|heif/i.test(file.type) || /\.hei[cf]$/i.test(file.name)) {
+      toast.error("Foto HEIC belum didukung. Di iPhone: Setelan → Kamera → Format → \"Paling Kompatibel\", lalu pilih ulang foto.");
+      return;
+    }
+
+    setPreparing(true);
+    try {
+      // maxBytes selaras dengan batas bucket avatars (2 MB).
+      const compressed = await compressImage(file, {
+        maxSize: 256,
+        quality: 0.82,
+        maxBytes: 2 * 1024 * 1024,
+      });
+      setAvatarFile(compressed);
+      setPreview(URL.createObjectURL(compressed));
+    } catch (err) {
+      setAvatarFile(null);
+      toast.error(
+        err?.message ||
+          "Foto tidak dapat dibaca. Coba pilih foto JPG/PNG lain."
+      );
+    } finally {
+      setPreparing(false);
+    }
   };
 
   const uploadAvatar = async (file) => {
-    const fileExt = file.name.split(".").pop() || "jpg";
-    const fileName = `${user.id}/${Date.now()}.${fileExt}`;
+    // compressImage selalu menghasilkan JPEG, jadi ekstensi tetap "jpg"
+    // apa pun nama aslinya (nama tanpa titik dulu menghasilkan ekstensi aneh).
+    const fileName = `${user.id}/${Date.now()}.jpg`;
 
     // cacheControl 1 tahun: nama file unik (timestamp) sehingga isinya tidak
     // pernah berubah. Tanpa ini setiap perangkat mengunduh ulang avatar tiap
@@ -130,6 +146,12 @@ export default function EmployeeEditProfile() {
       toast.error("Nama lengkap tidak boleh kosong");
       return;
     }
+    // Jangan menampilkan "berhasil" bila foto yang dipilih belum selesai
+    // diolah — itu yang membuat foto tampak tersimpan padahal tidak.
+    if (preparing) {
+      toast.warning("Foto masih diproses. Tunggu sebentar lalu simpan.");
+      return;
+    }
     setSaving(true);
     try {
       let finalAvatarUrl = avatarUrl;
@@ -137,8 +159,11 @@ export default function EmployeeEditProfile() {
       // Upload file ke storage dulu (kalau ada file baru)
       if (avatarFile) {
         setUploading(true);
-        finalAvatarUrl = await uploadAvatar(avatarFile);
-        setUploading(false);
+        try {
+          finalAvatarUrl = await uploadAvatar(avatarFile);
+        } finally {
+          setUploading(false);
+        }
       }
 
       const updateData = { full_name: form.full_name.trim() };
@@ -281,19 +306,19 @@ export default function EmployeeEditProfile() {
           <div className="pt-4">
             <button
               type="submit"
-              disabled={saving}
+              disabled={saving || preparing}
               className="w-full py-3.5 rounded-2xl text-sm font-semibold text-pure-white transition-all duration-200 active:scale-[0.98]"
               style={{
                 background: "linear-gradient(135deg, #2F8BF8, #1F74E0)",
                 color: "#ffffff",
                 boxShadow: "0 1px 2px rgba(47,139,248,0.12)",
-                opacity: saving ? 0.7 : 1,
+                opacity: (saving || preparing) ? 0.7 : 1,
               }}
             >
-              {saving ? (
+              {(saving || preparing) ? (
                 <span className="flex items-center justify-center gap-2">
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  {uploading ? "Mengunggah..." : "Menyimpan..."}
+                  {preparing ? "Memproses foto..." : uploading ? "Mengunggah..." : "Menyimpan..."}
                 </span>
               ) : (
                 "Simpan Perubahan"
