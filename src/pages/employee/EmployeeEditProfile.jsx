@@ -37,6 +37,9 @@ export default function EmployeeEditProfile() {
   // Sedang mengompres foto — menahan tombol Simpan agar tidak ditekan sebelum
   // avatarFile siap (penyebab lain foto "hilang" tanpa error).
   const [preparing, setPreparing] = useState(false);
+  // Detail kegagalan foto (nama/tipe/ukuran/pesan) — ditampilkan di layar
+  // karena toast terlalu cepat hilang untuk dibaca/dilaporkan.
+  const [avatarError, setAvatarError] = useState(null);
 
   // Sinkron ulang saat user tiba (misal refresh langsung di halaman edit)
   useEffect(() => {
@@ -69,6 +72,7 @@ export default function EmployeeEditProfile() {
     }
 
     setPreparing(true);
+    setAvatarError(null);
     try {
       // maxBytes selaras dengan batas bucket avatars (2 MB).
       const compressed = await compressImage(file, {
@@ -80,9 +84,17 @@ export default function EmployeeEditProfile() {
       setPreview(URL.createObjectURL(compressed));
     } catch (err) {
       setAvatarFile(null);
+      // Diagnostik: tampilkan detail file & error apa adanya. Toast biasa
+      // terlalu cepat hilang untuk dilaporkan, jadi detail teknis ini juga
+      // disimpan di state agar terlihat di layar sampai pengguna menutupnya.
+      setAvatarError({
+        nama: file.name,
+        tipe: file.type || "(kosong)",
+        ukuran: Math.round(file.size / 1024) + " KB",
+        pesan: err?.message || String(err),
+      });
       toast.error(
-        err?.message ||
-          "Foto tidak dapat dibaca. Coba pilih foto JPG/PNG lain."
+        err?.message || "Foto tidak dapat dibaca. Coba pilih foto JPG/PNG lain."
       );
     } finally {
       setPreparing(false);
@@ -161,6 +173,15 @@ export default function EmployeeEditProfile() {
         setUploading(true);
         try {
           finalAvatarUrl = await uploadAvatar(avatarFile);
+        } catch (upErr) {
+          // Diagnostik upload: bedakan dari kegagalan kompresi.
+          setAvatarError({
+            nama: avatarFile.name,
+            tipe: avatarFile.type || "(kosong)",
+            ukuran: Math.round(avatarFile.size / 1024) + " KB",
+            pesan: "Upload: " + (upErr?.message || String(upErr)),
+          });
+          throw upErr;
         } finally {
           setUploading(false);
         }
@@ -233,6 +254,27 @@ export default function EmployeeEditProfile() {
             <p className="text-[9px] mt-1.5" style={{ color: T.sub }}>
               Upload foto dari galeri atau kamera
             </p>
+
+            {/* Diagnostik kegagalan foto — sengaja permanen di layar agar
+                detailnya bisa dibaca & dilaporkan, bukan toast yang hilang. */}
+            {avatarError && (
+              <div className="mt-3 text-left rounded-xl p-3"
+                style={{ background: 'rgba(239,68,68,0.06)', border: '1px solid rgba(239,68,68,0.25)' }}>
+                <p className="text-[10px] font-bold mb-1" style={{ color: '#B91C1C' }}>
+                  Foto gagal diproses
+                </p>
+                <p className="text-[10px] leading-relaxed" style={{ color: '#7F1D1D' }}>
+                  Nama: {avatarError.nama}<br />
+                  Tipe: {avatarError.tipe}<br />
+                  Ukuran: {avatarError.ukuran}<br />
+                  Pesan: {avatarError.pesan}
+                </p>
+                <button type="button" onClick={() => setAvatarError(null)}
+                  className="text-[10px] font-semibold mt-2 underline" style={{ color: '#B91C1C' }}>
+                  Tutup
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
