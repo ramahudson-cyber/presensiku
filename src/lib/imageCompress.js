@@ -87,10 +87,11 @@ async function decodeToJpeg(file, maxSize, quality) {
 }
 
 export async function compressImage(file, { maxSize = 1024, quality = 0.75, maxBytes = 0 } = {}) {
-  if (!file || !file.type?.startsWith("image/")) return file;
-
-  // HEIC bisa datang dengan type kosong di sebagian perangkat.
-  if (!file.type && !isHeic(file)) return file;
+  if (!file) return file;
+  const heic = isHeic(file);
+  // Beberapa pemilih HEIC melaporkan application/octet-stream; deteksi
+  // ekstensi juga agar file itu tetap masuk konversi JPEG, bukan upload mentah.
+  if (!file.type?.startsWith("image/") && !heic) return file;
 
   const guard = (out) => {
     if (maxBytes > 0 && out.size > maxBytes) {
@@ -108,7 +109,10 @@ export async function compressImage(file, { maxSize = 1024, quality = 0.75, maxB
     const name = file.name.replace(/\.[^.]+$/, "") + ".jpg";
     return guard(new File([blob], name, { type: "image/jpeg" }));
   } catch (e) {
-    // Batas ukuran tetap ditegakkan walau konversi gagal (mis. HEIC rusak).
+    // Jangan pernah upload HEIC mentah: bucket sengaja hanya menerima JPEG/PNG/WebP.
+    if (heic) {
+      throw new Error("Foto HEIC tidak dapat dikonversi di perangkat ini. Coba simpan sebagai JPEG lalu pilih ulang.");
+    }
     if (e instanceof Error && e.message.startsWith("Foto terlalu besar")) throw e;
     return guard(file);
   }

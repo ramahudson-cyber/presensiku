@@ -99,6 +99,11 @@ export default function EmployeeEditProfile() {
   };
 
   const uploadAvatar = async (file) => {
+    // Validasi batas: bucket avatars hanya menerima JPEG/PNG/GIF/WebP.
+    // Jangan kirim MIME HEIC/octet-stream mentah ke Storage.
+    if (!["image/jpeg", "image/png", "image/gif", "image/webp"].includes(file.type)) {
+      throw new Error(`Format hasil foto (${file.type || "tidak diketahui"}) tidak didukung. Pilih JPEG/PNG atau coba konversi ulang.`);
+    }
     // compressImage selalu menghasilkan JPEG, jadi ekstensi tetap "jpg"
     // apa pun nama aslinya (nama tanpa titik dulu menghasilkan ekstensi aneh).
     const fileName = `${user.id}/${Date.now()}.jpg`;
