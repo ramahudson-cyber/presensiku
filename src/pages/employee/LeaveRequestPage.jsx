@@ -667,9 +667,9 @@ export default function LeaveRequestPage() {
         }}
       >
         {/* SEARCH + PERIODE — pengganti card ringkasan (keputusan produk
-            29 Nov 2026). MonthMenu dipertahankan karena filter periode masih
-            dibutuhkan; pencarian mencocokkan jenis, alasan, tanggal, status,
-            dan catatan admin. */}
+            29 Nov 2026). Pemilih bulan di luar kotak search agar tidak
+            terlihat seperti bagian dari kolom pencarian; pencarian
+            mencocokkan jenis, alasan, tanggal, status, dan catatan admin. */}
         <div style={{
           display: "flex", gap: 8, alignItems: "stretch", padding: 8,
           background: "#FFFFFF", border: `1px solid ${T.border}`, borderRadius: 18,
@@ -706,7 +706,11 @@ export default function LeaveRequestPage() {
               </svg>
             </button>
           )}
-          <MonthMenu value={riwayatMonthKey} onChange={setRiwayatMonthKey} options={monthOpts} />
+        </div>
+
+        {/* PERIODE — di luar kotak search, rata kanan, di atas chips filter status. */}
+        <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 10 }}>
+          <MonthMenu value={riwayatMonthKey} onChange={setRiwayatMonthKey} options={monthOpts} tone="soft" />
         </div>
 
         {/* chips filter status — full-bleed (margin -16, padding 16) seperti
