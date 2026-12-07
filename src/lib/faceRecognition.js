@@ -102,6 +102,66 @@ export function faceDistance(a, b) {
   return Math.sqrt(sum);
 }
 
+// ── Liveness: deteksi kedipan ──
+// Foto diam (termasuk foto di layar HP lain) tidak bisa berkedip. Syarat
+// kedipan memaksa subjek nyata di depan kamera.
+const EAR_CLOSED = 0.19;  // di bawah ini mata dianggap tertutup
+const EAR_OPEN = 0.24;    // di atas ini mata dianggap terbuka
+const BLINK_TIMEOUT_MS = 12000;
+
+/** Eye Aspect Ratio dari 6 titik mata face-landmark-68.
+ *  titik: [kiri, atas1, atas2, kanan, bawah2, bawah1] — jarak vertikal
+ *  dibagi jarak horizontal; turun drastis saat mata menutup. */
+function eyeAspectRatio(pts) {
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const vertical = dist(pts[1], pts[5]) + dist(pts[2], pts[4]);
+  const horizontal = dist(pts[0], pts[3]) * 2;
+  return horizontal === 0 ? 1 : vertical / horizontal;
+}
+
+/**
+ * Tunggu subjek berkedip di depan kamera.
+ *
+ * @returns {Promise<{ok: true} | {ok: false, reason: string}>}
+ *   reason: "timeout" (tidak berkedip) | "none" (wajah hilang) | "error"
+ */
+export async function waitForBlink(videoEl, { timeoutMs = BLINK_TIMEOUT_MS } = {}) {
+  if (!videoEl || videoEl.readyState < 2) return { ok: false, reason: "none" };
+  const api = await getFaceApi();
+  const started = Date.now();
+  let sawOpen = false;
+
+  while (Date.now() - started < timeoutMs) {
+    let results;
+    try {
+      results = await api
+        .detectSingleFace(videoEl, DETECTOR_OPTS(api))
+        .withFaceLandmarks();
+    } catch {
+      return { ok: false, reason: "error" };
+    }
+
+    if (!results) {
+      await new Promise((r) => setTimeout(r, 120));
+      continue;
+    }
+
+    const pts = results.landmarks.getLeftEye();
+    const rightPts = results.landmarks.getRightEye();
+    const ear = (eyeAspectRatio(pts) + eyeAspectRatio(rightPts)) / 2;
+
+    // Urutan wajib: terbuka dulu, baru tertutup. Kalau langsung "tertutup"
+    // tanpa pernah terlihat terbuka, kemungkinan frame awal blur — bukan
+    // kedipan sungguhan.
+    if (ear > EAR_OPEN) sawOpen = true;
+    else if (sawOpen && ear < EAR_CLOSED) return { ok: true };
+
+    await new Promise((r) => setTimeout(r, 120));
+  }
+
+  return { ok: false, reason: "timeout" };
+}
+
 /**
  * Rata-rata beberapa descriptor sampel → satu descriptor final.
  * Tujuannya tahan perbedaan cahaya/ekspresi antar pengambilan.

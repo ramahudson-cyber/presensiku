@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Loader2, CheckCircle2, XCircle } from "lucide-react";
 import BottomSheet from "./BottomSheet";
 import FaceCameraView from "./FaceCameraView";
-import { captureDescriptor, evaluateMatch } from "../lib/faceRecognition";
+import { captureDescriptor, evaluateMatch, waitForBlink } from "../lib/faceRecognition";
 
 // Light-mode only — per DESIGN.md
 const T = {
@@ -29,6 +29,7 @@ const T = {
  */
 export default function FaceVerifySheet({ open, onClose, storedDesc, mode = "checkin", onPass }) {
   const videoRef = useRef(null);
+  const cancelledRef = useRef(false);
   const [phase, setPhase] = useState("idle"); // idle | checking | pass | fail
   const [result, setResult] = useState(null);
 
@@ -39,9 +40,30 @@ export default function FaceVerifySheet({ open, onClose, storedDesc, mode = "che
 
   const handleVerify = async () => {
     if (phase === "checking") return;
+    cancelledRef.current = false;
     setPhase("checking");
     try {
+      // Liveness dulu: minta berkedip supaya foto diam tidak bisa lolos.
+      // Wajah baru diambil setelah kedipan terdeteksi.
+      const blink = await waitForBlink(videoRef.current);
+      if (cancelledRef.current) return; // sheet ditutup saat menunggu
+      if (!blink.ok) {
+        setResult({
+          match: false,
+          distance: null,
+          reason:
+            blink.reason === "none"
+              ? "Wajah tidak terdeteksi. Dekatkan wajah ke kamera."
+              : blink.reason === "timeout"
+                ? "Kedipan tidak terdeteksi. Kedipkan mata Anda lalu coba lagi — foto diam tidak diterima."
+                : "Pemeriksaan gagal. Coba lagi.",
+        });
+        setPhase("fail");
+        return;
+      }
+
       const res = await captureDescriptor(videoRef.current);
+      if (cancelledRef.current) return;
       if (!res.ok) {
         setResult({
           match: false,
@@ -63,12 +85,14 @@ export default function FaceVerifySheet({ open, onClose, storedDesc, mode = "che
         setPhase("fail");
       }
     } catch {
+      if (cancelledRef.current) return;
       setResult({ match: false, distance: null, reason: "Verifikasi gagal. Coba lagi." });
       setPhase("fail");
     }
   };
 
   const handleClose = () => {
+    cancelledRef.current = true; // hentikan loop kedipan yang masih jalan
     reset();
     onClose?.();
   };
@@ -81,7 +105,7 @@ export default function FaceVerifySheet({ open, onClose, storedDesc, mode = "che
       onClose={handleClose}
       title={mode === "checkout" ? "Verifikasi wajah — absen pulang" : "Verifikasi wajah — absen masuk"}
       subtitle="Pastikan yang absen benar-benar Anda"
-      dismissible={!active}
+      dismissible
     >
       <div className="pb-2">
         {phase === "pass" ? (
@@ -109,7 +133,13 @@ export default function FaceVerifySheet({ open, onClose, storedDesc, mode = "che
             <FaceCameraView
               videoRef={videoRef}
               busy={active}
-              hint={phase === "fail" ? undefined : "Posisikan wajah di dalam lingkaran lalu tekan tombol"}
+              hint={
+                active
+                  ? "Kedipkan mata Anda sekali di depan kamera"
+                  : phase === "fail"
+                    ? undefined
+                    : "Posisikan wajah di dalam lingkaran lalu tekan tombol"
+              }
             />
 
             {phase === "fail" && result?.reason && (
@@ -127,13 +157,12 @@ export default function FaceVerifySheet({ open, onClose, storedDesc, mode = "che
               style={{ background: T.blue }}
             >
               {active ? <Loader2 size={16} className="animate-spin" /> : null}
-              {active ? "Memeriksa wajah..." : phase === "fail" ? "Coba lagi" : "Verifikasi wajah"}
+              {active ? "Menunggu kedipan mata..." : phase === "fail" ? "Coba lagi" : "Verifikasi wajah"}
             </button>
 
             <button
               onClick={handleClose}
-              disabled={active}
-              className="mt-2 w-full py-2.5 rounded-2xl text-sm transition disabled:opacity-40"
+              className="mt-2 w-full py-2.5 rounded-2xl text-sm transition"
               style={{ border: `1px solid ${T.border}`, color: T.textSec, background: "#FFFFFF" }}
             >
               Batal
