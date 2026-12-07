@@ -103,7 +103,14 @@ export default function FaceEnrollmentPage() {
           },
           { onConflict: "user_id" }
         );
-      if (error) throw error;
+      if (error) {
+        // Pesan SQL mentah tidak berguna bagi pegawai; akar masalahnya hampir
+        // selalu profil tanpa instansi (trigger tidak bisa mengisi NULL).
+        const msg = /organization_id/i.test(error.message || "")
+          ? "Akun Anda belum terhubung ke instansi. Hubungi admin instansi."
+          : error.message || "coba lagi";
+        throw new Error(msg);
+      }
       setDone(true);
     } catch (err) {
       toast.error("Gagal menyimpan wajah: " + (err.message || "coba lagi"), { position: "bottom-center" });
