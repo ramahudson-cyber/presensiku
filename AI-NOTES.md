@@ -116,3 +116,47 @@ ALTER TYPE leave_type ADD VALUE IF NOT EXISTS 'izin';
 - Chat baru → ZCode baca file ini → langsung paham progress
 - Selesai kerja → bilang **"catat progress"** → saya update file ini
 - Tidak perlu ngetik manual
+
+---
+
+## 💾 Backup Database (8 Des 2026) — ✅ TERVERIFIKASI SEBAGIAN
+
+**Status proyek (terverifikasi 2026-12-08 via Management API, read-only):** project `muhxylbcgvwxjzrbkgdc` ("ramahudson-cyber's Project"), region `ap-northeast-1`, status `ACTIVE_HEALTHY`, Postgres 17.6.1.127, dibuat 2026-06-10. `schema_migrations` remote: **121 versi** = 121 file lokal (terverifikasi via `SELECT count(*)`).
+
+**⚠️ Plan Supabase: BELUM TERVERIFIKASI.** Endpoint Management API `project` tidak mengembalikan info plan/billing — plan proyek ini (Free/Pro/Team) dan status PITR **tidak bisa dipastikan dari sini**. Cek di Dashboard → Settings → Billing (plan) dan Database → Backups (jadwal backup/PITR yang aktif).
+- Sebagai acuan umum (dokumentasi Supabase, bukan status proyek ini): Free = **tanpa backup otomatis dan tanpa PITR**; Pro = backup harian, retensi 7 hari, PITR add-on berbayar (~$100/bulan per 7 hari); Team = 14 hari; Enterprise = sampai 30 hari. **Artinya: kalau proyek ini ternyata Free, satu-satunya salinan data adalah backup manual di bawah.**
+- Backup otomatis Supabase (bila ada) hanya mencakup database — bukan file Storage.
+
+**Backup manual C1 (sudah dilakukan 2026-12-08, sudah diuji baca):**
+- Lokasi: `~/workspace/e-hadir/backup-C1-2026-12-08/` — 28 file JSON (satu per tabel public) + `manifest.json`. Total **347 baris**; jumlah per tabel diverifikasi sama dengan `count(*)` live (assert di skrip, lolos semua).
+- Metode: `SELECT *` semua 28 tabel public via Management API query endpoint (read-only), paginasi LIMIT 500 ORDER BY ctid. Skrip (bisa diulang): `~/workspace/e-hadir/backup_data.py`. Skema live tersimpan terpisah di `draft-baseline-migrasi/live-schema/` (14 file JSON).
+- ⚠️ Backup berisi data sensitif (kode OTP di `otp_codes.json`, face encoding di `face_enrollments.json`, email/nama pegawai) — simpan lokal saja, jangan diunggah/dibagikan.
+
+**Prosedur restore — ❌ BELUM PERNAH DIUJI.**
+- Restore via platform (Dashboard → Database → Backups / PITR) belum pernah dilakukan dan belum bisa dipastikan tersedia (tergantung plan, lihat di atas).
+- Restore manual dari JSON C1 (re-import ke DB) belum pernah dilakukan; belum ada skrip re-import.
+- RTO/RPO tidak didefinisikan dan tidak teruji. Snapshot C1 adalah titik waktu 2026-12-08 — makin lama makin basi; data sesudah tanggal itu hanya ada di live (+ backup otomatis Supabase, bila ada).
+
+**Yang belum dilakukan / tindak lanjut:**
+1. Cek plan + jadwal backup/PITR di Dashboard, lalu catat hasilnya di sini.
+2. Kalau Free: putuskan upgrade ke Pro (backup harian 7 hari) atau jadwalkan backup manual berkala (mis. bulanan / sebelum perubahan besar).
+3. Uji restore sekali di proyek Supabase kosong terpisah sebelum mengandalkan backup apa pun.
+
+---
+
+## 🔁 Replay Penuh 119 Migrasi — Opsi C Disetujui (8 Des 2026)
+
+**Keputusan (Rama, 2026-12-08): Opsi C — biarkan seperti sekarang + dokumentasikan.** Tidak ada perubahan kode/migrasi.
+
+**Repo TIDAK bisa membangun ulang DB dari nol dengan satu `db push` berurutan.** Alasannya (terverifikasi empiris, probe Postgres lokal kosong — detail di `~/workspace/e-hadir/analisis-replay-penuh-119-migrasi.md`):
+- Tabel inti dibuat lewat Dashboard/SQL Editor di awal proyek, bukan lewat migrasi — migrasi awal ditulis sebagai patch terhadap DB yang sudah berisi tabel itu.
+- Replay berurutan gagal di file PERTAMA: `20260701004658_password_changed.sql` (ALTER TABLE `profiles` — `relation "profiles" does not exist`).
+- `20260913000002_multi_tenant_rls_policies.sql` abort di baris 14 (helper `current_org_id()` merujuk `profiles` yang belum ada); dalam mode lanjut-tanpa-berhenti, blok DO-nya membentuk 18 policy dan **melewati diam-diam 26 policy** pada 10 tabel (`profiles` 5, `attendance` 3, `employee_schedules` 3, `announcements` 2, `system_settings` 2, `shifts` 2, `shift_schedules` 2, `positions` 2, `employment_statuses` 2, `audit_logs` 3). Total file: 45 `CREATE POLICY` = 44 di blok DO + 1 policy Storage.
+
+**Yang C1 capai tetap berlaku:** semua objek inti tercatat di repo via baseline `20261208000000` + follow-up `20261208010000`, tervalidasi rebuild di `test_rebuild.py` (13 tabel, 142 kolom = live, 52 index = live, 12 tabel RLS aktif, 7 fungsi); riwayat remote 121 = 121 file lokal.
+
+**Prosedur yang didukung bila suatu hari perlu DB baru (BUKAN `db push` berurutan):** bootstrap manual "baseline dulu" — jalankan baseline + follow-up (+ dependensi helper `20260913000001/02`) secara berurutan di proyek kosong, lalu terapkan migrasi-migrasi lain yang masih relevan; verifikasi objek vs dump live. Prosedur ini belum ditulis/diuji — ditulis saat dibutuhkan, bukan sekarang.
+
+**Pemicu pengerjaan ulang:** butuh proyek staging/kedua; rencana disaster recovery yang mensyaratkan rebuild dari repo; atau dukungan squash/rebase migrasi resmi dari Supabase CLI. Bila terjadi, kerjakan sebagai proyek tersendiri dengan target `db push` berurutan lulus di proyek Supabase kosong — dan ukur dari nol, bukan dari asumsi.
+
+**Yang TIDAK dipilih (dan kenapa):** Opsi A (baseline ber-version awal) menulis ulang riwayat tercatat 121=121 dan tidak menjamin replay lulus; Opsi B (duplikasi 26 policy ke migrasi baru) menduplikasi definisi keamanan paling sensitif dan tidak cukup sendirian — file pertama tetap gagal.
