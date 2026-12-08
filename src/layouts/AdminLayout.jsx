@@ -44,7 +44,6 @@ function OrgSwitchBanner({ isAttendancePath }) {
 function AdminLayout() {
   const location = useLocation();
   const layoutRef = useRef(null);
-  const isDashboard = location.pathname === "/admin";
   const isEmployeePath = location.pathname === "/employee" || location.pathname.startsWith("/employee/");
   const isAttendancePath = location.pathname === "/employee/attendance" || location.pathname === "/admin/attendance";
   const isAdminPath = location.pathname.startsWith("/admin");
@@ -76,7 +75,7 @@ function AdminLayout() {
       <OrgSwitchBanner isAttendancePath={isAttendancePath} />
 
       <div className="relative z-10 w-full xl:w-[calc(100%-260px)] xl:ml-[260px] min-h-screen flex flex-col min-w-0">
-        {!(isDashboard || isEmployeePath) && <Header />}
+        {!isEmployeePath && <Header />}
         {/* Halaman pegawai mengatur layout & paddingnya sendiri (app bar biru
             wajib menempel tepi atas layar), jadi main tanpa padding.
             Halaman admin tetap memakai padding konten bawaan.

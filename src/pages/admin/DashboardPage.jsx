@@ -1,8 +1,6 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import { getServerTime, getProfilesBasic, getAttendanceForDates, getSchedulesInRange, getShiftSchedules, getWeeklyAttendance } from "../../services/attendanceService";
 import { getActiveAnnouncements } from "../../services/announcementService";
-import { useAuth } from "../../context/AuthContext";
 import { PremiumStatCard } from "./PremiumStatCard";
 import { isShiftEnded, getMondayFirstDayOfWeek } from "../../lib/shiftTime";
 import usePullToRefresh from "../../hooks/usePullToRefresh";
@@ -21,8 +19,6 @@ const getWitaDateString = (date = new Date()) => {
 };
 
 export default function DashboardPage() {
-  const { user } = useAuth();
-  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState({ totalPegawai: 0, hadirHariIni: 0, izinSakit: 0, alpha: 0, terlambat: 0 });
   const [userGroups, setUserGroups] = useState({ all: [], present: [], absent: [], alpha: [], late: [] });
@@ -41,7 +37,7 @@ export default function DashboardPage() {
     // Sinkron jam server tiap 5 menit (dulu 1 menit). Drift jam ditangani
     // tick per detik, jadi interval lebih panjang tidak memengaruhi akurasi.
     const t = setInterval(syncServer, 300000);
-    // Tick per detik antara sync — jam topbar berjalan real-time
+    // Tick per detik antara sync — label hari grafik berjalan real-time
     const tick = setInterval(() => setServerNow(prev => new Date(prev.getTime() + 1000)), 1000);
     return () => { clearInterval(t); clearInterval(tick); };
   }, []);
@@ -129,24 +125,11 @@ export default function DashboardPage() {
   const { pullDistance, isRefreshing } = usePullToRefresh(fetchDashboardData);
 
   const maxWeekly = Math.max(...weeklyData, 1);
-  const witaTime = () => serverNow.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Makassar" });
-  const witaDate = () => serverNow.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Makassar" });
-  const userInitial = user?.full_name?.charAt(0)?.toUpperCase() || user?.email?.charAt(0)?.toUpperCase() || "S";
 
   return (
     <div className="flex-1">
       <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
-      {/* Topbar — putih, mentok ke atas layar, tanpa lengkungan (preview v6) */}
-      <div className="-mx-3 -mt-3 sm:-mx-4 sm:-mt-4 md:-mx-5 md:-mt-5 lg:-mx-6 lg:-mt-6 xl:-mx-8 xl:-mt-8 bg-white border-b border-[rgba(31,41,55,0.08)] px-4 sm:px-6 lg:px-8 py-4 flex items-center gap-3">
-        <div className="min-w-0 flex-1">
-          <h1 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">Dashboard</h1>
-          <p className="text-xs text-slate-500 mt-0.5 tabular-nums">{witaDate()} &middot; {witaTime()} WITA</p>
-        </div>
-        <button onClick={() => navigate("/admin/announcements")} className="relative w-11 h-11 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center hover:bg-slate-100 active:scale-95 transition-all shrink-0" aria-label="Pengumuman">
-          <Bell size={18} className="text-slate-700" />
-        </button>
-        <div className="w-11 h-11 rounded-full bg-slate-900 flex items-center justify-center text-white text-base font-bold shrink-0" aria-hidden="true">{userInitial}</div>
-      </div>
+      {/* Topbar putih kini dari Header (AdminLayout) — sama untuk semua halaman admin */}
 
       {/* Content Section — light canvas */}
       <div className="px-4 sm:px-6 lg:px-8 py-6 flex-1">

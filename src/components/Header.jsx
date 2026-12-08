@@ -1,72 +1,52 @@
-import {
-  Bell, LogOut, Users, History, CalendarDays,
-  FileText, Megaphone, Settings, Building2, LayoutDashboard, Clock,
-  MessageSquareWarning, ShieldAlert, Wallet,
-} from "lucide-react";
+import { Bell } from "lucide-react";
+import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { signOut } from "../services/authService";
+import { useAuth } from "../context/AuthContext";
 
-/* Header violet ala hero dashboard — preview admin-header-all-pages-preview.html
-   (disetujui). Tampil di semua halaman admin non-dashboard. */
+/* Topbar putih ala dashboard — mentok ke atas, tanpa lengkungan.
+   Tampil di semua halaman admin (termasuk dashboard). */
 const PAGES = {
-  "/admin/employees": { icon: Users, title: "Pegawai", desc: "Kelola data pegawai puskesmas" },
-  "/admin/attendance-history": { icon: History, title: "Riwayat Absensi", desc: "Rekap kehadiran seluruh pegawai" },
-  "/admin/schedules": { icon: CalendarDays, title: "Jadwal Kerja", desc: "Susun jadwal shift per bulan" },
-  "/admin/leave": { icon: FileText, title: "Izin, Sakit, Cuti", desc: "Kelola pengajuan izin, sakit, dan cuti" },
-  "/admin/announcements": { icon: Megaphone, title: "Pengumuman", desc: "Berita untuk seluruh pegawai" },
-  "/admin/organizations": { icon: Building2, title: "Kelola Instansi", desc: "Instansi platform e-Hadir" },
-  "/admin/settings": { icon: Settings, title: "Pengaturan", desc: "Konfigurasi aplikasi & instansi" },
-  "/admin/overtime": { icon: Clock, title: "Kelola Lembur", desc: "Setujui pengajuan, buatkan lembur, dan rekap uang lembur" },
-  "/admin/sanggahan": { icon: MessageSquareWarning, title: "Koreksi Absensi", desc: "Review koreksi absensi pegawai" },
-  "/admin/keamanan-absensi": { icon: ShieldAlert, title: "Keamanan Absensi", desc: "Jejak percobaan fake GPS, akurasi mencurigakan, dan absen yang ditandai" },
-  "/admin/payroll": { icon: Wallet, title: "Gaji", desc: "Potongan keterlambatan & alpha dihitung otomatis dari absensi" },
+  "/admin": { title: "Dashboard" },
+  "/admin/employees": { title: "Pegawai" },
+  "/admin/attendance-history": { title: "Riwayat Absensi" },
+  "/admin/schedules": { title: "Jadwal Kerja" },
+  "/admin/leave": { title: "Izin, Sakit, Cuti" },
+  "/admin/announcements": { title: "Pengumuman" },
+  "/admin/organizations": { title: "Kelola Instansi" },
+  "/admin/settings": { title: "Pengaturan" },
+  "/admin/overtime": { title: "Kelola Lembur" },
+  "/admin/sanggahan": { title: "Koreksi Absensi" },
+  "/admin/keamanan-absensi": { title: "Keamanan Absensi" },
+  "/admin/payroll": { title: "Gaji" },
 };
 
 function Header() {
+  const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const page = PAGES[location.pathname] || { icon: LayoutDashboard, title: "e-Hadir", desc: "" };
-  const Icon = page.icon;
+  const page = PAGES[location.pathname] || { title: "e-Hadir" };
+  const [now, setNow] = useState(() => new Date());
 
-  const handleLogout = async () => {
-    await signOut();
-    navigate("/");
-  };
+  // Jam tampil saja (WITA) — tick per detik dari jam perangkat.
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  const witaTime = () => now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Makassar" });
+  const witaDate = () => now.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Makassar" });
+  const userInitial = user?.full_name?.charAt(0)?.toUpperCase() || user?.email?.charAt(0)?.toUpperCase() || "S";
 
   return (
-    <div style={{ paddingTop: "calc(env(safe-area-inset-top) + 0.75rem)" }}>
-      <div className="hero-card-bg mx-3 sm:mx-4 md:mx-5 lg:mx-6 xl:mx-8 bg-gradient-to-r from-[#39C0DF] via-[#2F8BF8] to-[#4A7CFB] rounded-[24px] shadow-xl ring-1 ring-blue-300/40">
-        <div className="flex items-center gap-3 sm:gap-4 px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4">
-          {/* Icon chip */}
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/20 border border-white/30 flex items-center justify-center shrink-0 shadow-md">
-            <Icon size={18} className="text-white" />
-          </div>
-          {/* Judul halaman */}
-          <div className="min-w-0 flex-1">
-            <div className="text-base sm:text-lg font-bold text-white truncate tracking-tight">{page.title}</div>
-            {page.desc && (
-              <div className="hidden sm:block text-[10px] sm:text-[11px] text-white/70 truncate font-medium uppercase tracking-wider">{page.desc}</div>
-            )}
-          </div>
-          {/* Actions */}
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              onClick={() => navigate("/admin/announcements")}
-              className="relative w-9 h-9 rounded-full bg-white/15 flex items-center justify-center hover:bg-white/25 active:scale-95 transition-all"
-              aria-label="Pengumuman"
-            >
-              <Bell size={15} className="text-white" />
-            </button>
-            <button
-              onClick={handleLogout}
-              className="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center hover:bg-white/25 active:scale-95 transition-all"
-              aria-label="Logout"
-            >
-              <LogOut size={15} className="text-white" />
-            </button>
-          </div>
-        </div>
+    <div className="sticky top-0 z-20 bg-white border-b border-[rgba(31,41,55,0.08)] px-3 sm:px-4 md:px-5 lg:px-6 xl:px-8 py-4 flex items-center gap-3" style={{ paddingTop: "calc(env(safe-area-inset-top) + 1rem)" }}>
+      <div className="min-w-0 flex-1">
+        <h1 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">{page.title}</h1>
+        <p className="text-xs text-slate-500 mt-0.5 tabular-nums">{witaDate()} &middot; {witaTime()} WITA</p>
       </div>
+      <button onClick={() => navigate("/admin/announcements")} className="relative w-11 h-11 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center hover:bg-slate-100 active:scale-95 transition-all shrink-0" aria-label="Pengumuman">
+        <Bell size={18} className="text-slate-700" />
+      </button>
+      <div className="w-11 h-11 rounded-full bg-slate-900 flex items-center justify-center text-white text-base font-bold shrink-0" aria-hidden="true">{userInitial}</div>
     </div>
   );
 }
