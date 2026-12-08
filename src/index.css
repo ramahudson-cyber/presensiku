@@ -688,6 +688,7 @@ button.bg-gradient-to-r.from-electric-violet,
 .admin-light .sidebar-gradient button.border-gradient.text-pure-white {
   background-color: #ffffff !important;
   color: #1F74E0 !important;
+  border-radius: 12px !important;
   box-shadow: 0 8px 20px rgba(8,30,66,0.28);
 }
 .admin-light .sidebar-gradient a.border-gradient svg { color: #2F8BF8; transform: scale(1.1); }

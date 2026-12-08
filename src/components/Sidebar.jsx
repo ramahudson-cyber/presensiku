@@ -118,8 +118,14 @@ export default function Sidebar({ menuOpen = false, setMenuOpen = () => {} }) {
           </button>
         </div>
 
+        {/* Brand — sama seperti preview: mark putih + teks e-Hadir */}
+        <div className="flex items-center gap-2.5 px-4 pt-4 pb-1">
+          <div className="w-8 h-8 rounded-[9px] bg-white grid place-items-center text-[#2F8BF8] font-extrabold text-sm shrink-0 shadow-sm ring-1 ring-black/5">e</div>
+          <div className="text-[18px] font-extrabold text-pure-white tracking-tight leading-none">e-Hadir</div>
+        </div>
+
         {/* User Info: avatar membuka menu Profil / Logout */}
-        <div className="relative px-5 py-4 border-b border-white/10 bg-white/[0.03]" ref={accountRef}>
+        <div className="relative mx-3 mt-2 mb-3 px-3 py-2.5 rounded-xl border border-white/10 bg-white/[0.03]" ref={accountRef}>
           <div className="flex items-center gap-3">
             <button type="button" onClick={() => setAccountOpen((open) => !open)} aria-label="Buka menu akun" aria-haspopup="menu" aria-expanded={accountOpen}
               className="shrink-0 cursor-pointer rounded-full outline-none transition-all duration-200 active:scale-95 hover:ring-2 hover:ring-white/30 focus-visible:ring-2 focus-visible:ring-white/40">
@@ -166,7 +172,7 @@ export default function Sidebar({ menuOpen = false, setMenuOpen = () => {} }) {
 
         {/* Menu */}
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-          <p className="text-[9px] font-bold text-slate-mist/60 uppercase tracking-widest px-3 mb-2">Menu Utama</p>
+          <p className="text-[11px] font-bold text-slate-mist/60 px-3 mb-2">Menu Utama</p>
           {menus.map((item) => {
             const Icon = item.icon;
             return (
