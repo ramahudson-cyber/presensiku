@@ -657,6 +657,49 @@ button.bg-gradient-to-r.from-electric-violet,
   background: linear-gradient(to right, #2F8BF8, #3F93FD);
 }
 
+/* ===================================================================
+   SIDEBAR ADMIN — biru brand DESIGN.md (#2F8BF8), teks putih.
+   Hanya area admin (.admin-light di AdminLayout); sidebar pegawai tetap putih.
+   =================================================================== */
+.admin-light .sidebar-gradient {
+  background: #2F8BF8;
+  border-right: 1px solid rgba(255,255,255,0.16);
+  box-shadow: 1px 0 3px rgba(8,30,66,0.12);
+}
+.admin-light .sidebar-gradient h1 { color: #ffffff; }
+.admin-light .sidebar-gradient p { color: rgba(255,255,255,0.75); }
+.admin-light .sidebar-gradient .text-pure-white { color: #ffffff; }
+.admin-light .sidebar-gradient .text-slate-mist,
+.admin-light .sidebar-gradient .text-slate-mist\/60,
+.admin-light .sidebar-gradient .text-slate-mist\/40 { color: rgba(255,255,255,0.6) !important; }
+.admin-light .sidebar-gradient .text-blue-100\/70,
+.admin-light .sidebar-gradient .text-blue-100\/60,
+.admin-light .sidebar-gradient .text-blue-100\/40,
+.admin-light .sidebar-gradient .text-blue-100\/65 { color: rgba(255,255,255,0.7) !important; }
+.admin-light .sidebar-gradient .text-blue-300 { color: rgba(255,255,255,0.7); }
+.admin-light .sidebar-gradient .hover\:text-white:hover { color: #ffffff; }
+.admin-light .sidebar-gradient a { color: rgba(255,255,255,0.85); }
+.admin-light .sidebar-gradient a:hover { color: #ffffff; background-color: rgba(255,255,255,0.12); }
+.admin-light .sidebar-gradient a.hover\:bg-white\/10:hover { background-color: rgba(255,255,255,0.12); }
+.admin-light .sidebar-gradient a svg { transition: transform 0.28s ease, color 0.28s ease; }
+.admin-light .sidebar-gradient a:active { transform: scale(0.97); }
+/* Menu aktif: pil putih solid + teks/ikon biru */
+.admin-light .sidebar-gradient a.border-gradient,
+.admin-light .sidebar-gradient button.border-gradient.text-pure-white {
+  background-color: #ffffff !important;
+  color: #1F74E0 !important;
+  box-shadow: 0 8px 20px rgba(8,30,66,0.28);
+}
+.admin-light .sidebar-gradient a.border-gradient svg { color: #2F8BF8; transform: scale(1.1); }
+.admin-light .sidebar-gradient .border-white\/10,
+.admin-light .sidebar-gradient .border-white\/15 { border-color: rgba(255,255,255,0.16); }
+.admin-light .sidebar-gradient .bg-white\/\[0\.03\] { background-color: rgba(255,255,255,0.12); }
+/* Avatar akun di sidebar biru: lingkaran putih + inisial biru */
+.admin-light .sidebar-gradient .bg-gradient-to-br.from-electric-violet.to-deep-indigo {
+  background: #ffffff !important;
+  color: #2F8BF8 !important;
+}
+
 
 /* ===================================================================
    HEADER

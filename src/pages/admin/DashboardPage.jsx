@@ -3,14 +3,14 @@ import { useNavigate } from "react-router-dom";
 import { getServerTime, getProfilesBasic, getAttendanceForDates, getSchedulesInRange, getShiftSchedules, getWeeklyAttendance } from "../../services/attendanceService";
 import { getActiveAnnouncements } from "../../services/announcementService";
 import { useAuth } from "../../context/AuthContext";
-import { signOut } from "../../services/authService";
 import { PremiumStatCard } from "./PremiumStatCard";
 import { isShiftEnded, getMondayFirstDayOfWeek } from "../../lib/shiftTime";
 import usePullToRefresh from "../../hooks/usePullToRefresh";
 import PullToRefreshIndicator from "../../components/PullToRefreshIndicator";
+import BottomSheet from "../../components/BottomSheet";
 import Skeleton from "../../components/Skeleton";
 import {
-  TrendingUp, Bell, RefreshCw, BellOff, LogOut,
+  TrendingUp, Bell, RefreshCw, BellOff,
 } from "lucide-react";
 
 const DAYS = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
@@ -24,8 +24,9 @@ export default function DashboardPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
-  const [stats, setStats] = useState({ totalPegawai: 0, hadirHariIni: 0, izinSakit: 0, alpha: 0 });
-  const [userGroups, setUserGroups] = useState({ all: [], present: [], absent: [], alpha: [] });
+  const [stats, setStats] = useState({ totalPegawai: 0, hadirHariIni: 0, izinSakit: 0, alpha: 0, terlambat: 0 });
+  const [userGroups, setUserGroups] = useState({ all: [], present: [], absent: [], alpha: [], late: [] });
+  const [listModal, setListModal] = useState(null); // { title, tag, users } — daftar pegawai per kartu
   const [weeklyData, setWeeklyData] = useState([0, 0, 0, 0, 0, 0, 0]);
   const [announcements, setAnnouncements] = useState([]);
   const [serverNow, setServerNow] = useState(new Date());
@@ -40,7 +41,7 @@ export default function DashboardPage() {
     // Sinkron jam server tiap 5 menit (dulu 1 menit). Drift jam ditangani
     // tick per detik, jadi interval lebih panjang tidak memengaruhi akurasi.
     const t = setInterval(syncServer, 300000);
-    // Tick per detik antara sync — jam hero berjalan real-time
+    // Tick per detik antara sync — jam topbar berjalan real-time
     const tick = setInterval(() => setServerNow(prev => new Date(prev.getTime() + 1000)), 1000);
     return () => { clearInterval(t); clearInterval(tick); };
   }, []);
@@ -65,6 +66,7 @@ export default function DashboardPage() {
 
       const presentIds = new Set(attendanceToday.filter(a => a.attendance_status === "hadir" || a.attendance_status === "terlambat").map(a => a.user_id));
       const absentIds = new Set(attendanceToday.filter(a => a.attendance_status === "izin" || a.attendance_status === "sakit").map(a => a.user_id));
+      const lateIds = new Set(attendanceToday.filter(a => a.attendance_status === "terlambat").map(a => a.user_id));
 
       // Alpha: jadwal kerja yang shift-nya sudah berakhir tanpa record absen apa pun.
       // Jadwal kemarin dihitung hanya untuk shift Malam lintas tengah malam yang berakhir hari ini.
@@ -91,11 +93,13 @@ export default function DashboardPage() {
         present: allProfiles.filter(p => presentIds.has(p.id)),
         absent: allProfiles.filter(p => absentIds.has(p.id)),
         alpha: allProfiles.filter(p => alphaIds.has(p.id)),
+        late: allProfiles.filter(p => lateIds.has(p.id)),
       });
 
       const hadir = presentIds.size;
       const izinSakit = absentIds.size;
       const alpha = alphaIds.size;
+      const terlambat = lateIds.size;
 
       const weekDates = Array.from({ length: 7 }, (_, i) => {
         const d = new Date(serverDate);
@@ -113,6 +117,7 @@ export default function DashboardPage() {
         hadirHariIni: hadir,
         izinSakit,
         alpha,
+        terlambat,
       });
       setWeeklyData(weekly);
       setAnnouncements(announceData);
@@ -126,71 +131,48 @@ export default function DashboardPage() {
   const maxWeekly = Math.max(...weeklyData, 1);
   const witaTime = () => serverNow.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Makassar" });
   const witaDate = () => serverNow.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Makassar" });
-  // Tanggal pendek untuk mobile — tanggal panjang mempersempit kolom nama
-  const witaDateShort = () => serverNow.toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Makassar" });
   const userInitial = user?.full_name?.charAt(0)?.toUpperCase() || user?.email?.charAt(0)?.toUpperCase() || "S";
 
   return (
     <div className="flex-1">
       <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
-      {/* Hero Section — violet gradient, one-row compact, in-flow with margin (Variant B) */}
-      <div className="hero-card-bg mx-3 mt-3 sm:mx-4 sm:mt-4 md:mx-5 md:mt-5 lg:mx-6 lg:mt-6 xl:mx-8 xl:mt-8 bg-gradient-to-r from-[#39C0DF] via-[#2F8BF8] to-[#4A7CFB] rounded-[24px] shadow-xl ring-1 ring-blue-300/40">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-3 px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4">
-          {/* Time block — tanggal pendek di mobile agar nama tidak terdesak */}
-          <div className="shrink-0">
-            <div className="text-xl sm:text-2xl font-bold text-white tabular-nums leading-none tracking-tight">{witaTime()}</div>
-            <div className="text-[10px] sm:text-[11px] text-white/70 font-medium mt-1 tabular-nums">
-              <span className="sm:hidden">{witaDateShort()}</span>
-              <span className="hidden sm:inline">{witaDate()}</span>
-            </div>
-          </div>
-          {/* Divider */}
-          <div className="w-px h-10 bg-white/25 shrink-0 hidden sm:block" aria-hidden="true" />
-          {/* Profile */}
-          <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/20 border border-white/30 flex items-center justify-center text-white text-sm sm:text-base font-bold shadow-md shrink-0">
-              {userInitial}
-            </div>
-            <div className="min-w-0">
-              <div className="text-sm sm:text-[15px] font-bold text-white truncate tracking-tight">{user?.full_name || "Super Admin"}</div>
-              <div className="text-[10px] sm:text-[11px] text-white/70 truncate font-medium uppercase tracking-wider">
-                {user?.role || "super_admin"}<span className="hidden sm:inline"> &middot; {user?.email || "admin@presensiku"}</span>
-              </div>
-            </div>
-          </div>
-          {/* Actions */}
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button onClick={() => navigate("/admin/announcements")} className="relative w-9 h-9 rounded-full bg-white/15 flex items-center justify-center hover:bg-white/25 active:scale-95 transition-all" aria-label="Pengumuman">
-              <Bell size={15} className="text-white" />
-            </button>
-          </div>
+      {/* Topbar — putih, tanpa hero biru (preview v2–v5) */}
+      <div className="mx-3 mt-3 sm:mx-4 sm:mt-4 md:mx-5 md:mt-5 lg:mx-6 lg:mt-6 xl:mx-8 xl:mt-8 bg-white border border-[rgba(31,41,55,0.08)] rounded-[24px] shadow-[0_4px_16px_rgba(15,23,42,0.06)] px-4 sm:px-6 py-4 flex items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <h1 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">Dashboard</h1>
+          <p className="text-xs text-slate-500 mt-0.5 tabular-nums">{witaDate()} &middot; {witaTime()} WITA</p>
         </div>
-        {/* Email line — mobile only (desktop shows inline next to role) */}
-        {user?.email && (
-          <div className="sm:hidden text-[11px] text-white/75 truncate px-4 pb-3 -mt-1 font-medium">{user.email}</div>
-        )}
+        <button onClick={() => navigate("/admin/announcements")} className="relative w-11 h-11 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center hover:bg-slate-100 active:scale-95 transition-all shrink-0" aria-label="Pengumuman">
+          <Bell size={18} className="text-slate-700" />
+        </button>
+        <div className="w-11 h-11 rounded-full bg-slate-900 flex items-center justify-center text-white text-base font-bold shrink-0" aria-hidden="true">{userInitial}</div>
       </div>
 
       {/* Content Section — light canvas */}
       <div className="px-4 sm:px-6 lg:px-8 py-6 flex-1">
-        <div className="flex justify-end mb-4">
-          <button onClick={fetchDashboardData} className="flex items-center gap-1.5 px-3 py-2 bg-white border border-slate-200/80 text-slate-600 rounded-full text-xs shadow-sm hover:bg-slate-50 transition-all duration-200">
+        <div className="flex items-end justify-between gap-3 mb-4">
+          <div>
+            <h2 className="text-[15px] font-bold text-slate-900">Ringkasan kehadiran hari ini</h2>
+            <p className="text-xs text-slate-500 mt-0.5">Data diperbarui otomatis</p>
+          </div>
+          <button onClick={fetchDashboardData} className="flex items-center gap-1.5 px-3 py-2 bg-white border border-slate-200/80 text-slate-600 rounded-full text-xs shadow-sm hover:bg-slate-50 transition-all duration-200 shrink-0">
             <RefreshCw size={13} className={loading ? "animate-spin" : ""} />Refresh
           </button>
         </div>
 
-        {/* Premium Stat Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 lg:gap-5">
-          <PremiumStatCard title="Total Pegawai" sub="Seluruh status" value={stats.totalPegawai} users={userGroups.all} loading={loading} />
-          <PremiumStatCard title="Hadir Hari Ini" sub="Sudah check-in" value={stats.hadirHariIni} users={userGroups.present} loading={loading} />
-          <PremiumStatCard title="Izin / Sakit" sub="Hari ini" value={stats.izinSakit} users={userGroups.absent} loading={loading} />
-          <PremiumStatCard title="Alpha" sub="Hari ini" value={stats.alpha} users={userGroups.alpha} loading={loading} />
+        {/* Premium Stat Cards — klik kartu untuk melihat daftar pegawai */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 md:gap-4 lg:gap-5">
+          <PremiumStatCard title="Total pegawai" sub="Seluruh status" value={stats.totalPegawai} users={userGroups.all} loading={loading} onClick={() => setListModal({ title: "Total pegawai", tag: "Terdaftar", users: userGroups.all })} />
+          <PremiumStatCard title="Hadir hari ini" sub="Sudah check-in" value={stats.hadirHariIni} users={userGroups.present} loading={loading} onClick={() => setListModal({ title: "Hadir hari ini", tag: "Hadir", users: userGroups.present })} />
+          <PremiumStatCard title="Terlambat" sub="Check-in lewat jadwal" value={stats.terlambat} users={userGroups.late} loading={loading} onClick={() => setListModal({ title: "Pegawai terlambat", tag: "Terlambat", users: userGroups.late })} />
+          <PremiumStatCard title="Izin / Sakit" sub="Hari ini" value={stats.izinSakit} users={userGroups.absent} loading={loading} onClick={() => setListModal({ title: "Izin / Sakit", tag: "Izin", users: userGroups.absent })} />
+          <PremiumStatCard title="Alpha" sub="Hari ini" value={stats.alpha} users={userGroups.alpha} loading={loading} onClick={() => setListModal({ title: "Alpha", tag: "Alpha", users: userGroups.alpha })} />
         </div>
 
         {/* Grafik + Pengumuman */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4 lg:gap-5 mt-3 sm:mt-4 md:mt-6">
           <div className="design-card p-4 sm:p-5 md:p-6 lg:col-span-2">
-            <div className="flex items-center justify-between mb-3 md:mb-6"><h2 className="text-sm sm:text-base md:text-lg font-bold text-slate-900">Grafik Presensi 7 Hari</h2><div className="flex items-center gap-2 text-xs text-slate-500"><TrendingUp size={14} /> Kehadiran harian</div></div>
+            <div className="flex items-center justify-between mb-3 md:mb-6"><h2 className="text-sm sm:text-base md:text-lg font-bold text-slate-900">Grafik presensi 7 hari</h2><div className="flex items-center gap-2 text-xs text-slate-500"><TrendingUp size={14} /> Kehadiran harian</div></div>
             {loading ? (
               <div className="flex items-end gap-[3px] sm:gap-1 md:gap-2 h-32 sm:h-40 md:h-48">
                 {[38, 62, 46, 84, 56, 72, 44].map((h, i) => (
@@ -209,8 +191,8 @@ export default function DashboardPage() {
                 return (
                   <div key={i} className="flex-1 flex flex-col items-center gap-1 sm:gap-1.5 group">
                     <span className="text-[10px] sm:text-xs text-slate-700 font-semibold tabular-nums">{val}</span>
-                    <div className={`w-full rounded-t-lg md:rounded-t-xl transition-all duration-300 group-hover:scale-105 ${isToday ? "bg-gradient-to-t from-electric-violet to-periwinkle-glow shadow-lg" : "bg-gradient-to-t from-blue-300 to-blue-200 group-hover:from-blue-400 group-hover:to-blue-300"}`} style={{ height: `${(val / maxWeekly) * 100}%`, minHeight: val > 0 ? "6px" : "0" }} />
-                    <span className={`text-[10px] sm:text-xs ${isToday ? "font-bold text-electric-violet" : "text-slate-400"}`}>{DAYS[d.getDay()]}</span>
+                    <div className={`w-full rounded-t-lg md:rounded-t-xl transition-all duration-300 group-hover:scale-105 ${isToday ? "bg-slate-900 shadow-lg" : "bg-slate-200 group-hover:bg-slate-300"}`} style={{ height: `${(val / maxWeekly) * 100}%`, minHeight: val > 0 ? "6px" : "0" }} />
+                    <span className={`text-[10px] sm:text-xs ${isToday ? "font-bold text-slate-900" : "text-slate-400"}`}>{DAYS[d.getDay()]}</span>
                   </div>
                 );
               })}
@@ -225,6 +207,30 @@ export default function DashboardPage() {
           </div>
         </div>
       </div>
+
+      {/* Popup daftar pegawai per kartu — pakai BottomSheet yang sudah ada */}
+      {listModal && (
+        <BottomSheet open={!!listModal} onClose={() => setListModal(null)} title={listModal.title} subtitle={`${listModal.users.length} pegawai`} bottomPad="24px">
+          {listModal.users.length === 0 ? (
+            <p className="text-center text-slate-400 text-sm py-8">Belum ada pegawai.</p>
+          ) : (
+            <div>
+              {listModal.users.map((u) => (
+                <div key={u.id} className="flex items-center gap-3 py-3 border-b border-slate-100 last:border-0">
+                  <div className="w-10 h-10 rounded-full bg-[#EEF6FF] text-[#2F8BF8] flex items-center justify-center font-bold text-sm shrink-0 overflow-hidden">
+                    {u.avatar_url ? <img src={u.avatar_url} alt={u.full_name || "Pegawai"} className="w-full h-full object-cover" /> : (u.full_name?.charAt(0)?.toUpperCase() || "P")}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-slate-900 truncate">{u.full_name || "Tanpa nama"}</p>
+                    <p className="text-xs text-slate-500 truncate">{u.position || "Pegawai"}</p>
+                  </div>
+                  <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 shrink-0">{listModal.tag}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </BottomSheet>
+      )}
     </div>
   );
 }
