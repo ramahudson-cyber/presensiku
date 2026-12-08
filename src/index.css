@@ -668,7 +668,7 @@ button.bg-gradient-to-r.from-electric-violet,
 }
 .admin-light .sidebar-gradient h1 { color: #ffffff; }
 .admin-light .sidebar-gradient p { color: rgba(255,255,255,0.75); }
-.admin-light .sidebar-gradient .text-pure-white { color: #ffffff; }
+.admin-light .sidebar-gradient .text-pure-white { color: #ffffff !important; }
 .admin-light .sidebar-gradient .text-slate-mist,
 .admin-light .sidebar-gradient .text-slate-mist\/60,
 .admin-light .sidebar-gradient .text-slate-mist\/40 { color: rgba(255,255,255,0.6) !important; }
