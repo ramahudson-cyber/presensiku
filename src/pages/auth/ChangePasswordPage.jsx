@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../../lib/supabase";
 import { signOut } from "../../services/authService";
+import { updateMyProfile } from "../../services/employeeService";
 import { useAuth } from "../../context/AuthContext";
 import BottomSheet from "../../components/BottomSheet";
 import { Loader2, AlertCircle, Eye, EyeOff, Lock, Shield, CheckCircle2 } from "lucide-react";
@@ -50,11 +51,7 @@ export default function ChangePasswordPage() {
       });
       if (updateError) throw updateError;
 
-      const { error: profileError } = await supabase
-        .from("profiles")
-        .update({ password_changed: true })
-        .eq("id", user?.id);
-      if (profileError) throw profileError;
+      await updateMyProfile(user?.id, { password_changed: true });
 
       const refreshedUser = await refreshUser();
       if (refreshedUser?.password_changed !== true) {

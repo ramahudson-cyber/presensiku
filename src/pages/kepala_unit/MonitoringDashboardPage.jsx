@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "../../lib/supabase";
+import { getServerTime, getProfilesCount, getTodayAttendanceRecent, getAttendanceForDates, getSchedulesInRange, getShiftSchedules, getWeeklyAttendance, getMyShiftDetail } from "../../services/attendanceService";
+import { getActiveAnnouncements } from "../../services/announcementService";
 import { useAuth } from "../../context/AuthContext";
 import { signOut } from "../../services/authService";
 import usePullToRefresh from "../../hooks/usePullToRefresh";
@@ -86,9 +87,7 @@ export default function KepalaUnitDashboard() {
   useEffect(() => {
     const syncServer = async () => {
       try {
-        const { data, error } = await supabase.rpc("get_server_time");
-        if (error) throw error;
-        if (data) setServerNow(new Date(data));
+        setServerNow(await getServerTime());
       } catch (err) {
         console.error("Server time sync failed:", err);
       }
@@ -106,29 +105,17 @@ export default function KepalaUnitDashboard() {
       const yesterday = getWitaDateString(new Date(serverDate.getTime() - 24 * 60 * 60 * 1000));
 
       // Parallel: totalPegawai, attendanceToday (limited, untuk tabel), attendance penuh (untuk statistik), announcements, jadwal & aturan shift
-      const [totalPegawaiRes, attendanceTodayRes, statsAttRes, announceRes, schedRes, shiftRulesRes] = await Promise.all([
-        supabase.from("profiles").select("id", { count: "exact" }),
-        supabase
-          .from("attendance")
-          .select("*, profiles(full_name, position)")
-          .eq("date", today)
-          .order("clock_in_time", { ascending: false })
-          .limit(8),
-        supabase.from("attendance").select("user_id, attendance_status, date").in("date", [yesterday, today]),
-        supabase.from("announcements").select("id, title, content, created_at").eq("is_active", true)
-          .or(`expires_at.is.null,expires_at.gte.${new Date().toISOString()}`)
-          .order("created_at", { ascending: false }).limit(3),
-        supabase.from("employee_schedules").select("user_id, date, shift_code").in("date", [yesterday, today]),
-        supabase.from("shift_schedules").select("shift_code, day_of_week, end_time, crosses_midnight, is_working_day")
-          .in("day_of_week", [getMondayFirstDayOfWeek(today), getMondayFirstDayOfWeek(yesterday)]),
+      const [totalPegawai, attendanceToday, statsAtt, announceData, schedRows, shiftRules] = await Promise.all([
+        getProfilesCount(),
+        getTodayAttendanceRecent(today, 8),
+        getAttendanceForDates([yesterday, today]),
+        getActiveAnnouncements(3),
+        getSchedulesInRange(yesterday, today),
+        getShiftSchedules(),
       ]);
 
-      const totalPegawai = totalPegawaiRes.count || 0;
-      const attendanceToday = attendanceTodayRes.data || [];
-      const announceData = announceRes.data || [];
-
       // Statistik dari query penuh (bukan yang dibatasi limit 8), baris hari ini saja
-      const statsAttendance = (statsAttRes.data || []).filter(a => a.date === today);
+      const statsAttendance = (statsAtt || []).filter(a => a.date === today);
       const hadir = statsAttendance.filter(a =>
         a.attendance_status === "hadir" || a.attendance_status === "terlambat"
       ).length;
@@ -138,11 +125,11 @@ export default function KepalaUnitDashboard() {
 
       // Alpha: jadwal kerja yang shift-nya sudah berakhir tanpa record absen apa pun.
       // Jadwal kemarin dihitung hanya untuk shift Malam lintas tengah malam yang berakhir hari ini.
-      const attendedKeys = new Set((statsAttRes.data || []).map(a => `${a.user_id}|${a.date}`));
-      const shiftRuleMap = new Map((shiftRulesRes.data || []).map(s => [`${s.shift_code}|${s.day_of_week}`, s]));
+      const attendedKeys = new Set((statsAtt || []).map(a => `${a.user_id}|${a.date}`));
+      const shiftRuleMap = new Map((shiftRules || []).map(s => [`${s.shift_code}|${s.day_of_week}`, s]));
       const now = new Date();
       const alphaIds = new Set();
-      (schedRes.data || []).forEach(s => {
+      (schedRows || []).forEach(s => {
         const isToday = s.date === today;
         const isYesterday = s.date === yesterday;
         if (!isToday && !isYesterday) return;
@@ -162,11 +149,7 @@ export default function KepalaUnitDashboard() {
         d.setDate(d.getDate() - i);
         weekDates.push(getWitaDateString(d));
       }
-      const { data: weekAttendance } = await supabase
-        .from("attendance")
-        .select("date")
-        .in("date", weekDates)
-        .in("attendance_status", ["hadir", "terlambat"]);
+      const weekAttendance = await getWeeklyAttendance(weekDates);
       const weeklyMap = {};
       weekDates.forEach(d => weeklyMap[d] = 0);
       weekAttendance?.forEach(a => { if (weeklyMap[a.date] !== undefined) weeklyMap[a.date]++; });
@@ -177,29 +160,7 @@ export default function KepalaUnitDashboard() {
       try {
         const witaDay = new Date(serverDate.getTime() + (8 * 60 * 60 * 1000)).getUTCDay();
         const pgDayOfWeek = witaDay === 0 ? 6 : witaDay - 1;
-        const { data: sched } = await supabase
-          .from("employee_schedules")
-          .select("shift_code")
-          .eq("user_id", user.id)
-          .eq("date", today)
-          .maybeSingle();
-        if (sched) {
-          const [{ data: shiftInfo }, { data: scheduleDetail }] = await Promise.all([
-            supabase.from("shifts").select("name").eq("code", sched.shift_code).single(),
-            supabase.from("shift_schedules")
-              .select("start_time, end_time, latest_check_in, is_working_day")
-              .eq("shift_code", sched.shift_code)
-              .eq("day_of_week", pgDayOfWeek)
-              .single(),
-          ]);
-          setMySchedule({
-            code: sched.shift_code,
-            name: shiftInfo?.name || sched.shift_code,
-            ...scheduleDetail,
-          });
-        } else {
-          setMySchedule(null);
-        }
+        setMySchedule(await getMyShiftDetail(user.id, today, pgDayOfWeek));
       } catch {
         setMySchedule(null);
       } finally {

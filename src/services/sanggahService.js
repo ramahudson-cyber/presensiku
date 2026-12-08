@@ -233,16 +233,34 @@ export async function uploadSanggahanEvidence(userId, file) {
 // ── Admin ──────────────────────────────────────────────────────────────────
 
 // Semua sanggahan instansi (RLS membatasi per org); opsional filter status
-export async function getSanggahan(status = null) {
+const SANGGAHAN_SELECT = "id, tanggal, old_status, reason, attachment_url, status, rejection_reason, jenis, cancel_reason, cancelled_at, created_at, reviewed_at, profiles!sanggahan_user_id_fkey(full_name, username, position, avatar_url)";
+
+/** Satu halaman sanggahan (admin), terbaru dulu. */
+export async function getSanggahanPage({ status = null, page = 1, pageSize = 50 } = {}) {
+  const from = Math.max(0, (page - 1) * pageSize);
   let query = supabase
     .from("sanggahan")
-    .select("id, tanggal, old_status, reason, attachment_url, status, rejection_reason, jenis, cancel_reason, cancelled_at, created_at, reviewed_at, profiles!sanggahan_user_id_fkey(full_name, username, position, avatar_url)")
+    .select(SANGGAHAN_SELECT, { count: "exact" })
     .order("created_at", { ascending: false })
-    .limit(300);
+    .range(from, from + pageSize - 1);
   if (status) query = query.eq("status", status);
-  const { data, error } = await query;
+  const { data, count, error } = await query;
   if (error) throw error;
-  return data || [];
+  return { rows: data || [], total: count ?? 0 };
+}
+
+export async function getSanggahan(status = null) {
+  const all = [];
+  let page = 1;
+  let total = Infinity;
+  while (all.length < total) {
+    const { rows, total: t } = await getSanggahanPage({ status, page, pageSize: 200 });
+    total = t;
+    all.push(...rows);
+    if (rows.length === 0) break;
+    page += 1;
+  }
+  return all;
 }
 
 // Setujui → attendance dikoreksi jadi Hadir (RPC server-side)

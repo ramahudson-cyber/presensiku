@@ -5,6 +5,7 @@ import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useRef } from "react";
 import { useAuth } from "../context/AuthContext";
 import { toast } from "react-toastify";
+import { toUserMessage } from "../lib/userMessage";
 import { LogOut } from "lucide-react";
 
 function OrgSwitchBanner({ isAttendancePath }) {
@@ -18,7 +19,7 @@ function OrgSwitchBanner({ isAttendancePath }) {
       toast.success(result?.message || "Kembali ke akses platform");
       navigate("/admin/organizations");
     } catch (err) {
-      toast.error(err.message);
+      toast.error(toUserMessage(err));
     }
   };
 

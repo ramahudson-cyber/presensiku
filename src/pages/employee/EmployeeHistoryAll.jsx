@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import { supabase } from "../../lib/supabase";
-import { getAttendanceHistory } from "../../services/attendanceService";
+import { getAttendanceHistory, getServerTime, getMySchedules, getShiftSchedules } from "../../services/attendanceService";
 import {
   getShiftDefinition, getWitaParts, isShiftEnded, formatDuration, getEarlyLeaveInfo,
 } from "../../lib/shiftTime";
@@ -98,29 +97,24 @@ export default function EmployeeHistoryAll() {
     const todayKey = getWitaParts(new Date()).dateKey;
 
     try {
-      const [{ data: timeData }, attRes, schedRes, shiftRes] = await Promise.all([
-        supabase.rpc("get_server_time"),
+      const [serverNow, attRes, schedRows, defs] = await Promise.all([
+        getServerTime(),
         getAttendanceHistory(user.id, null, dateFrom, dateTo),
-        supabase.from("employee_schedules").select("date, shift_code")
-          .eq("user_id", user.id).gte("date", dateFrom)
-          .lte("date", month === new Date().getMonth() && year === new Date().getFullYear() ? todayKey : dateTo),
-        supabase.from("shift_schedules")
-          .select("shift_code, day_of_week, end_time, crosses_midnight, is_working_day"),
+        getMySchedules(user.id, dateFrom, month === new Date().getMonth() && year === new Date().getFullYear() ? todayKey : dateTo),
+        getShiftSchedules(),
       ]);
 
-      const defs = shiftRes.data || [];
-      const serverNow = new Date(timeData || Date.now());
       // getAttendanceHistory mengembalikan array langsung (bukan { data }).
       // Sebelumnya `attRes.data` selalu undefined → semua absensi asli hilang
       // dan halaman ini hanya menampilkan baris alpha turunan.
       const attRows = attRes || [];
       const rows = [
         ...attRows,
-        ...deriveAlphaRows(attRows, schedRes.data || [], defs, serverNow, user.id),
+        ...deriveAlphaRows(attRows, schedRows, defs, serverNow, user.id),
       ].sort((a, b) => b.date.localeCompare(a.date));
 
       setHistory(rows);
-      setSchedList(schedRes.data || []);
+      setSchedList(schedRows);
       setShiftDefs(defs);
     } catch (e) {
       setError(e.message || "Gagal memuat riwayat absensi");
@@ -223,7 +217,7 @@ export default function EmployeeHistoryAll() {
       >
         <div className="relative flex items-center justify-between">
           <button type="button" onClick={() => navigate(-1)} aria-label="Kembali"
-            className="w-10 h-10 rounded-full active:scale-95 transition flex items-center justify-center"
+            className="w-11 h-11 rounded-full active:scale-95 transition flex items-center justify-center"
             style={{ background: "none", border: "none", cursor: "pointer" }}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
               <path d="M15 19l-7-7 7-7" />
@@ -239,13 +233,13 @@ export default function EmployeeHistoryAll() {
 
         {/* SEARCH — di dalam header, selalu terlihat */}
         <div className="relative mt-4">
-          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
           <input
             type="text"
             value={searchQ}
             onChange={(e) => setSearchQ(e.target.value)}
             placeholder="Cari tanggal atau status…"
-            className="w-full rounded-[16px] bg-white pl-10 pr-3.5 py-2.5 text-[13.5px] font-semibold text-slate-800 placeholder:text-slate-400 outline-none shadow-[0_1px_2px_rgba(15,23,42,.08)]"
+            className="w-full rounded-[16px] bg-white pl-10 pr-3.5 py-2.5 text-[13.5px] font-semibold text-slate-800 placeholder:text-slate-500 outline-none shadow-[0_1px_2px_rgba(15,23,42,.08)]"
           />
         </div>
 
@@ -291,7 +285,7 @@ export default function EmployeeHistoryAll() {
 
             {monthPicker && (
               <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-56 bg-white rounded-2xl shadow-2xl border border-slate-100 py-1.5 z-40">
-                <p className="px-3.5 py-1 text-[9.5px] font-bold tracking-widest text-slate-400">Bulan ini</p>
+                <p className="px-3.5 py-1 text-[11px] font-bold tracking-widest text-slate-500">Bulan ini</p>
                 <button type="button" onClick={() => { setMonth(nowParts.month - 1); setYear(nowParts.year); setMonthPicker(false); }}
                   className="w-full px-3.5 py-2 text-left text-[12.5px] font-semibold transition"
                   style={{ color: "#2F8BF8" }}>
@@ -305,9 +299,9 @@ export default function EmployeeHistoryAll() {
                       style={{ color: month === i ? "#2F8BF8" : "#475569", fontWeight: month === i ? 800 : 500 }}>
                       {nm}
                       <span className="flex items-center gap-1">
-                        <span onClick={(e) => { e.stopPropagation(); setYear((y) => Math.max(2020, y - 1)); }} className="px-1.5 text-slate-400">‹</span>
-                        <span className="text-[10px] text-slate-400">{year}</span>
-                        <span onClick={(e) => { e.stopPropagation(); setYear((y) => y + 1); }} className="px-1.5 text-slate-400">›</span>
+                        <span onClick={(e) => { e.stopPropagation(); setYear((y) => Math.max(2020, y - 1)); }} className="px-1.5 text-slate-500">‹</span>
+                        <span className="text-[11px] text-slate-500">{year}</span>
+                        <span onClick={(e) => { e.stopPropagation(); setYear((y) => y + 1); }} className="px-1.5 text-slate-500">›</span>
                       </span>
                     </button>
                   ))}
@@ -325,7 +319,7 @@ export default function EmployeeHistoryAll() {
 
         {searchQ.trim() && (
           <div className="px-4 pt-2" style={{ paddingBottom: 8 }}>
-            <p className="text-[10.5px] text-slate-400 font-semibold text-center">
+            <p className="text-[11px] text-slate-500 font-semibold text-center">
               {filtered.length} hasil untuk "{searchQ.trim()}"
             </p>
           </div>
@@ -376,7 +370,7 @@ export default function EmployeeHistoryAll() {
                 : `Tidak ada data ${filter === "Semua" ? "" : filter} di bulan ini`}
             </p>
             {searchQ.trim() && (
-              <p className="text-[11.5px] text-slate-400 mt-1">
+              <p className="text-[11.5px] text-slate-500 mt-1">
                 Coba kata kunci lain, mis. tanggal atau status.
               </p>
             )}
@@ -395,9 +389,9 @@ export default function EmployeeHistoryAll() {
                 >
                   <span className="flex items-center gap-3 min-w-0">
                     <span className="w-9 text-center leading-tight shrink-0 block">
-                      <span className="block text-[10px] text-slate-400 font-medium">{r.dayShort}</span>
+                      <span className="block text-[11px] text-slate-500 font-medium">{r.dayShort}</span>
                       <span className="block text-[16px] font-extrabold text-slate-800 my-0.5">{r.dateNum}</span>
-                      <span className="block text-[10px] text-slate-400 font-medium">{r.monthShort}</span>
+                      <span className="block text-[11px] text-slate-500 font-medium">{r.monthShort}</span>
                     </span>
 
                     <span className="w-px h-9 shrink-0 block" style={{ background: "#E2E8F0" }} />
@@ -408,7 +402,7 @@ export default function EmployeeHistoryAll() {
 
                     <span className="min-w-0 flex-1 block">
                       <span className="block text-[13.5px] font-bold text-slate-800 leading-tight truncate">{r.label}</span>
-                      <span className="block text-[11.5px] text-slate-400 font-medium mt-0.5 truncate">{r.time}</span>
+                      <span className="block text-[11.5px] text-slate-500 font-medium mt-0.5 truncate">{r.time}</span>
                     </span>
                   </span>
 
@@ -456,23 +450,23 @@ export default function EmployeeHistoryAll() {
 
               <div className="grid grid-cols-2 gap-2.5 my-4">
                 <div className="rounded-2xl p-3 border border-slate-100" style={{ background: "#FFFFFF" }}>
-                  <p className="text-[11px] text-slate-400 font-medium">Jam Masuk</p>
+                  <p className="text-[11px] text-slate-500 font-medium">Jam Masuk</p>
                   <p className="text-[15px] font-extrabold text-slate-800 mt-0.5">{detail.clockIn === "-" ? "—" : `${detail.clockIn} Wita`}</p>
                 </div>
                 <div className="rounded-2xl p-3 border border-slate-100" style={{ background: "#FFFFFF" }}>
-                  <p className="text-[11px] text-slate-400 font-medium">Jam Pulang</p>
+                  <p className="text-[11px] text-slate-500 font-medium">Jam Pulang</p>
                   <p className="text-[15px] font-extrabold text-slate-800 mt-0.5">{detail.clockOut === "-" ? "—" : `${detail.clockOut} Wita`}</p>
                 </div>
               </div>
 
               <div className="space-y-2.5 text-[12.5px]">
                 <div className="flex items-start justify-between gap-4 py-1.5 border-b border-slate-100">
-                  <span className="text-slate-400 font-medium shrink-0">Lokasi absen</span>
+                  <span className="text-slate-500 font-medium shrink-0">Lokasi absen</span>
                   <span className="text-slate-700 font-semibold text-right">{detail.location}</span>
                 </div>
                 {detail.shift && (
                   <div className="flex items-start justify-between gap-4 py-1.5">
-                    <span className="text-slate-400 font-medium shrink-0">Shift</span>
+                    <span className="text-slate-500 font-medium shrink-0">Shift</span>
                     <span className="text-slate-700 font-semibold text-right">{detail.shift}</span>
                   </div>
                 )}

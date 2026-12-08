@@ -17,5 +17,9 @@ export default defineConfig([
       globals: globals.browser,
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
+    // M1: console.log dilarang di produksi; warn/error tetap boleh dilacak.
+    rules: {
+      "no-console": ["error", { allow: ["warn", "error"] }],
+    },
   },
 ])

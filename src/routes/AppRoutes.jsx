@@ -3,37 +3,6 @@ import { lazy, Suspense } from "react";
 import WelcomePage from "../pages/auth/WelcomePage";
 import SignInPage from "../pages/auth/SignInPage";
 import ChangePasswordPage from "../pages/auth/ChangePasswordPage";
-import DashboardPage from "../pages/admin/DashboardPage";
-import EmployeesPage from "../pages/admin/EmployeesPage";
-import AttendancePage from "../pages/attendance/AttendancePage";
-import AttendanceHistoryPage from "../pages/admin/AttendanceHistoryPage";
-import SecurityAttendancePage from "../pages/admin/SecurityAttendancePage";
-import OvertimeManagementPage from "../pages/admin/OvertimeManagementPage";
-import OvertimeDashboard from "../pages/employee/overtime/OvertimeDashboard";
-import OvertimeFormPage from "../pages/employee/overtime/OvertimeFormPage";
-import OvertimeHistoryPage from "../pages/employee/overtime/OvertimeHistoryPage";
-import OvertimeDetailPage from "../pages/employee/overtime/OvertimeDetailPage";
-import OvertimeRulesPage from "../pages/employee/overtime/OvertimeRulesPage";
-import PengaturanPage from "../pages/admin/PengaturanPage";
-import EmployeeDashboard from "../pages/employee/EmployeeDashboard";
-import EmployeeNotificationsPage from "../pages/employee/EmployeeNotificationsPage";
-import EmployeeSchedule from "../pages/employee/EmployeeSchedule";
-import EmployeeProfile from "../pages/employee/EmployeeProfile";
-import EmployeeHistory from "../pages/employee/EmployeeHistory";
-import EmployeeHistoryAll from "../pages/employee/EmployeeHistoryAll";
-import EmployeeEditProfile from "../pages/employee/EmployeeEditProfile";
-// Halaman wajah memuat face-api.js (±660 KB). Di-lazy agar bobot itu TIDAK
-// ikut terunduh pegawai yang fitur wajahnya dimatikan.
-const FaceEnrollmentPage = lazy(() => import("../pages/employee/FaceEnrollmentPage"));
-import SchedulingPage from "../pages/admin/SchedulingPage";
-import LeaveManagementPage from "../pages/admin/LeaveManagementPage";
-import LeaveRequestPage from "../pages/employee/LeaveRequestPage";
-import SanggahanPage from "../pages/admin/SanggahanPage";
-import SanggahPage from "../pages/employee/SanggahPage";
-import AnnouncementsPage from "../pages/admin/AnnouncementsPage";
-import PayrollPage from "../pages/admin/PayrollPage";
-import EmployeeSalary from "../pages/employee/EmployeeSalary";
-import OrganizationsPage from "../pages/admin/OrganizationsPage";
 import UnauthorizedPage from "../pages/UnauthorizedPage";
 import BlockPage from "../pages/BlockPage";
 import NotFoundPage from "../pages/NotFoundPage";
@@ -42,9 +11,45 @@ import DiagnosaSesiPage from "../pages/DiagnosaSesiPage";
 import ProtectedRoute from "./ProtectedRoute";
 import PlatformGuard from "../lib/PlatformGuard";
 import AdminLayout from "../layouts/AdminLayout";
+import AppBootSkeleton from "../components/AppBootSkeleton";
 import { useAuth } from "../context/AuthContext";
 
-import KepalaUnitDashboard from "../pages/kepala_unit/MonitoringDashboardPage";
+// M7: halaman di-lazy per route group (admin / pegawai / kepala unit) agar
+// bundle awal tidak memuat ke-40 halaman sekaligus. Eager dipertahankan
+// untuk halaman boot & auth (Welcome, login, ubah password, halaman error,
+// diagnosa sesi) supaya alur masuk tidak menunggu chunk.
+// Halaman wajah memuat face-api.js (±660 KB). Di-lazy agar bobot itu TIDAK
+// ikut terunduh pegawai yang fitur wajahnya dimatikan.
+const DashboardPage = lazy(() => import("../pages/admin/DashboardPage"));
+const EmployeesPage = lazy(() => import("../pages/admin/EmployeesPage"));
+const AttendancePage = lazy(() => import("../pages/attendance/AttendancePage"));
+const AttendanceHistoryPage = lazy(() => import("../pages/admin/AttendanceHistoryPage"));
+const SecurityAttendancePage = lazy(() => import("../pages/admin/SecurityAttendancePage"));
+const OvertimeManagementPage = lazy(() => import("../pages/admin/OvertimeManagementPage"));
+const OvertimeDashboard = lazy(() => import("../pages/employee/overtime/OvertimeDashboard"));
+const OvertimeFormPage = lazy(() => import("../pages/employee/overtime/OvertimeFormPage"));
+const OvertimeHistoryPage = lazy(() => import("../pages/employee/overtime/OvertimeHistoryPage"));
+const OvertimeDetailPage = lazy(() => import("../pages/employee/overtime/OvertimeDetailPage"));
+const OvertimeRulesPage = lazy(() => import("../pages/employee/overtime/OvertimeRulesPage"));
+const PengaturanPage = lazy(() => import("../pages/admin/PengaturanPage"));
+const EmployeeDashboard = lazy(() => import("../pages/employee/EmployeeDashboard"));
+const EmployeeNotificationsPage = lazy(() => import("../pages/employee/EmployeeNotificationsPage"));
+const EmployeeSchedule = lazy(() => import("../pages/employee/EmployeeSchedule"));
+const EmployeeProfile = lazy(() => import("../pages/employee/EmployeeProfile"));
+const EmployeeHistory = lazy(() => import("../pages/employee/EmployeeHistory"));
+const EmployeeHistoryAll = lazy(() => import("../pages/employee/EmployeeHistoryAll"));
+const EmployeeEditProfile = lazy(() => import("../pages/employee/EmployeeEditProfile"));
+const FaceEnrollmentPage = lazy(() => import("../pages/employee/FaceEnrollmentPage"));
+const SchedulingPage = lazy(() => import("../pages/admin/SchedulingPage"));
+const LeaveManagementPage = lazy(() => import("../pages/admin/LeaveManagementPage"));
+const LeaveRequestPage = lazy(() => import("../pages/employee/LeaveRequestPage"));
+const SanggahanPage = lazy(() => import("../pages/admin/SanggahanPage"));
+const SanggahPage = lazy(() => import("../pages/employee/SanggahPage"));
+const AnnouncementsPage = lazy(() => import("../pages/admin/AnnouncementsPage"));
+const PayrollPage = lazy(() => import("../pages/admin/PayrollPage"));
+const EmployeeSalary = lazy(() => import("../pages/employee/EmployeeSalary"));
+const OrganizationsPage = lazy(() => import("../pages/admin/OrganizationsPage"));
+const KepalaUnitDashboard = lazy(() => import("../pages/kepala_unit/MonitoringDashboardPage"));
 
 function RoleBasedDashboard() {
   const { user } = useAuth();
@@ -56,6 +61,7 @@ function RoleBasedDashboard() {
 
 function AppRoutes() {
   return (
+    <Suspense fallback={<AppBootSkeleton />}>
     <Routes>
       {/* PUBLIC */}
       <Route path="/" element={<WelcomePage />} />
@@ -150,9 +156,7 @@ function AppRoutes() {
         <Route path="schedule" element={<EmployeeSchedule />} />
         <Route path="profile" element={<EmployeeProfile />} />
         <Route path="profile/edit" element={<EmployeeEditProfile />} />
-        <Route path="face-enrollment" element={
-          <Suspense fallback={null}><FaceEnrollmentPage /></Suspense>
-        } />
+        <Route path="face-enrollment" element={<FaceEnrollmentPage />} />
         <Route path="history" element={<EmployeeHistory />} />
         <Route path="history/all" element={<EmployeeHistoryAll />} />
         <Route path="leave" element={<LeaveRequestPage />} />
@@ -179,6 +183,7 @@ function AppRoutes() {
       <Route path="/dashboard" element={<Navigate to="/admin" replace />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
+    </Suspense>
   );
 }
 

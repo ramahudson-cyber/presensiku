@@ -1,15 +1,16 @@
 import React, { useState, useEffect } from 'react';
+import { toUserMessage } from "../../lib/userMessage";
 import { createPortal } from 'react-dom';
 import { supabase } from '../../lib/supabase'; // ✅ FIX: path yang benar
 import { MasterService } from '../../services/masterService';
+import { getEmployees, updateEmployee } from '../../services/employeeService';
 import { useAuth } from '../../context/AuthContext';
 import usePullToRefresh from "../../hooks/usePullToRefresh";
 import PullToRefreshIndicator from "../../components/PullToRefreshIndicator";
-import { getSetting } from '../../lib/settings';
 import { toast } from 'react-toastify';
 import {
   UserPlus, Pencil, Trash2, X, Search, Users, Mail,
-  Briefcase, User, IdCard,
+  Briefcase, User, IdCard, Copy, KeyRound,
 } from 'lucide-react';
 import ConfirmSheet from '../../components/ConfirmSheet';
 import Skeleton from '../../components/Skeleton';
@@ -22,6 +23,36 @@ const POSITIONS = [
   "Nutrisionis", "Sanitarian", "Promotor Kesehatan",
   "Kepala Puskesmas", "Kasubag TU",
 ];
+
+// Password awal acak per pegawai — ganti satu password awal yang sama
+// untuk semua pegawai. 16 karakter, dijamin campuran huruf besar/kecil,
+// angka, dan simbol (tanpa karakter ambigu 0/O/1/l/I agar mudah dibaca).
+const TEMP_PASSWORD_LENGTH = 16;
+const _PW_UPPER = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+const _PW_LOWER = 'abcdefghijkmnopqrstuvwxyz';
+const _PW_DIGIT = '23456789';
+const _PW_SYMBOL = '!@#$%&*';
+const _PW_ALL = _PW_UPPER + _PW_LOWER + _PW_DIGIT + _PW_SYMBOL;
+
+function generateTempPassword() {
+  const bytes = new Uint32Array(TEMP_PASSWORD_LENGTH);
+  crypto.getRandomValues(bytes);
+  const chars = [
+    _PW_UPPER[bytes[0] % _PW_UPPER.length],
+    _PW_LOWER[bytes[1] % _PW_LOWER.length],
+    _PW_DIGIT[bytes[2] % _PW_DIGIT.length],
+    _PW_SYMBOL[bytes[3] % _PW_SYMBOL.length],
+  ];
+  for (let i = 4; i < TEMP_PASSWORD_LENGTH; i++) {
+    chars.push(_PW_ALL[bytes[i] % _PW_ALL.length]);
+  }
+  // Acak urutan supaya 4 karakter wajib tidak selalu di depan.
+  for (let i = chars.length - 1; i > 0; i--) {
+    const j = bytes[i] % (i + 1);
+    [chars[i], chars[j]] = [chars[j], chars[i]];
+  }
+  return chars.join('');
+}
 
 // cardBase removed — use `design-card` directly in JSX
 
@@ -36,6 +67,9 @@ const EmployeesPage = () => {
   const [showForm, setShowForm] = useState(false);
   const [search, setSearch] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(null);
+  // Password awal pegawai yang baru dibuat — ditampilkan SEKALI ke admin
+  // (modal + tombol salin) lalu dibuang; tidak disimpan di state lain.
+  const [createdPassword, setCreatedPassword] = useState(null);
   const [masterData, setMasterData] = useState({ positions: [], roles: [], statuses: [] });
   // Admin instansi hanya boleh kelola pegawai & kepala_unit — super_admin
   // dan admin hanya bisa dibuat oleh super_admin.
@@ -72,19 +106,11 @@ const EmployeesPage = () => {
     await fetchMasterData();
     try {
       // Kolom eksplisit: daftar pegawai memuat seluruh profil org.
-      let query = supabase.from('profiles').select('id, username, full_name, email, role, employee_status, position, department, avatar_url, created_at');
-      if (user?.role !== 'super_admin') query = query.neq('role', 'super_admin');
-      const { data, error } = await query;
-      if (error) {
-        console.error('❌ Fetch error:', error);
-        toast.error('Gagal memuat data pegawai: ' + error.message);
-      } else {
-        console.log('✅ Employees fetched:', data);
-        setEmployees(data || []);
-      }
+      const data = await getEmployees({ excludeSuperAdmin: user?.role !== 'super_admin' });
+      setEmployees(data || []);
     } catch (err) {
-      console.error('❌ Error:', err);
-      toast.error('Gagal memuat data pegawai');
+      console.error('❌ Fetch error:', err);
+      toast.error(toUserMessage(err, "Gagal memuat data pegawai"));
     } finally {
       setLoading(false);
     }
@@ -153,19 +179,13 @@ const EmployeesPage = () => {
           setLoading(false);
           return;
         }
-        const { error } = await supabase
-          .from('profiles')
-          .update({
-            full_name: formData.full_name,
-            email: formData.email,
-            role: formData.role,
-            // Status opsional: kosong dikirim NULL (bukan string kosong)
-            employee_status: formData.employee_status || null,
-            position: formData.position,
-          })
-          .eq('id', formData.id);
-
-        if (error) throw error;
+        await updateEmployee(formData.id, {
+          full_name: formData.full_name,
+          email: formData.email,
+          role: formData.role,
+          employee_status: formData.employee_status,
+          position: formData.position,
+        });
         toast.success('Pegawai berhasil diperbarui');
       } else {
         // CREATE — admin instansi hanya boleh buat pegawai/kepala_unit
@@ -174,13 +194,15 @@ const EmployeesPage = () => {
           setLoading(false);
           return;
         }
-        const defaultPass = await getSetting('default_password', 'Puskesmas@123');
+        // Password awal acak per pegawai (bukan lagi satu password
+        // yang sama untuk semua pegawai).
+        const tempPassword = generateTempPassword();
         // CREATE via RPC
         const { data: rpcResult, error } = await supabase.rpc('create_employee_with_auth', {
           p_username: formData.username,
           p_full_name: formData.full_name,
           p_email: formData.email,
-          p_password: defaultPass,
+          p_password: tempPassword,
           p_role: formData.role,
           p_employee_status: formData.employee_status || null,
           p_department: null,
@@ -199,7 +221,7 @@ const EmployeesPage = () => {
 	              to: formData.email,
 	              username: formData.username,
 	              full_name: formData.full_name,
-	              password: defaultPass,
+	              password: tempPassword,
 	            }),
 	          });
 	          if (!resp.ok) {
@@ -210,6 +232,14 @@ const EmployeesPage = () => {
 	          console.warn('Email notif gagal:', emailErr);
 	          toast.warning(`Email gagal dikirim ke ${formData.email}: ${emailErr.message}. Pegawai tetap tersimpan.`);
 	        }
+        // Tampilkan password sekali ke admin — password_changed=false
+        // tetap diset RPC, jadi pegawai wajib menggantinya saat login pertama.
+        setCreatedPassword({
+          username: formData.username,
+          full_name: formData.full_name,
+          email: formData.email,
+          password: tempPassword,
+        });
         toast.success('Pegawai berhasil ditambahkan');
       }
 
@@ -217,7 +247,7 @@ const EmployeesPage = () => {
       fetchEmployees();
     } catch (err) {
       console.error('❌ Submit error:', err);
-      toast.error('Gagal: ' + err.message);
+      toast.error(toUserMessage(err, "Gagal"));
     } finally {
       setLoading(false);
     }
@@ -225,6 +255,16 @@ const EmployeesPage = () => {
 
   const handleInputChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const copyCreatedPassword = async () => {
+    if (!createdPassword) return;
+    try {
+      await navigator.clipboard.writeText(createdPassword.password);
+      toast.success('Password disalin');
+    } catch {
+      toast.error('Gagal menyalin — salin manual dari layar');
+    }
   };
 
   const filtered = employees.filter(emp =>
@@ -490,6 +530,64 @@ const EmployeesPage = () => {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      , document.body)}
+
+      {/* Modal password awal — tampil SEKALI setelah pegawai dibuat.
+          Password acak tidak disimpan di mana pun selain di sini dan
+          di email pegawai; menutup modal membuangnya. */}
+      {createdPassword && createPortal(
+        <div
+          className="fixed inset-0 z-[9999] flex items-end md:items-center justify-center p-0 md:p-4 animate-fade-in"
+          onClick={() => setCreatedPassword(null)}
+        >
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+          <div
+            role="dialog" aria-modal="true" aria-label="Password awal pegawai baru"
+            onClick={(e) => e.stopPropagation()}
+            data-no-ptr
+            className="relative z-10 w-full max-w-md max-h-[92vh] overflow-y-auto rounded-t-[28px] md:rounded-3xl mt-auto md:mt-0 animate-slide-up md:animate-fade-in p-5 md:p-6"
+            style={{ background: '#F4F2FB', border: '1px solid rgba(31,41,55,0.08)', boxShadow: '0 2px 4px rgba(0,0,0,0.04)' }}
+          >
+            <div className="flex items-center gap-2.5 mb-3">
+              <div className="w-1 h-4 rounded-full" style={{ background: 'linear-gradient(180deg, #2F8BF8, #3B82F6)' }} />
+              <span className="text-sm font-bold" style={{ color: '#0F172A' }}>
+                Pegawai Berhasil Ditambahkan
+              </span>
+            </div>
+            <p className="text-[13px] mb-1" style={{ color: '#475569' }}>
+              {createdPassword.full_name} (@{createdPassword.username}) — {createdPassword.email}
+            </p>
+            <p className="text-[13px] font-semibold mb-3" style={{ color: '#B45309' }}>
+              Simpan password awal ini — hanya ditampilkan sekali. Pegawai wajib
+              menggantinya saat login pertama.
+            </p>
+            <div className="flex items-center gap-2 rounded-xl px-3.5 py-3 mb-4"
+              style={{ background: '#FAFAFC', border: '1px solid rgba(31,41,55,0.08)' }}
+            >
+              <KeyRound size={16} className="shrink-0" style={{ color: '#94A3B8' }} />
+              <span className="flex-1 font-mono text-[15px] font-bold break-all select-all" style={{ color: '#0F172A' }}>
+                {createdPassword.password}
+              </span>
+            </div>
+            <div className="flex gap-3">
+              <button
+                type="button" onClick={copyCreatedPassword}
+                className="flex-1 py-3 rounded-full text-sm font-bold text-white transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+                style={{ background: 'linear-gradient(135deg, #2F8BF8, #1F74E0)', boxShadow: '0 1px 2px rgba(47,139,248,0.12)' }}
+              >
+                <Copy size={16} />
+                Salin Password
+              </button>
+              <button
+                type="button" onClick={() => setCreatedPassword(null)}
+                className="flex-1 py-3 rounded-full text-sm font-semibold transition-all"
+                style={{ background: '#FFFFFF', border: '1px solid rgba(31,41,55,0.12)', color: '#475569' }}
+              >
+                Tutup
+              </button>
+            </div>
           </div>
         </div>
       , document.body)}

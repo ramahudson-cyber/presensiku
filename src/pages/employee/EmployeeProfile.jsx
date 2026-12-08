@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "../../lib/supabase";
-import { getCurrentVersion } from "../../services/updateService";
+import { getMySchedules, getShiftScheduleByCode } from "../../services/attendanceService";
+import { isFaceEnrolled } from "../../services/faceService";
 import { getSetting } from "../../lib/settings";
 import { toast } from "react-toastify";
+import { toUserMessage } from "../../lib/userMessage";
 import { Camera } from "lucide-react";
 import BottomSheet from "../../components/BottomSheet";
 import {
@@ -171,12 +173,7 @@ export default function EmployeeProfile() {
       if (cancelled) return;
       setFaceEnabled(on);
       if (!on) return;
-      const { data } = await supabase
-        .from("face_enrollments")
-        .select("user_id")
-        .eq("user_id", user.id)
-        .maybeSingle();
-      if (!cancelled) setFaceEnrolled(!!data);
+      if (!cancelled) setFaceEnrolled(await isFaceEnrolled(user.id));
     })();
     return () => { cancelled = true; };
   }, [user?.id]);
@@ -193,20 +190,9 @@ export default function EmployeeProfile() {
     const kick = setTimeout(async () => {
       try {
         const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Makassar" }).format(new Date());
-        const { data: sched } = await supabase
-          .from("employee_schedules")
-          .select("shift_code")
-          .eq("user_id", user.id)
-          .eq("date", today)
-          .maybeSingle();
+        const sched = (await getMySchedules(user.id, today, today))[0];
         if (!sched?.shift_code) return;
-        const { data: defs } = await supabase
-          .from("shift_schedules")
-          .select("shift_code, start_time, end_time")
-          .eq("shift_code", sched.shift_code)
-          .order("start_time")
-          .limit(1);
-        const def = defs?.[0];
+        const def = await getShiftScheduleByCode(sched.shift_code);
         setTodayShift(def ? { code: sched.shift_code, start: String(def.start_time).slice(0, 5), end: String(def.end_time).slice(0, 5) } : { code: sched.shift_code });
       } catch { /* shift opsional di header */ }
     }, 0);
@@ -224,7 +210,7 @@ export default function EmployeeProfile() {
       navigate('/login', { replace: true });
     } catch (err) {
       setLoggingOut(false);
-      toast.error("Gagal keluar: " + (err?.message || "periksa koneksi"));
+      toast.error(toUserMessage(err, "Gagal keluar"));
     }
   };
 

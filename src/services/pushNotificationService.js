@@ -189,7 +189,6 @@ export async function scheduleShiftReminders(serverNow, employeeSchedule, shiftD
             ],
           });
           localStorage.setItem(schedKey, "1");
-          console.log("✅ Notifikasi absen masuk dijadwalkan:", targetDate.toLocaleTimeString());
         }
       } catch (e) {
         console.warn("⚠️ Gagal schedule reminder masuk:", e);
@@ -227,7 +226,6 @@ export async function scheduleShiftReminders(serverNow, employeeSchedule, shiftD
             ],
           });
           localStorage.setItem(schedKey, "1");
-          console.log("✅ Notifikasi absen pulang dijadwalkan:", targetDate.toLocaleTimeString());
         }
       } catch (e) {
         console.warn("⚠️ Gagal schedule reminder pulang:", e);
@@ -267,7 +265,6 @@ export async function cancelShiftReminders() {
     Object.keys(localStorage).forEach((k) => {
       if (k.startsWith("scheduled_notif_")) localStorage.removeItem(k);
     });
-    console.log("✅ Semua notifikasi shift dibatalkan");
   } catch (e) {
     console.warn("⚠️ Gagal batalkan notifikasi:", e);
   }
@@ -292,7 +289,6 @@ export async function registerPushNotifications(userId) {
           { user_id: userId, token: value, platform: "android" },
           { onConflict: "user_id,token" }
         );
-        console.log("✅ FCM token terdaftar");
       } catch (e) {
         console.warn("⚠️ Gagal simpan FCM token:", e);
       }
@@ -371,7 +367,6 @@ export async function sendPushForAnnouncement(announcementId) {
       console.warn("⚠️ Kirim push gagal:", error);
       return false;
     }
-    console.log("✅ Push pengumuman terkirim:", data);
     return true;
   } catch (e) {
     console.warn("⚠️ Kirim push error:", e);
@@ -464,7 +459,6 @@ export async function registerWebPush(userId) {
       { user_id: userId, token, platform: "web" },
       { onConflict: "user_id,token" }
     );
-    console.log("✅ Web push token terdaftar");
     return true;
   } catch (e) {
     console.warn("⚠️ Registrasi web push gagal:", e);

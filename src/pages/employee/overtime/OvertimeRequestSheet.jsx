@@ -3,6 +3,7 @@
 // aturan yang sama dengan halaman /employee/overtime/request.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
+import { toUserMessage } from "../../../lib/userMessage";
 import { useAuth } from "../../../context/AuthContext";
 import { createOvertimeRequest, getOvertimeConfig, uploadOvertimeEvidence } from "../../../services/overtimeService";
 import { OT, Icon, durationLabel } from "./overtimeUi";
@@ -119,7 +120,7 @@ export default function OvertimeRequestSheet({ open, onClose, onSubmitted }) {
       toast.success("Pengajuan lembur terkirim, menunggu persetujuan atasan");
       setSuccess(true);
     } catch (err) {
-      toast.error(err.message || "Gagal mengirim pengajuan");
+      toast.error(toUserMessage(err, "Gagal mengirim pengajuan"));
     } finally {
       setSaving(false);
     }

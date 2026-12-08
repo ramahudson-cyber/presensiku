@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { LogOut } from "lucide-react";
 import { toast } from "react-toastify";
+import { toUserMessage } from "../lib/userMessage";
 import { useAuth } from "../context/AuthContext";
 import { signOut } from "../services/authService";
 import BottomSheet from "./BottomSheet";
@@ -35,7 +36,7 @@ export default function ProfileSheet({ open, onClose }) {
       navigate("/login", { replace: true });
     } catch (err) {
       setLoggingOut(false);
-      toast.error("Gagal keluar: " + (err?.message || "periksa koneksi"));
+      toast.error(toUserMessage(err, "Gagal keluar"));
     }
   };
 

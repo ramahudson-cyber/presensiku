@@ -1,5 +1,6 @@
 // src/services/attendanceservice.js
 import { supabase } from "../lib/supabase";
+import { runSupabaseRequest } from "../lib/supabaseRequest";
 
 // ✅ Fallback default (dipakai kalau gagal fetch dari DB)
 const DEFAULT_PUSKESMAS_LOCATION = {
@@ -139,8 +140,9 @@ export async function getTodayAttendance(userId) {
  * Clock In — otomatis hitung terlambat dari shift schedule
  */
 export async function clockIn(userId, location) {
-  // Ambil server time WITA
-  const { data: serverNow, error: timeErr } = await supabase.rpc("get_server_time");
+  // Ambil server time WITA (timeout + retry 1x bila jaringan gagal)
+  const { data: serverNow, error: timeErr } = await runSupabaseRequest((signal) =>
+    supabase.rpc("get_server_time").abortSignal(signal));
   if (timeErr) throw timeErr;
   const now = new Date(serverNow);
   const witaMs = now.getTime() + (8 * 60 * 60 * 1000);
@@ -207,7 +209,7 @@ export async function clockIn(userId, location) {
 	    attendanceStatus = isLate ? "terlambat" : "hadir";
 	  }
 
-	  const { data, error } = await supabase
+	  let { data, error } = await runSupabaseRequest((signal) => supabase
     .from("attendance")
     .insert({
       user_id: userId,
@@ -223,7 +225,23 @@ export async function clockIn(userId, location) {
       schedule_match: !!schedule,
     })
     .select()
-    .single();
+    .single()
+    .abortSignal(signal));
+
+  // Bila insert pertama ternyata berhasil tapi responsnya hilang, retry
+  // menabrak UNIQUE(user_id, date) — baris sudah tercatat, anggap sukses.
+  if (error?.code === "23505") {
+    const { data: existing, error: fetchErr } = await supabase
+      .from("attendance")
+      .select()
+      .eq("user_id", userId)
+      .eq("date", today)
+      .single();
+    if (!fetchErr && existing) {
+      data = existing;
+      error = null;
+    }
+  }
 
   if (error) throw error;
 
@@ -244,7 +262,7 @@ export async function clockIn(userId, location) {
 export async function clockOut(userId, location) {
   const today = new Date().toISOString().split("T")[0];
 
-  const { data, error } = await supabase
+  const { data, error } = await runSupabaseRequest((signal) => supabase
     .from("attendance")
     .update({
       location_out: location,
@@ -253,7 +271,8 @@ export async function clockOut(userId, location) {
     .eq("user_id", userId)
     .eq("date", today)
     .select()
-    .single();
+    .single()
+    .abortSignal(signal));
 
   if (error) throw error;
 
@@ -288,6 +307,215 @@ export async function getAttendanceHistory(userId, limit = 30, dateFrom, dateTo)
   }
 
   const { data, error } = await query;
+  if (error) throw error;
+  return data || [];
+}
+
+/**
+ * Jam server sebagai Date (fallback jam perangkat bila RPC mengembalikan null).
+ * Sama dengan pola `new Date(data || Date.now())` yang dipakai halaman.
+ */
+export async function getServerTime() {
+  const { data, error } = await supabase.rpc("get_server_time");
+  if (error) throw error;
+  return new Date(data || Date.now());
+}
+
+/** Status hari ini dari RPC get_today_status (absen hari ini + jadwal + baris kemarin). */
+export async function getTodayStatus(userId) {
+  const { data, error } = await supabase.rpc("get_today_status", { p_user: userId });
+  if (error) throw error;
+  return data || {};
+}
+
+/** Jadwal shift satu pegawai pada rentang tanggal (date, shift_code). */
+export async function getMySchedules(userId, dateFrom, dateTo) {
+  const { data, error } = await supabase
+    .from("employee_schedules")
+    .select("date, shift_code")
+    .eq("user_id", userId)
+    .gte("date", dateFrom)
+    .lte("date", dateTo);
+  if (error) throw error;
+  return data || [];
+}
+
+/** Jadwal shift semua pegawai pada rentang tanggal (user_id, date, shift_code). */
+export async function getSchedulesInRange(dateFrom, dateTo) {
+  const { data, error } = await supabase
+    .from("employee_schedules")
+    .select("user_id, date, shift_code")
+    .gte("date", dateFrom)
+    .lte("date", dateTo);
+  if (error) throw error;
+  return data || [];
+}
+
+/** Semua aturan shift (dipakai riwayat, dashboard, pantauan hari ini). */
+export async function getShiftSchedules() {
+  const { data, error } = await supabase
+    .from("shift_schedules")
+    .select("shift_code, day_of_week, start_time, end_time, crosses_midnight, is_working_day");
+  if (error) throw error;
+  return data || [];
+}
+
+/** Master shift instansi (code, name, is_active), urut kode. */
+export async function getShiftsMaster() {
+  const { data, error } = await supabase
+    .from("shifts")
+    .select("code, name, is_active")
+    .order("code");
+  if (error) throw error;
+  return data || [];
+}
+
+/** Absensi satu pegawai pada rentang tanggal (kolom ringkas untuk statistik bulan). */
+export async function getMonthAttendance(userId, dateFrom, dateTo) {
+  const { data, error } = await supabase
+    .from("attendance")
+    .select("date, attendance_status, shift_code")
+    .eq("user_id", userId)
+    .gte("date", dateFrom)
+    .lte("date", dateTo);
+  if (error) throw error;
+  return data || [];
+}
+
+/** Satu halaman absensi semua pegawai pada rentang tanggal, join profil.
+ * Status "sanggah" adalah turunan dari notes (bukan kolom) sehingga tidak
+ * bisa difilter di server — pemanggil menyaringnya sendiri dari halaman. */
+export async function getAttendancePage({ dateFrom, dateTo, page = 1, pageSize = 50, status = "" }) {
+  const from = Math.max(0, (page - 1) * pageSize);
+  let query = supabase
+    .from("attendance")
+    .select("id, user_id, date, attendance_status, is_late, late_minutes, clock_in_time, clock_out_time, notes, shift_code, location_in, offline_recorded, synced_at, profiles(full_name, position, avatar_url)", { count: "exact" })
+    .gte("date", dateFrom)
+    .lte("date", dateTo)
+    .order("date", { ascending: false })
+    .order("clock_in_time", { ascending: false })
+    .range(from, from + pageSize - 1);
+  if (status && status !== "sanggah") query = query.eq("attendance_status", status);
+  const { data, count, error } = await query;
+  if (error) throw error;
+  return { rows: data || [], total: count ?? 0 };
+}
+
+/** Absensi semua pegawai pada rentang tanggal, join profil (riwayat admin).
+ * Diambil per halaman 500 lewat getAttendancePage — tanpa cap 1000 diam-diam.
+ * Full fetch dipertahankan karena halaman menggabungkan baris alpha turunan
+ * dari jadwal (urut gabungan tidak bisa dipaginasi server-side begitu saja). */
+export async function getAttendanceRange(dateFrom, dateTo) {
+  const all = [];
+  let page = 1;
+  let total = Infinity;
+  while (all.length < total) {
+    const { rows, total: t } = await getAttendancePage({ dateFrom, dateTo, page, pageSize: 500 });
+    total = t;
+    all.push(...rows);
+    if (rows.length === 0) break;
+    page += 1;
+  }
+  return all;
+}
+
+/** Absensi hari ini semua pegawai, join profil (panel pantauan hari ini). */
+export async function getTodayAttendanceDetailed(date) {
+  const { data, error } = await supabase
+    .from("attendance")
+    .select("user_id, attendance_status, clock_in_time, clock_out_time, notes, location_in, face_verified, face_distance, face_fail_reason, profiles(full_name, position, avatar_url)")
+    .eq("date", date);
+  if (error) throw error;
+  return data || [];
+}
+
+/** Daftar anggota (id, nama, jabatan, avatar) — untuk nama baris turunan. */
+export async function getProfilesBasic() {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("id, full_name, position, avatar_url");
+  if (error) throw error;
+  return data || [];
+}
+
+/** Absensi semua pegawai pada tanggal-tanggal tertentu (status ringkas). */
+export async function getAttendanceForDates(dates) {
+  const { data, error } = await supabase
+    .from("attendance")
+    .select("user_id, attendance_status, date")
+    .in("date", dates);
+  if (error) throw error;
+  return data || [];
+}
+
+/** Jumlah anggota (count exact). */
+export async function getProfilesCount() {
+  const { count, error } = await supabase
+    .from("profiles")
+    .select("id", { count: "exact" });
+  if (error) throw error;
+  return count || 0;
+}
+
+/** Absensi terbaru hari ini (limit N, join profil) — tabel "terbaru" kepala unit. */
+export async function getTodayAttendanceRecent(date, limit = 8) {
+  const { data, error } = await supabase
+    .from("attendance")
+    .select("*, profiles(full_name, position)")
+    .eq("date", date)
+    .order("clock_in_time", { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return data || [];
+}
+
+/**
+ * Detail shift pribadi pada satu tanggal: kode + nama + jam.
+ * Null bila tidak ada jadwal hari itu.
+ */
+export async function getMyShiftDetail(userId, date, dayOfWeek) {
+  const { data: sched, error } = await supabase
+    .from("employee_schedules")
+    .select("shift_code")
+    .eq("user_id", userId)
+    .eq("date", date)
+    .maybeSingle();
+  if (error) throw error;
+  if (!sched) return null;
+  const [{ data: shiftInfo }, { data: scheduleDetail }] = await Promise.all([
+    supabase.from("shifts").select("name").eq("code", sched.shift_code).single(),
+    supabase.from("shift_schedules")
+      .select("start_time, end_time, latest_check_in, is_working_day")
+      .eq("shift_code", sched.shift_code)
+      .eq("day_of_week", dayOfWeek)
+      .single(),
+  ]);
+  return {
+    code: sched.shift_code,
+    name: shiftInfo?.name || sched.shift_code,
+    ...scheduleDetail,
+  };
+}
+
+/** Aturan shift satu kode, baris paling awal (start_time) — untuk header profil. */
+export async function getShiftScheduleByCode(shiftCode) {
+  const { data, error } = await supabase
+    .from("shift_schedules")
+    .select("shift_code, start_time, end_time")
+    .eq("shift_code", shiftCode)
+    .order("start_time")
+    .limit(1);
+  if (error) throw error;
+  return data?.[0] || null;
+}
+
+/** Jumlah kehadiran per tanggal (hadir/terlambat) untuk grafik 7 hari. */
+export async function getWeeklyAttendance(dates) {
+  const { data, error } = await supabase
+    .from("attendance")
+    .select("date")
+    .in("date", dates)
+    .in("attendance_status", ["hadir", "terlambat"]);
   if (error) throw error;
   return data || [];
 }

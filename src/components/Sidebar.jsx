@@ -2,7 +2,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { supabase } from "../lib/supabase";
 import { getCurrentVersion } from "../services/updateService";
-import { getSetting } from "../lib/settings";
+import { getUnreadAnnouncementCount } from "../services/announcementService";
 import {
   LayoutDashboard, Users, CalendarCheck, CalendarDays,
   FileText, Megaphone, Settings,
@@ -93,17 +93,8 @@ export default function Sidebar({ menuOpen = false, setMenuOpen = () => {} }) {
     let cancelled = false;
     const fetchUnread = async () => {
       try {
-        const iso = new Date().toISOString();
-        const { count: annCount } = await supabase
-          .from("announcements")
-          .select("*", { count: "exact", head: true })
-          .eq("is_active", true)
-          .or(`expires_at.is.null,expires_at.gte.${iso}`);
-        const { count: ackCount } = await supabase
-          .from("announcement_acks")
-          .select("*", { count: "exact", head: true })
-          .eq("user_id", user.id);
-        if (!cancelled) setUnreadCount(Math.max(0, (annCount || 0) - (ackCount || 0)));
+        const unread = await getUnreadAnnouncementCount(user.id);
+        if (!cancelled) setUnreadCount(unread);
       } catch { /* silent */ }
     };
     fetchUnread();

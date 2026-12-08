@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { isIOSStandalone, registerWebPush } from "../services/pushNotificationService";
 import { toast } from "react-toastify";
+import { toUserMessage } from "../lib/userMessage";
 import { Bell, X, Info, Loader2 } from "lucide-react";
 
 const DISMISS_KEY = "notif_banner_dismissed";
@@ -37,7 +38,7 @@ export default function NotificationPermissionBanner() {
       else if (typeof Notification !== "undefined" && Notification.permission === "denied")
         toast.warning("Izin diblokir — aktifkan via Settings → Safari/e-Hadir → Notifikasi");
     } catch (err) {
-      toast.error(err.message || "Gagal mengaktifkan notifikasi");
+      toast.error(toUserMessage(err, "Gagal mengaktifkan notifikasi"));
     } finally {
       setBusy(false);
     }

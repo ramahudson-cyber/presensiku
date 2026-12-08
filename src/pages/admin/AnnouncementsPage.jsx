@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
-import { supabase } from "../../lib/supabase";
+import { getAllAnnouncements, createAnnouncement, updateAnnouncement, deleteAnnouncement } from "../../services/announcementService";
 import { toast } from "react-toastify";
+import { toUserMessage } from "../../lib/userMessage";
 import Swal from "sweetalert2";
 import BottomSheet from "../../components/BottomSheet";
 import { sendPushForAnnouncement } from "../../services/pushNotificationService";
@@ -43,14 +44,9 @@ export default function AnnouncementsPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase
-        .from("announcements")
-        .select("id, title, content, priority, is_active, expires_at, published_at, created_at")
-        .order("created_at", { ascending: false });
-      if (error) throw error;
-      setItems(data || []);
+      setItems(await getAllAnnouncements());
     } catch (err) {
-      toast.error(err.message);
+      toast.error(toUserMessage(err));
     } finally {
       setLoading(false);
     }
@@ -93,14 +89,12 @@ export default function AnnouncementsPage() {
         is_active: form.is_active,
         expires_at: form.expires_at ? new Date(form.expires_at + "T23:59:59+08:00").toISOString() : null,
       };
-      let error;
       let inserted = null;
       if (editingId) {
-        ({ error } = await supabase.from("announcements").update(payload).eq("id", editingId));
+        await updateAnnouncement(editingId, payload);
       } else {
-        ({ data: inserted, error } = await supabase.from("announcements").insert(payload).select("id").single());
+        inserted = await createAnnouncement(payload);
       }
-      if (error) throw error;
       toast.success(editingId ? "Pengumuman diperbarui" : "Pengumuman dipublikasikan");
       if (!editingId && inserted?.id && payload.is_active) {
         sendPushForAnnouncement(inserted.id);
@@ -108,7 +102,7 @@ export default function AnnouncementsPage() {
       setShowForm(false);
       await load();
     } catch (err) {
-      toast.error(err.message);
+      toast.error(toUserMessage(err));
     } finally {
       setSaving(false);
     }
@@ -116,14 +110,10 @@ export default function AnnouncementsPage() {
 
   const toggleActive = async (item) => {
     try {
-      const { error } = await supabase
-        .from("announcements")
-        .update({ is_active: !item.is_active })
-        .eq("id", item.id);
-      if (error) throw error;
+      await updateAnnouncement(item.id, { is_active: !item.is_active });
       load();
     } catch (err) {
-      toast.error(err.message);
+      toast.error(toUserMessage(err));
     }
   };
 
@@ -141,12 +131,11 @@ export default function AnnouncementsPage() {
     if (!result.isConfirmed) return;
     setDeletingId(item.id);
     try {
-      const { error } = await supabase.from("announcements").delete().eq("id", item.id);
-      if (error) throw error;
+      await deleteAnnouncement(item.id);
       toast.success("Pengumuman dihapus");
       load();
     } catch (err) {
-      toast.error(err.message);
+      toast.error(toUserMessage(err));
     } finally {
       setDeletingId(null);
     }

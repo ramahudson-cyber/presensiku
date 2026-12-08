@@ -6,6 +6,7 @@ import usePullToRefresh from "../../hooks/usePullToRefresh";
 import PullToRefreshIndicator from "../../components/PullToRefreshIndicator";
 import { useAuth } from "../../context/AuthContext";
 import { toast } from "react-toastify";
+import { toUserMessage } from "../../lib/userMessage";
 import {
   MapPin, Clock, Users, Save, RefreshCw,
   Plus, Pencil, Trash2, Search, Key, Shield,
@@ -259,7 +260,7 @@ function TabProfilPuskesmas() {
       fetchLocations();
     } catch (err) {
       console.error("❌ Submit error:", err);
-      toast.error("Gagal: " + err.message);
+      toast.error(toUserMessage(err, "Gagal menyimpan lokasi"));
     } finally {
       setSaving(false);
     }
@@ -295,7 +296,7 @@ function TabProfilPuskesmas() {
 
       fetchLocations();
     } catch (err) {
-      toast.error("Gagal menghapus: " + err.message);
+      toast.error(toUserMessage(err, "Gagal menghapus"));
     }
   };
 
@@ -318,7 +319,7 @@ function TabProfilPuskesmas() {
 
       fetchLocations();
     } catch (err) {
-      toast.error("Gagal: " + err.message);
+      toast.error(toUserMessage(err, "Gagal menyimpan lokasi"));
     }
   };
 
@@ -341,7 +342,7 @@ function TabProfilPuskesmas() {
 
       fetchLocations();
     } catch (err) {
-      toast.error("Gagal: " + err.message);
+      toast.error(toUserMessage(err, "Gagal menyimpan lokasi"));
     }
   };
 
@@ -726,7 +727,7 @@ function TabManajemenUser() {
       });
       if (auditError) console.warn("Audit reset password gagal:", auditError);
     } catch (err) {
-      toast.error("Gagal reset: " + err.message);
+      toast.error(toUserMessage(err, "Gagal reset"));
     } finally {
       setResettingId(null);
     }
@@ -762,7 +763,7 @@ function TabManajemenUser() {
       fetchUserDevices(user.id);
     } catch (err) {
       console.error("❌ Reset device:", err);
-      toast.error("Gagal reset device: " + err.message);
+      toast.error(toUserMessage(err, "Gagal reset device"));
     } finally {
       setResettingDeviceId(null);
     }
@@ -1142,7 +1143,7 @@ function TabApprovalDevice() {
       toast.success(`✅ Device ${userName} berhasil di-approve`);
       fetchRequests();
     } catch (err) {
-      toast.error("Gagal approve: " + err.message);
+      toast.error(toUserMessage(err, "Gagal approve"));
     } finally {
       setProcessingId(null);
     }
@@ -1161,7 +1162,7 @@ function TabApprovalDevice() {
       setShowRejectModal(null);
       fetchRequests();
     } catch (err) {
-      toast.error("Gagal reject: " + err.message);
+      toast.error(toUserMessage(err, "Gagal reject"));
     } finally {
       setProcessingId(null);
     }
@@ -1526,7 +1527,7 @@ function TabModul() {
       await saveOvertimeConfig({ rate_per_hour: rate, min_minutes: minMin, max_hours_per_day: maxH });
       toast.success("Pengaturan lembur tersimpan — berlaku untuk pengajuan berikutnya");
     } catch (err) {
-      toast.error("Gagal menyimpan: " + (err.message || ""));
+      toast.error(toUserMessage(err, "Gagal menyimpan"));
     } finally {
       setOtSaving(false);
     }
@@ -1548,7 +1549,7 @@ function TabModul() {
     } catch (err) {
       console.error(err);
       setPayrollOn(!next);
-      toast.error("Gagal mengubah modul: " + (err.message || ""));
+      toast.error(toUserMessage(err, "Gagal mengubah modul"));
     } finally {
       setSaving(false);
     }
@@ -1569,7 +1570,7 @@ function TabModul() {
     } catch (err) {
       console.error(err);
       setFaceOn(!next);
-      toast.error("Gagal mengubah verifikasi wajah: " + (err.message || ""));
+      toast.error(toUserMessage(err, "Gagal mengubah verifikasi wajah"));
     } finally {
       setSaving(false);
     }

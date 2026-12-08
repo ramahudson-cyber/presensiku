@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
-import { supabase } from "../../lib/supabase";
+import { getServerTime, getTodayStatus, getMonthAttendance, getMySchedules, getShiftSchedules, getShiftsMaster } from "../../services/attendanceService";
+import { getActiveAnnouncements, getAnnouncementAcks, getUnreadAnnouncementCount } from "../../services/announcementService";
 import { useAuth } from "../../context/AuthContext";
 import { toast } from "react-toastify";
+import { toUserMessage } from "../../lib/userMessage";
 import { History, Sun, Sunset, ArrowRight, Bell, ChevronRight, LogOut, ClipboardList, User, Wallet, MessageSquareWarning, Clock } from "lucide-react";
 import { signOut } from "../../services/authService";
 import { getShiftDefinition, getWitaDateKey, isShiftEnded, getEarlyLeaveInfo, formatDuration } from "../../lib/shiftTime";
@@ -41,7 +43,7 @@ export default function EmployeeDashboard() {
       navigate("/login", { replace: true });
     } catch (err) {
       setLoggingOut(false);
-      toast.error("Gagal keluar: " + (err?.message || "periksa koneksi"));
+      toast.error(toUserMessage(err, "Gagal keluar"));
     }
   };
   const [todayAttendance, setTodayAttendance] = useState(null);
@@ -108,17 +110,8 @@ export default function EmployeeDashboard() {
     let cancelled = false;
     const fetchUnread = async () => {
       try {
-        const iso = new Date().toISOString();
-        const { count: annCount } = await supabase
-          .from("announcements")
-          .select("*", { count: "exact", head: true })
-          .eq("is_active", true)
-          .or(`expires_at.is.null,expires_at.gte.${iso}`);
-        const { count: ackCount } = await supabase
-          .from("announcement_acks")
-          .select("*", { count: "exact", head: true })
-          .eq("user_id", user.id);
-        if (!cancelled) setUnreadNotif(Math.max(0, (annCount || 0) - (ackCount || 0)));
+        const unread = await getUnreadAnnouncementCount(user.id);
+        if (!cancelled) setUnreadNotif(unread);
       } catch { /* silent */ }
     };
     fetchUnread();
@@ -164,8 +157,7 @@ export default function EmployeeDashboard() {
 
   const fetchData = async () => {
     try {
-      const { data: serverTimeData } = await supabase.rpc('get_server_time');
-      const serverNow = new Date(serverTimeData || Date.now());
+      const serverNow = await getServerTime();
       const today = getWitaDateKey(serverNow);
       const todayParts = today.split('-').map(Number);
       const year = todayParts[0];
@@ -178,35 +170,31 @@ export default function EmployeeDashboard() {
       // PENTING: urutan nama WAJIB sama dengan urutan query di bawah.
       // (Dulu tidak sejajar — shiftsMasterRes menunjuk ke hasil shift_schedules,
       // sehingga peta nama shift kosong dan badge menampilkan kode mentah "MLM".)
-      const [statusRes, monthAttRes, annRes, ackRes, schedRes, shiftSchedulesRes, shiftsMasterRes] = await withTimeout(Promise.all([
+      const [todayStatus, monthAtt, anns, acks, scheds, shiftDefs, shiftsMaster] = await withTimeout(Promise.all([
         // Satu RPC ringkas (~322 B) menggantikan 4 query terpisah: absensi hari
         // ini, jadwal shift hari ini, dan baris kemarin yang masih terbuka
         // (shift malam). Memangkas egress beranda — halaman paling sering dibuka.
-        supabase.rpc("get_today_status", { p_user: user.id }),
-        supabase.from("attendance").select("date, attendance_status, shift_code").eq("user_id", user.id).gte("date", monthStartStr).lte("date", today),
-        supabase.from("announcements").select("id, title, content, priority, created_at, published_at, expires_at").eq("is_active", true)
-          .or(`expires_at.is.null,expires_at.gte.${new Date().toISOString()}`)
-          .order("created_at", { ascending: false }).limit(3),
-        supabase.from("announcement_acks").select("announcement_id").eq("user_id", user.id),
-        supabase.from("employee_schedules").select("date, shift_code").eq("user_id", user.id).gte("date", monthStartStr).lte("date", monthEndStr),
-        supabase.from("shift_schedules").select("shift_code, day_of_week, start_time, end_time, crosses_midnight, is_working_day"),
-        supabase.from("shifts").select("code, name"),
+        getTodayStatus(user.id),
+        getMonthAttendance(user.id, monthStartStr, today),
+        getActiveAnnouncements(3),
+        getAnnouncementAcks(user.id),
+        getMySchedules(user.id, monthStartStr, monthEndStr),
+        getShiftSchedules(),
+        getShiftsMaster(),
       ]), 20000, "fetchAll");
-      const shiftNameMap = Object.fromEntries((shiftsMasterRes.data || []).map(s => [s.code, s.name]));
-      const shiftDefinitions = shiftSchedulesRes.data || [];
+      const shiftNameMap = Object.fromEntries((shiftsMaster || []).map(s => [s.code, s.name]));
+      const shiftDefinitions = shiftDefs;
       setShiftDefinitions(shiftDefinitions);
 
-      if (serverTimeData) setServerTime(serverNow);
+      setServerTime(serverNow);
 
       // Status hari ini dari RPC: absensi hari ini + jadwal shift + baris
       // kemarin yang masih menunggu absen pulang (shift malam lintas malam).
-      const todayStatus = statusRes.data || {};
       const yesterdayKey = getWitaDateKey(new Date(serverNow.getTime() - 86400000));
       let att = todayStatus.today || todayStatus.yesterday || null;
       const shiftRes = { data: todayStatus.schedule?.shift_code ? { shift_code: todayStatus.schedule.shift_code } : null };
       {
-        const { data: ySched } = await supabase.from("employee_schedules")
-          .select("shift_code").eq("user_id", user.id).eq("date", yesterdayKey).maybeSingle();
+        const ySched = (await getMySchedules(user.id, yesterdayKey, yesterdayKey))[0];
         setYesterdaySched(ySched?.shift_code ? { shift_code: ySched.shift_code, date: yesterdayKey } : null);
       }
 
@@ -241,7 +229,7 @@ export default function EmployeeDashboard() {
       // tidak ada di jadwal, jadi dikecualikan lewat otWorkdays agar potongan
       // alpha tidak berubah (simetris dengan aturan upsert_payroll_line).
       let otWorkdays = 0;
-      monthAttRes.data?.forEach(a => {
+      monthAtt?.forEach(a => {
         if (a.shift_code === null) {
           if (a.attendance_status === 'hadir' || a.attendance_status === 'terlambat') {
             otWorkdays++;
@@ -255,7 +243,7 @@ export default function EmployeeDashboard() {
         if (s[st] !== undefined) s[st]++;
       });
 
-      const schedules = schedRes.data || [];
+      const schedules = scheds;
       const isEnded = (schedule) => isShiftEnded(
         schedule.date,
         getShiftDefinition(shiftDefinitions, schedule),
@@ -270,8 +258,8 @@ export default function EmployeeDashboard() {
       const alphaCount = Math.max(0, completedSchedules.length - scheduledHadir - s.izin - s.sakit);
 
       setStats({ ...s, alpha: alphaCount, jadwalCount });
-      setAnnouncements(annRes.data || []);
-      setAckedIds(new Set((ackRes.data || []).map((r) => r.announcement_id)));
+      setAnnouncements(anns);
+      setAckedIds(new Set((acks || []).map((r) => r.announcement_id)));
 
     } catch (e) {
       console.error(e);

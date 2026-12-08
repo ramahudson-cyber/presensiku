@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
-import { supabase } from "../../lib/supabase";
+import { getAllShifts, getAllShiftSchedules, setShiftActive, upsertShiftSchedules } from "../../services/shiftService";
 import { toast } from "react-toastify";
+import { toUserMessage } from "../../lib/userMessage";
 import TimeSelect from "../../components/TimeSelect";
 import Skeleton from "../../components/Skeleton";
 import {
@@ -59,9 +60,9 @@ export default function TabShift() {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const [{ data: s }, { data: sc }] = await Promise.all([
-        supabase.from("shifts").select("*").order("code"),
-        supabase.from("shift_schedules").select("*").order("day_of_week"),
+      const [s, sc] = await Promise.all([
+        getAllShifts(),
+        getAllShiftSchedules(),
       ]);
       setShifts(s || []);
       const patched = (sc || []).map(item => ({
@@ -94,10 +95,11 @@ export default function TabShift() {
   const toggleActive = async (shift) => {
     const next = !shift.is_active;
     setShifts((prev) => prev.map((s) => (s.id === shift.id ? { ...s, is_active: next } : s)));
-    const { error } = await supabase.from("shifts").update({ is_active: next }).eq("id", shift.id);
-    if (error) {
+    try {
+      await setShiftActive(shift.id, next);
+    } catch (error) {
       setShifts((prev) => prev.map((s) => (s.id === shift.id ? { ...s, is_active: shift.is_active } : s)));
-      toast.error("Gagal mengubah status shift: " + error.message);
+      toast.error(toUserMessage(error, "Gagal mengubah status shift"));
       return;
     }
     toast.success(`${shift.name} ${next ? "diaktifkan" : "dinonaktifkan"}`);
@@ -175,20 +177,16 @@ export default function TabShift() {
 
   // Inti penyimpanan: dipakai saveAll (semua kartu) dan saveShift (satu kartu).
   const persistRows = async (rows) => {
-    const { error } = await supabase.from("shift_schedules").upsert(
-      rows.map(s => ({
-        organization_id: s.organization_id,
-        shift_code: s.shift_code,
-        day_of_week: s.day_of_week,
-        start_time: s.is_working_day ? s.start_time : "00:00",
-        end_time: s.is_working_day ? s.end_time : "00:00",
-        latest_check_in: s.is_working_day ? sameAsStart(s.start_time) : "00:00",
-        crosses_midnight: s.crosses_midnight || false,
-        is_working_day: s.is_working_day,
-      })),
-      { onConflict: "organization_id,shift_code,day_of_week" }
-    );
-    if (error) throw error;
+    await upsertShiftSchedules(rows.map(s => ({
+      organization_id: s.organization_id,
+      shift_code: s.shift_code,
+      day_of_week: s.day_of_week,
+      start_time: s.is_working_day ? s.start_time : "00:00",
+      end_time: s.is_working_day ? s.end_time : "00:00",
+      latest_check_in: s.is_working_day ? sameAsStart(s.start_time) : "00:00",
+      crosses_midnight: s.crosses_midnight || false,
+      is_working_day: s.is_working_day,
+    })));
   };
 
   /** Simpan hanya satu kartu shift — tombol di dalam kartu, tanpa scroll ke atas. */
@@ -210,7 +208,7 @@ export default function TabShift() {
       // Tombol global hanya aktif bila masih ada kartu lain yang kotor.
       setDirty(sisa.size > 0);
     } catch (err) {
-      toast.error("Gagal: " + err.message);
+      toast.error(toUserMessage(err, "Gagal menyimpan jadwal shift"));
     }
     setSavingCode(null);
   };
@@ -228,7 +226,7 @@ export default function TabShift() {
       toast.success("Jadwal shift disimpan");
       setDirty(false);
       setDirtyCodes(new Set());
-    } catch (err) { toast.error("Gagal: " + err.message); }
+    } catch (err) { toast.error(toUserMessage(err, "Gagal menyimpan jadwal shift")); }
     setSaving(false);
   };
 

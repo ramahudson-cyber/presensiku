@@ -1,12 +1,12 @@
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "../../context/AuthContext";
-import { supabase } from "../../lib/supabase";
 import {
   isPayrollEnabled, setPayrollEnabled, getPayrollConfig, savePayrollConfig,
   getEmployeeConfigs, saveEmployeeConfigs, recalculatePayroll, getPayrollLines,
 } from "../../services/payrollService";
-import { exportExcelWorkbook, RUPIAH } from "../../services/excelExport";
+import { getEmployees } from "../../services/employeeService";
 import { toast } from "react-toastify";
+import { toUserMessage } from "../../lib/userMessage";
 import Swal from "sweetalert2";
 import usePullToRefresh from "../../hooks/usePullToRefresh";
 import PullToRefreshIndicator from "../../components/PullToRefreshIndicator";
@@ -76,7 +76,7 @@ export default function PayrollPage() {
       try { await recalculatePayroll(period); } catch { /* kosong saat belum ada config */ }
       toast.success("Modul Gaji diaktifkan");
     } catch (err) {
-      toast.error(err.message);
+      toast.error(toUserMessage(err));
     }
   };
 
@@ -158,7 +158,7 @@ function TabRekap({ period, setPeriod, lines, setLines, loading, setLoading, rec
     try {
       setLines(await getPayrollLines(period));
     } catch (err) {
-      toast.error(err.message);
+      toast.error(toUserMessage(err));
     } finally {
       setLoading(false);
     }
@@ -173,7 +173,7 @@ function TabRekap({ period, setPeriod, lines, setLines, loading, setLoading, rec
       toast.success(result?.message || "Rekap dihitung ulang");
       await load();
     } catch (err) {
-      toast.error(err.message);
+      toast.error(toUserMessage(err));
     } finally {
       setRecalcing(false);
     }
@@ -398,12 +398,8 @@ function TabGaji({ user, period }) {
   useEffect(() => {
     (async () => {
       try {
-        const { data: profiles, error } = await supabase
-          .from("profiles")
-          .select("id, full_name, username, employee_status, role")
-          .eq("organization_id", organizationId)
-          .order("full_name", { ascending: true });
-        if (error) throw error;
+        const profiles = (await getEmployees({ organizationId }))
+          .sort((a, b) => (a.full_name || "").localeCompare(b.full_name || ""));
         // Admin/super_admin tidak menjalani shift & absensi, jadi tidak
         // digaji lewat modul ini — sembunyikan dari daftar pengaturan gaji
         // (pola sama dengan daftar penjadwalan di SchedulingPage).
@@ -416,7 +412,7 @@ function TabGaji({ user, period }) {
         configs.forEach((c) => { map[c.user_id] = String(Number(c.base_component)); });
         setValues(map);
       } catch (err) {
-        toast.error(err.message);
+        toast.error(toUserMessage(err));
       } finally {
         setLoading(false);
       }
@@ -439,7 +435,7 @@ function TabGaji({ user, period }) {
       }
       toast.success(recalcMsg ? "Gaji pegawai disimpan — " + recalcMsg : "Gaji pegawai disimpan");
     } catch (err) {
-      toast.error(err.message);
+      toast.error(toUserMessage(err));
     } finally {
       setSaving(false);
     }
@@ -469,7 +465,7 @@ function TabGaji({ user, period }) {
       });
       toast.success(`Gaji Rp${nominal.toLocaleString("id-ID")} diterapkan ke ${targets.length} pegawai`);
     } catch (err) {
-      toast.error(err.message);
+      toast.error(toUserMessage(err));
     } finally {
       setSaving(false);
     }
@@ -651,7 +647,7 @@ function TabAturan({ period }) {
         toast.warning("Aturan tersimpan, tapi gagal hitung ulang rekap: " + recalcErr.message);
       }
     } catch (err) {
-      toast.error(err.message);
+      toast.error(toUserMessage(err));
     } finally {
       setSaving(false);
     }

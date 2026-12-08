@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "../../lib/supabase";
+import { getServerTime, getProfilesBasic, getAttendanceForDates, getSchedulesInRange, getShiftSchedules, getWeeklyAttendance } from "../../services/attendanceService";
+import { getActiveAnnouncements } from "../../services/announcementService";
 import { useAuth } from "../../context/AuthContext";
 import { signOut } from "../../services/authService";
 import { PremiumStatCard } from "./PremiumStatCard";
@@ -32,9 +33,7 @@ export default function DashboardPage() {
   useEffect(() => {
     const syncServer = async () => {
       try {
-        const { data, error } = await supabase.rpc("get_server_time");
-        if (error) throw error;
-        if (data) setServerNow(new Date(data));
+        setServerNow(await getServerTime());
       } catch (err) { console.error("Server time sync failed:", err); }
     };
     syncServer();
@@ -54,20 +53,14 @@ export default function DashboardPage() {
       const yesterday = getWitaDateString(new Date(serverDate.getTime() - 24 * 60 * 60 * 1000));
 
       // Parallel: all profiles, attendance (kemarin+hari ini untuk alpha shift malam), announcements, jadwal & aturan shift
-      const [profilesRes, attendanceRes, announceRes, schedRes, shiftRulesRes] = await Promise.all([
-        supabase.from("profiles").select("id, full_name, avatar_url"),
-        supabase.from("attendance").select("user_id, attendance_status, date").in("date", [yesterday, today]),
-        supabase.from("announcements").select("id, title, content, created_at").eq("is_active", true)
-          .or(`expires_at.is.null,expires_at.gte.${new Date().toISOString()}`)
-          .order("created_at", { ascending: false }).limit(3),
-        supabase.from("employee_schedules").select("user_id, date, shift_code").in("date", [yesterday, today]),
-        supabase.from("shift_schedules").select("shift_code, day_of_week, end_time, crosses_midnight, is_working_day")
-          .in("day_of_week", [getMondayFirstDayOfWeek(today), getMondayFirstDayOfWeek(yesterday)]),
+      const [allProfiles, attendanceRows, announceData, schedRows, shiftRules] = await Promise.all([
+        getProfilesBasic(),
+        getAttendanceForDates([yesterday, today]),
+        getActiveAnnouncements(3),
+        getSchedulesInRange(yesterday, today),
+        getShiftSchedules(),
       ]);
 
-      const allProfiles = profilesRes.data || [];
-      const attendanceRows = attendanceRes.data || [];
-      const announceData = announceRes.data || [];
       const attendanceToday = attendanceRows.filter(a => a.date === today);
 
       const presentIds = new Set(attendanceToday.filter(a => a.attendance_status === "hadir" || a.attendance_status === "terlambat").map(a => a.user_id));
@@ -77,10 +70,10 @@ export default function DashboardPage() {
       // Jadwal kemarin dihitung hanya untuk shift Malam lintas tengah malam yang berakhir hari ini.
       const attendedKeys = new Set(attendanceRows.map(a => `${a.user_id}|${a.date}`));
       const profileIds = new Set(allProfiles.map(p => p.id));
-      const shiftRuleMap = new Map((shiftRulesRes.data || []).map(s => [`${s.shift_code}|${s.day_of_week}`, s]));
+      const shiftRuleMap = new Map((shiftRules || []).map(s => [`${s.shift_code}|${s.day_of_week}`, s]));
       const now = new Date();
       const alphaIds = new Set();
-      (schedRes.data || []).forEach(s => {
+      (schedRows || []).forEach(s => {
         const isToday = s.date === today;
         const isYesterday = s.date === yesterday;
         if (!isToday && !isYesterday) return;
@@ -109,7 +102,7 @@ export default function DashboardPage() {
         d.setDate(d.getDate() - (6 - i));
         return getWitaDateString(d);
       });
-      const { data: weekAttendance } = await supabase.from("attendance").select("date").in("date", weekDates).in("attendance_status", ["hadir", "terlambat"]);
+      const weekAttendance = await getWeeklyAttendance(weekDates);
       const weeklyMap = {};
       weekDates.forEach(d => weeklyMap[d] = 0);
       weekAttendance?.forEach(a => { if (weeklyMap[a.date] !== undefined) weeklyMap[a.date]++; });

@@ -1,0 +1,18 @@
+# Temuan historis yang sudah diketahui saat gate gitleaks dipasang (2026-12-08).
+# JANGAN tambah baris baru tanpa alasan tercatat — temuan baru harus diperiksa
+# dulu, bukan langsung di-ignore.
+# 1. Anon key Supabase lama di histori .env (commit 8a07ced, 7442e05):
+#    tidak berguna lagi setelah rotasi (Item 4); histori sengaja tidak ditulis ulang.
+# 2. JWT yang sama di template env historis (.env.vercel, .env.check, commit 47a567e):
+#    kedua file sudah tidak terlacak di HEAD; key lama yang sama, mati setelah rotasi.
+# 3. Firebase web apiKey (commit 4b6f212, masih terlacak di HEAD):
+#    apiKey web Firebase memang disematkan di client (bukan secret server);
+#    akses data tetap dibatasi Firebase Security Rules + pembatasan API key di console.
+89494712d8c07cc95364980f07524a3970e985be:android/app/google-services.json:gcp-api-key:18
+4b6f21297a286b818a06a429e8e9df5cc3305a8a:public/firebase-messaging-sw.js:gcp-api-key:9
+4b6f21297a286b818a06a429e8e9df5cc3305a8a:src/lib/firebase.js:gcp-api-key:6
+4b6f21297a286b818a06a429e8e9df5cc3305a8a:src/lib/firebase.js:generic-api-key:17
+47a567e38b92d3e240772dcef0f87a5080dec04d:.env.vercel:jwt:26
+47a567e38b92d3e240772dcef0f87a5080dec04d:.env.check:jwt:26
+7442e053ec54685945c98ec28e8d7b71bf869312:.env:generic-api-key:2
+8a07ced6f2e15cb84fee400cd73efd9aef018cfc:.env:generic-api-key:2

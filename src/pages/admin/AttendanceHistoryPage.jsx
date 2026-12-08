@@ -1,8 +1,9 @@
 // src/pages/admin/AttendanceHistoryPage.jsx
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { supabase } from "../../lib/supabase";
+import { getServerTime, getSchedulesInRange, getTodayAttendanceDetailed, getShiftSchedules, getShiftsMaster, getProfilesBasic, getAttendanceRange } from "../../services/attendanceService";
 import { useAuth } from "../../context/AuthContext";
 import { toast } from "react-toastify";
+import { toUserMessage } from "../../lib/userMessage";
 import { exportExcelWorkbook, DATE_FMT, RUPIAH } from "../../services/excelExport";
 import { getApprovedOvertimeByDateRange } from "../../services/overtimeService";
 import { shiftLabel } from "../../lib/shiftName";
@@ -191,35 +192,32 @@ function TodayMonitorPanel() {
 
   const load = useCallback(async () => {
     try {
-      const { data: serverTimeData } = await supabase.rpc("get_server_time");
-      const now = new Date(serverTimeData || Date.now());
+      const now = await getServerTime();
       const today = getWitaDateString(now);
       setToday(today);
       const dowToday = getMondayFirstDayOfWeek(today);
 
-      const [schedRes, attRes, defRes, shiftsRes, membersRes] = await Promise.all([
-        supabase.from("employee_schedules").select("user_id, shift_code").eq("date", today),
+      const [schedRows, attRows, defRows, shiftsRows, members] = await Promise.all([
+        getSchedulesInRange(today, today),
         // Kolom eksplisit: panel ini polling tiap 5 menit dan menarik SEMUA
         // absensi hari ini, sehingga select("*") (JSONB client_integrity +
         // location_* ~1 KB/baris) jadi sumber egress terbesar di aplikasi.
-        supabase.from("attendance")
-          .select("user_id, attendance_status, clock_in_time, clock_out_time, notes, location_in, face_verified, face_distance, face_fail_reason, profiles(full_name, position, avatar_url)")
-          .eq("date", today),
-        supabase.from("shift_schedules").select("shift_code, day_of_week, start_time, end_time, crosses_midnight, is_working_day").eq("day_of_week", dowToday),
-        supabase.from("shifts").select("code, name"),
-        supabase.from("profiles").select("id, full_name, position, avatar_url"),
+        getTodayAttendanceDetailed(today),
+        getShiftSchedules(),
+        getShiftsMaster(),
+        getProfilesBasic(),
       ]);
 
-      const defMap = new Map((defRes.data || []).map((s) => [`${s.shift_code}|${s.day_of_week}`, s]));
-      const shiftNameMap = Object.fromEntries((shiftsRes.data || []).map((s) => [s.code, s.name]));
-      const memberMap = Object.fromEntries((membersRes.data || []).map((m) => [m.id, m]));
-      const attByUser = new Map((attRes.data || []).map((a) => [a.user_id, a]));
+      const defMap = new Map((defRows || []).filter((s) => s.day_of_week === dowToday).map((s) => [`${s.shift_code}|${s.day_of_week}`, s]));
+      const shiftNameMap = Object.fromEntries((shiftsRows || []).map((s) => [s.code, s.name]));
+      const memberMap = Object.fromEntries((members || []).map((m) => [m.id, m]));
+      const attByUser = new Map((attRows || []).map((a) => [a.user_id, a]));
 
       const done = [];
       const notYet = [];
-      setScheduledCount((schedRes.data || []).length);
+      setScheduledCount((schedRows || []).length);
 
-      (schedRes.data || []).forEach((s) => {
+      (schedRows || []).forEach((s) => {
         const att = attByUser.get(s.user_id);
         const def = defMap.get(`${s.shift_code}|${dowToday}`);
         const profile = att?.profiles || memberMap[s.user_id] || {};
@@ -458,35 +456,19 @@ export default function AttendanceHistoryPage() {
       // Kolom disebut eksplisit — select("*") ikut menarik client_integrity,
       // device_*, dan selfie_* yang tidak dipakai tabel/ekspor dan hanya
       // menambah byte egress pada setiap pemuatan.
-      const { data: attRows, error: attErr } = await supabase
-        .from("attendance")
-        .select("id, user_id, date, attendance_status, is_late, late_minutes, clock_in_time, clock_out_time, notes, shift_code, location_in, offline_recorded, synced_at, profiles(full_name, position, avatar_url)")
-        .gte("date", dateFrom)
-        .lte("date", dateTo)
-        .order("date", { ascending: false })
-        .order("clock_in_time", { ascending: false })
-        .range(0, 999);
-      if (attErr) throw attErr;
+      const attRows = await getAttendanceRange(dateFrom, dateTo);
 
       // 2. Anggota org (untuk nama baris turunan)
       // Tanpa filter organisasi manual di client — RLS yang membatasi per
       // peran/organisasi (pola sama dengan DashboardPage). Filter manual
       // membuat baris alpha turunan kosong bila organizationId null/mismatch.
-      const { data: members } = await supabase
-        .from("profiles")
-        .select("id, full_name, username, position, avatar_url");
+      const members = await getProfilesBasic();
       const memberMap = Object.fromEntries((members || []).map((m) => [m.id, m]));
 
       // 3. Jadwal pegawai + aturan shift (untuk alpha turunan)
-      const [{ data: schedRows }, { data: shiftRules }] = await Promise.all([
-        supabase
-          .from("employee_schedules")
-          .select("user_id, date, shift_code")
-          .gte("date", dateFrom)
-          .lte("date", dateTo),
-        supabase
-          .from("shift_schedules")
-          .select("shift_code, day_of_week, end_time, crosses_midnight, is_working_day"),
+      const [schedRows, shiftRules] = await Promise.all([
+        getSchedulesInRange(dateFrom, dateTo),
+        getShiftSchedules(),
       ]);
       const workingDaySet = new Set(
         (shiftRules || []).filter((s) => s.is_working_day).map((s) => `${s.shift_code}|${s.day_of_week}`)
@@ -661,7 +643,7 @@ export default function AttendanceHistoryPage() {
       // Sebelumnya error ditelan total (try/finally tanpa catch) — klik tombol
       // terlihat "diam saja" tanpa file maupun pesan.
       console.error("Export Excel gagal:", err);
-      toast.error("Gagal mengekspor Excel" + (err?.message ? `: ${err.message}` : ""));
+      toast.error(toUserMessage(err, "Gagal mengekspor Excel"));
     } finally {
       setExporting(false);
     }
@@ -918,13 +900,13 @@ export default function AttendanceHistoryPage() {
         {!loading && totalPages > 1 && (
           <div className="flex items-center justify-between px-4 py-3 border-t border-white/[0.06] gap-2">
             <p className="text-xs text-slate-mist">
-              Halaman <span className="text-pure-white font-medium">{page}</span> dari {totalPages} · {total} data
+              Menampilkan {total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1}–{Math.min(total, page * PAGE_SIZE)} dari {total} data · Halaman <span className="text-pure-white font-medium">{page}</span> dari {totalPages}
             </p>
             <div className="flex gap-2">
               <button
                 onClick={() => setPage(p => Math.max(1, p - 1))}
                 disabled={page === 1}
-                className="p-2 rounded-full border border-white/10 border-gradient bg-transparent text-white hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                className="min-w-11 min-h-11 p-2 rounded-full border border-white/10 border-gradient bg-transparent text-white hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all flex items-center justify-center"
                 aria-label="Halaman sebelumnya"
               >
                 <ChevronLeft size={15} />
@@ -932,7 +914,7 @@ export default function AttendanceHistoryPage() {
               <button
                 onClick={() => setPage(p => Math.min(totalPages, p + 1))}
                 disabled={page === totalPages}
-                className="p-2 rounded-full border border-white/10 border-gradient bg-transparent text-white hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                className="min-w-11 min-h-11 p-2 rounded-full border border-white/10 border-gradient bg-transparent text-white hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all flex items-center justify-center"
                 aria-label="Halaman berikutnya"
               >
                 <ChevronRight size={15} />

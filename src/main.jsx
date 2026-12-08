@@ -2,7 +2,11 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
 import { HashRouter } from "react-router-dom";
+import { initErrorReporting } from "./lib/errorReporting";
 import "./index.css";
+
+// Sentry aktif hanya bila VITE_SENTRY_DSN terisi; tanpa DSN jadi no-op.
+initErrorReporting();
 
 // Migrate users who had the old dark-mode toggle stored: strip any leftover
 // `.dark` class and `theme` localStorage entry so the app boots light-only.

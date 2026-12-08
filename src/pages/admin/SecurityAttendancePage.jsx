@@ -4,10 +4,12 @@
 //   1. attendance_security_events — jejak percobaan yang DITOLAK
 //   2. attendance dengan mock_flag = true — absen yang lolos tapi ditandai
 // RLS yang membatasi per instansi; tidak ada filter org manual di client.
-import { useState, useEffect, useMemo, useCallback } from "react";
-import { supabase } from "../../lib/supabase";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import { getSecurityEvents, getMockFlaggedAttendance, getSecurityEventsPage, getMockFlaggedAttendancePage, getSecurityEventsSummary, getFlaggedUserIds } from "../../services/securityService";
+import { getProfilesBasic } from "../../services/attendanceService";
 import { useAuth } from "../../context/AuthContext";
 import { toast } from "react-toastify";
+import { toUserMessage } from "../../lib/userMessage";
 import { exportExcelWorkbook, DATE_FMT } from "../../services/excelExport";
 import usePullToRefresh from "../../hooks/usePullToRefresh";
 import PullToRefreshIndicator from "../../components/PullToRefreshIndicator";
@@ -23,7 +25,8 @@ const inputBase = "design-input";
 const sectionTitle = "design-section-title";
 const sectionSub = "design-section-sub";
 
-const PAGE_SIZE = 15;
+const PAGE_SIZE = 15; // mode cari: potong client atas seluruh hasil
+const SERVER_PAGE_SIZE = 50; // mode jelajah: satu halaman server
 
 const getWitaDateString = (date = new Date()) => {
   const witaMs = date.getTime() + 8 * 60 * 60 * 1000;
@@ -147,8 +150,27 @@ export default function SecurityAttendancePage() {
   const [severity, setSeverity] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+  const [flaggedPage, setFlaggedPage] = useState(1);
+  const [eventsTotal, setEventsTotal] = useState(0);
+  const [flaggedTotal, setFlaggedTotal] = useState(0);
+  // Pencarian nama tidak ada di tabel event — saat mencari, ambil semua
+  // (per halaman 500) lalu saring di client; debounce agar tiap ketikan
+  // tidak memicu fetch.
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [summaryEvents, setSummaryEvents] = useState([]);
+  const [flaggedUserIds, setFlaggedUserIds] = useState([]);
+  const summaryKeyRef = useRef(null);
   const [exporting, setExporting] = useState(false);
   const [detail, setDetail] = useState(null);
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setDebouncedSearch(search);
+      setPage(1);
+      setFlaggedPage(1);
+    }, 400);
+    return () => clearTimeout(t);
+  }, [search]);
 
   const load = useCallback(async (silent = false) => {
     if (silent) setRefreshing(true);
@@ -159,41 +181,44 @@ export default function SecurityAttendancePage() {
       const toDate = dateTo || getWitaDateString();
       const fromIso = `${fromDate}T00:00:00+08:00`;
       const toIso = `${toDate}T23:59:59+08:00`;
+      const searching = debouncedSearch.trim().length > 0;
 
-      const [evRes, flagRes, profRes] = await Promise.all([
-        // Kolom eksplisit: panel ini menarik hingga 1000 baris tiap 5 menit.
-        supabase
-          .from("attendance_security_events")
-          .select("id, user_id, created_at, event_type, severity, platform, signal, violations, accuracy, latitude, longitude, device_visitor_id, app_version_code, runtime")
-          .gte("created_at", fromIso)
-          .lte("created_at", toIso)
-          .order("created_at", { ascending: false })
-          .limit(1000),
-        supabase
-          .from("attendance")
-          .select("id, user_id, date, clock_in_time, clock_out_time, attendance_status, device_name, device_visitor_id, client_integrity, integrity_verdict, location_in")
-          .eq("mock_flag", true)
-          .gte("date", dateFrom)
-          .lte("date", dateTo)
-          .order("date", { ascending: false })
-          .limit(1000),
-        supabase.from("profiles").select("id, full_name, position, username"),
+      // Ringkasan memakai kolom minimal (tanpa JSONB signal) agar angka
+      // "hari ini / terlibat" tetap benar walau daftar dipaginasi server.
+      // Hanya di-fetch saat rentang tanggal berubah, bukan saat ganti halaman.
+      const summaryKey = `${fromIso}|${toIso}`;
+      const summaryPromise = summaryKeyRef.current === summaryKey
+        ? Promise.resolve()
+        : (summaryKeyRef.current = summaryKey,
+          Promise.all([
+            getSecurityEventsSummary(fromIso, toIso).then(setSummaryEvents),
+            getFlaggedUserIds(fromDate, toDate).then(setFlaggedUserIds),
+          ]).catch(() => { summaryKeyRef.current = null; }));
+
+      const [eventsRes, flaggedRes, profs] = await Promise.all([
+        searching
+          ? getSecurityEvents(fromIso, toIso).then((rows) => ({ rows, total: rows.length }))
+          : getSecurityEventsPage({ fromIso, toIso, page, pageSize: SERVER_PAGE_SIZE, eventType, severity }),
+        searching
+          ? getMockFlaggedAttendance(fromDate, toDate).then((rows) => ({ rows, total: rows.length }))
+          : getMockFlaggedAttendancePage({ dateFrom: fromDate, dateTo: toDate, page: flaggedPage, pageSize: SERVER_PAGE_SIZE }),
+        getProfilesBasic(),
       ]);
+      await summaryPromise;
 
-      if (evRes.error) throw evRes.error;
-      if (flagRes.error) throw flagRes.error;
-
-      setEvents(evRes.data || []);
-      setFlagged(flagRes.data || []);
-      setMemberMap(Object.fromEntries((profRes.data || []).map((p) => [p.id, p])));
+      setEvents(eventsRes.rows || []);
+      setEventsTotal(eventsRes.total || 0);
+      setFlagged(flaggedRes.rows || []);
+      setFlaggedTotal(flaggedRes.total || 0);
+      setMemberMap(Object.fromEntries((profs || []).map((p) => [p.id, p])));
     } catch (e) {
       console.error("❌ Gagal memuat data keamanan absensi:", e);
-      toast.error("Gagal memuat data keamanan absensi");
+      toast.error(toUserMessage(e, "Gagal memuat data keamanan absensi"));
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [dateFrom, dateTo]);
+  }, [dateFrom, dateTo, debouncedSearch, page, flaggedPage, eventType, severity]);
 
   useEffect(() => {
     // setTimeout: hindari setState sinkron di body effect (pola halaman lain).
@@ -227,7 +252,7 @@ export default function SecurityAttendancePage() {
   // Filter client-side: jenis, severity, pencarian nama.
   // Lookup nama di-inline (bukan lewat nameOf) agar dependency useMemo akurat.
   const filteredEvents = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const q = debouncedSearch.trim().toLowerCase();
     return events.filter((e) => {
       if (eventType && e.event_type !== eventType) return false;
       if (severity && e.severity !== severity) return false;
@@ -235,40 +260,58 @@ export default function SecurityAttendancePage() {
       const name = (memberMap[e.user_id]?.full_name || "").toLowerCase();
       return name.includes(q) || (e.device_visitor_id || "").toLowerCase().includes(q);
     });
-  }, [events, eventType, severity, search, memberMap]);
+  }, [events, eventType, severity, debouncedSearch, memberMap]);
 
   const filteredFlagged = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const q = debouncedSearch.trim().toLowerCase();
     if (!q) return flagged;
     return flagged.filter((a) => (memberMap[a.user_id]?.full_name || "").toLowerCase().includes(q));
-  }, [flagged, search, memberMap]);
+  }, [flagged, debouncedSearch, memberMap]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredEvents.length / PAGE_SIZE));
+  const searching = debouncedSearch.trim().length > 0;
+  // Mode jelajah: total dari count exact server; mode cari: total hasil saring.
+  const totalPages = Math.max(1, Math.ceil((searching ? filteredEvents.length : eventsTotal) / (searching ? PAGE_SIZE : SERVER_PAGE_SIZE)));
+  useEffect(() => { if (page > totalPages) setPage(totalPages); }, [totalPages]);
   const safePage = Math.min(page, totalPages);
-  const pagedEvents = filteredEvents.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const pagedEvents = searching
+    ? filteredEvents.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
+    : filteredEvents;
+  const flaggedTotalPages = Math.max(1, Math.ceil((searching ? filteredFlagged.length : flaggedTotal) / (searching ? PAGE_SIZE : SERVER_PAGE_SIZE)));
+  useEffect(() => { if (flaggedPage > flaggedTotalPages) setFlaggedPage(flaggedTotalPages); }, [flaggedTotalPages]);
+  const safeFlaggedPage = Math.min(flaggedPage, flaggedTotalPages);
+  const pagedFlagged = searching
+    ? filteredFlagged.slice((safeFlaggedPage - 1) * PAGE_SIZE, safeFlaggedPage * PAGE_SIZE)
+    : filteredFlagged;
 
-  // Ringkasan
+  // Ringkasan dari summaryEvents (seluruh rentang, kolom minimal) +
+  // flaggedTotal server — bukan dari halaman yang sedang tampil.
   const today = getWitaDateString();
-  const todayCount = events.filter((e) => getWitaDateString(new Date(e.created_at)) === today).length;
+  const todayCount = summaryEvents.filter((e) => getWitaDateString(new Date(e.created_at)) === today).length;
   const uniquePeople = new Set([
-    ...events.map((e) => e.user_id).filter(Boolean),
-    ...flagged.map((a) => a.user_id).filter(Boolean),
+    ...summaryEvents.map((e) => e.user_id).filter(Boolean),
+    ...flaggedUserIds,
   ]).size;
-  const highestSeverity = events.some((e) => e.severity === "critical")
+  const highestSeverity = summaryEvents.some((e) => e.severity === "critical")
     ? "critical"
-    : events.some((e) => e.severity === "warning")
+    : summaryEvents.some((e) => e.severity === "warning")
       ? "warning"
-      : events.length
+      : summaryEvents.length
         ? "info"
         : "–";
 
   const handleExport = async (kind) => {
     setExporting(true);
+    const fromDate = dateFrom || daysAgoWita(29);
+    const toDate = dateTo || getWitaDateString();
+    const fromIso = `${fromDate}T00:00:00+08:00`;
+    const toIso = `${toDate}T23:59:59+08:00`;
     try {
       const orgName = user?.override_org?.name || user?.organization?.name || "e-Hadir";
 
       if (kind === "events") {
-        if (!filteredEvents.length) {
+        const exportEvents = searching ? filteredEvents : await getSecurityEvents(fromIso, toIso).then((rows) =>
+          rows.filter((e) => (!eventType || e.event_type === eventType) && (!severity || e.severity === severity)));
+        if (!exportEvents.length) {
           toast.info("Tidak ada data pelanggaran untuk diekspor");
           return;
         }
@@ -281,7 +324,7 @@ export default function SecurityAttendancePage() {
           columnMeta: [
             {}, {}, {}, {}, {}, { align: "right" }, {}, { align: "right" }, {}, {}, { wrap: true },
           ],
-          rows: filteredEvents.map((e) => [
+          rows: exportEvents.map((e) => [
             new Date(e.created_at),
             nameOf(e.user_id),
             positionOf(e.user_id),
@@ -295,9 +338,10 @@ export default function SecurityAttendancePage() {
             (e.violations || []).join(", "),
           ]),
         });
-        toast.success(`${filteredEvents.length} baris pelanggaran diekspor`);
+        toast.success(`${exportEvents.length} baris pelanggaran diekspor`);
       } else {
-        if (!filteredFlagged.length) {
+        const exportFlagged = searching ? filteredFlagged : await getMockFlaggedAttendance(fromDate, toDate);
+        if (!exportFlagged.length) {
           toast.info("Tidak ada absen berflag untuk diekspor");
           return;
         }
@@ -311,7 +355,7 @@ export default function SecurityAttendancePage() {
             { numFmt: DATE_FMT }, {}, {}, {}, {}, {}, { align: "right" }, { align: "right" },
             { align: "center" }, { align: "center" }, { align: "center" }, {}, { align: "right" },
           ],
-          rows: filteredFlagged.map((a) => [
+          rows: exportFlagged.map((a) => [
             new Date(a.date + "T00:00:00Z"),
             nameOf(a.user_id),
             positionOf(a.user_id),
@@ -327,10 +371,10 @@ export default function SecurityAttendancePage() {
             a.client_integrity?.velocity?.speed_kmh ?? null,
           ]),
         });
-        toast.success(`${filteredFlagged.length} baris absen berflag diekspor`);
+        toast.success(`${exportFlagged.length} baris absen berflag diekspor`);
       }
     } catch (err) {
-      toast.error("Gagal mengekspor: " + err.message);
+      toast.error(toUserMessage(err, "Gagal mengekspor"));
     } finally {
       setExporting(false);
     }
@@ -356,7 +400,7 @@ export default function SecurityAttendancePage() {
       {/* Ringkasan */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <SummaryCard label="Penolakan Hari Ini" value={todayCount} accent="from-rose-500 to-pink-700" icon={ShieldAlert} />
-        <SummaryCard label="Absen Berflag" value={flagged.length} accent="from-amber-500 to-orange-700" icon={AlertTriangle} />
+        <SummaryCard label="Absen Berflag" value={flaggedTotal} accent="from-amber-500 to-orange-700" icon={AlertTriangle} />
         <SummaryCard label="Pegawai Terlibat" value={uniquePeople} accent="from-electric-violet to-deep-indigo" icon={Smartphone} />
         <SummaryCard label="Tingkat Tertinggi" value={highestSeverity === "critical" ? "Kritis" : highestSeverity === "warning" ? "Waspada" : highestSeverity === "info" ? "Info" : "–"} accent="from-sky-500 to-blue-700" icon={ShieldCheck} />
       </div>
@@ -415,7 +459,7 @@ export default function SecurityAttendancePage() {
           <div className="flex items-center gap-2 min-w-0">
             <div className="w-1 h-4 rounded-full bg-rose-500 shrink-0" />
             <h3 className="text-sm font-bold text-pure-white truncate">Riwayat Pelanggaran</h3>
-            <span className="text-[10px] text-slate-mist shrink-0">{filteredEvents.length} kejadian</span>
+            <span className="text-[10px] text-slate-mist shrink-0">{searching ? filteredEvents.length : eventsTotal} kejadian</span>
           </div>
           <button
             onClick={() => handleExport("events")}
@@ -477,23 +521,23 @@ export default function SecurityAttendancePage() {
               ))}
             </div>
 
-            {totalPages > 1 && (
+            {(
               <div className="flex items-center justify-between px-4 py-3 border-t border-white/[0.06]">
                 <span className="text-[10px] text-slate-mist">
-                  Halaman {safePage} dari {totalPages}
+                  Menampilkan {pagedEvents.length === 0 ? 0 : (safePage - 1) * (searching ? PAGE_SIZE : SERVER_PAGE_SIZE) + 1}–{(safePage - 1) * (searching ? PAGE_SIZE : SERVER_PAGE_SIZE) + pagedEvents.length} dari {searching ? filteredEvents.length : eventsTotal} · Halaman {safePage} dari {totalPages}
                 </span>
                 <div className="flex gap-2">
                   <button
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                     disabled={safePage <= 1}
-                    className="px-3 py-1.5 rounded-full border border-white/10 text-xs text-slate-mist disabled:opacity-40"
+                    className="min-w-11 min-h-11 px-3 py-1.5 rounded-full border border-white/10 text-xs text-slate-mist disabled:opacity-40"
                   >
                     Sebelumnya
                   </button>
                   <button
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                     disabled={safePage >= totalPages}
-                    className="px-3 py-1.5 rounded-full border border-white/10 text-xs text-slate-mist disabled:opacity-40"
+                    className="min-w-11 min-h-11 px-3 py-1.5 rounded-full border border-white/10 text-xs text-slate-mist disabled:opacity-40"
                   >
                     Berikutnya
                   </button>
@@ -510,7 +554,7 @@ export default function SecurityAttendancePage() {
           <div className="flex items-center gap-2 min-w-0">
             <div className="w-1 h-4 rounded-full bg-amber-500 shrink-0" />
             <h3 className="text-sm font-bold text-pure-white truncate">Absen Berflag</h3>
-            <span className="text-[10px] text-slate-mist shrink-0">{filteredFlagged.length} baris</span>
+            <span className="text-[10px] text-slate-mist shrink-0">{searching ? filteredFlagged.length : flaggedTotal} baris</span>
           </div>
           <button
             onClick={() => handleExport("flagged")}
@@ -543,7 +587,7 @@ export default function SecurityAttendancePage() {
           </div>
         ) : (
           <div className="divide-y divide-white/[0.06]">
-            {filteredFlagged.slice(0, 100).map((a) => {
+            {pagedFlagged.map((a) => {
               const ci = a.client_integrity || {};
               const loc = a.location_in || {};
               return (
@@ -580,6 +624,31 @@ export default function SecurityAttendancePage() {
                 </button>
               );
             })}
+          </div>
+        )}
+        {!loading && (searching ? filteredFlagged.length : flaggedTotal) > 0 && (
+          <div className="flex items-center justify-between px-4 py-3 border-t border-white/[0.06]">
+            <span className="text-[10px] text-slate-mist">
+              Menampilkan {pagedFlagged.length === 0 ? 0 : (safeFlaggedPage - 1) * (searching ? PAGE_SIZE : SERVER_PAGE_SIZE) + 1}–{(safeFlaggedPage - 1) * (searching ? PAGE_SIZE : SERVER_PAGE_SIZE) + pagedFlagged.length} dari {searching ? filteredFlagged.length : flaggedTotal} · Halaman {safeFlaggedPage} dari {flaggedTotalPages}
+            </span>
+            {flaggedTotalPages > 1 && (
+              <div className="flex gap-2">
+                <button type="button"
+                  onClick={() => setFlaggedPage((p) => Math.max(1, p - 1))}
+                  disabled={safeFlaggedPage <= 1}
+                  className="min-w-11 min-h-11 px-3 py-1.5 rounded-full border border-white/10 text-xs text-slate-mist disabled:opacity-40"
+                >
+                  Sebelumnya
+                </button>
+                <button type="button"
+                  onClick={() => setFlaggedPage((p) => Math.min(flaggedTotalPages, p + 1))}
+                  disabled={safeFlaggedPage >= flaggedTotalPages}
+                  className="min-w-11 min-h-11 px-3 py-1.5 rounded-full border border-white/10 text-xs text-slate-mist disabled:opacity-40"
+                >
+                  Berikutnya
+                </button>
+              </div>
+            )}
           </div>
         )}
       </div>

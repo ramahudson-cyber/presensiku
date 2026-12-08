@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "../../lib/supabase";
+import { getMySchedules, getShiftSchedules, getShiftsMaster } from "../../services/attendanceService";
+import { getMyApprovedOvertimeInRange } from "../../services/overtimeService";
 import { useAuth } from "../../context/AuthContext";
 import usePullToRefresh from "../../hooks/usePullToRefresh";
 import PullToRefreshIndicator from "../../components/PullToRefreshIndicator";
@@ -80,13 +81,12 @@ export default function EmployeeSchedule() {
     let cancelled = false;
     (async () => {
       try {
-        const [{ data }, { data: defs }] = await Promise.all([
-          supabase.from("shifts").select("code, name, is_active").order("code"),
-          supabase.from("shift_schedules")
-            .select("shift_code, day_of_week, start_time, end_time, crosses_midnight, is_working_day"),
+        const [master, defs] = await Promise.all([
+          getShiftsMaster(),
+          getShiftSchedules(),
         ]);
         if (cancelled) return;
-        if (data && data.length) setShiftsMaster(data);
+        if (master && master.length) setShiftsMaster(master);
         if (defs) setShiftDefs(defs);
       } catch { /* fallback statis */ }
     })();
@@ -100,13 +100,8 @@ export default function EmployeeSchedule() {
     if (!user?.id) return undefined;
     (async () => {
       try {
-        const { data } = await supabase
-          .from("employee_schedules")
-          .select("date, shift_code")
-          .eq("user_id", user.id)
-          .eq("date", todayWita)
-          .maybeSingle();
-        if (!cancelled) setTodayShift(data || null);
+        const rows = await getMySchedules(user.id, todayWita, todayWita);
+        if (!cancelled) setTodayShift(rows[0] || null);
       } catch { if (!cancelled) setTodayShift(null); }
     })();
     return () => { cancelled = true; };
@@ -140,21 +135,9 @@ export default function EmployeeSchedule() {
     if (!force && monthCacheRef.current.has(key)) return monthCacheRef.current.get(key);
     const mm = String(m + 1).padStart(2, "0");
     const last = new Date(y, m + 1, 0).getDate();
-    const [{ data }, { data: otRows }] = await Promise.all([
-      supabase
-        .from("employee_schedules")
-        .select("date, shift_code")
-        .eq("user_id", userId)
-        .gte("date", `${y}-${mm}-01`)
-        .lte("date", `${y}-${mm}-${String(last).padStart(2, "0")}`),
-      supabase
-        .from("overtime_requests")
-        .select("date, start_time, end_time")
-        .eq("user_id", userId)
-        .eq("status", "approved")
-        .gte("date", `${y}-${mm}-01`)
-        .lte("date", `${y}-${mm}-${String(last).padStart(2, "0")}`)
-        .order("start_time"),
+    const [data, otRows] = await Promise.all([
+      getMySchedules(userId, `${y}-${mm}-01`, `${y}-${mm}-${String(last).padStart(2, "0")}`),
+      getMyApprovedOvertimeInRange(userId, `${y}-${mm}-01`, `${y}-${mm}-${String(last).padStart(2, "0")}`),
     ]);
     const overtimeMap = {};
     (otRows || []).forEach((r) => {

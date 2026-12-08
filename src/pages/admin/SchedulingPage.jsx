@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../../context/AuthContext";
 import { toast } from "react-toastify";
+import { toUserMessage } from "../../lib/userMessage";
 import * as XLSX from "xlsx";
 import {
   ChevronLeft, ChevronRight, RefreshCw, Upload,
@@ -126,7 +127,7 @@ export default function SchedulingPage() {
 
     query.then(({ data, error }) => {
       if (error) {
-        toast.error("Gagal memuat daftar pegawai\n" + error.message);
+        toast.error(toUserMessage(error, "Gagal memuat daftar pegawai"));
         return;
       }
       // Admin tidak mengikuti shift/absensi, jadi tidak boleh muncul di daftar
@@ -668,7 +669,7 @@ export default function SchedulingPage() {
         setSchedules(prev => ({ ...prev, [key]: { date: key, shift_code: shiftCode } }));
         toast.success(`Jadwal berhasil ditambahkan\nShift ${shifts.find(s => s.code === shiftCode)?.name || shiftCode} · ${selectedUsers.length} pegawai`);
       }
-    } catch (err) { toast.error("Gagal menyimpan jadwal\n" + err.message); }
+    } catch (err) { toast.error(toUserMessage(err, "Gagal menyimpan jadwal")); }
     setShowShiftPicker(null);
   }
 
@@ -727,7 +728,7 @@ export default function SchedulingPage() {
       if (error) throw error;
       toast.success(`Jadwal bulan lalu disalin\n${inserts.length} jadwal untuk ${new Set(prev.map(p => p.user_id)).size} pegawai`);
       await loadSchedules();
-    } catch (err) { toast.error("Gagal menyalin jadwal\n" + err.message); }
+    } catch (err) { toast.error(toUserMessage(err, "Gagal menyalin jadwal")); }
     setLoading(false);
   }
 
@@ -848,7 +849,7 @@ function BulkAssignDialog({ employees, year, month, lastDay, shifts = [], onClos
       if (error) throw error;
       toast.success(`Isi cepat berhasil\n${inserts.length} jadwal untuk ${selectedIds.length} pegawai`);
       onDone();
-    } catch (err) { toast.error("Gagal mengisi jadwal\n" + err.message); }
+    } catch (err) { toast.error(toUserMessage(err, "Gagal mengisi jadwal")); }
     setSaving(false);
   };
 

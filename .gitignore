@@ -58,3 +58,5 @@ gh-logs*.zip
 gh-apk*.zip
 app-debug.apk
 SIAP-Puskesmas-*.apk
+vercel-bundle.js
+supabase/.temp/

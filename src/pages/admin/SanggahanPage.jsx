@@ -1,15 +1,16 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "react-toastify";
+import { toUserMessage } from "../../lib/userMessage";
 import {
   MessageSquareWarning, Hourglass, CheckCircle2, XCircle, Search,
   Image as ImageIcon, ChevronRight, Loader2, Inbox, UserPlus, RotateCcw
 } from "lucide-react";
 import {
-  getSanggahan, approveSanggahan, rejectSanggahan, cancelApprovedSanggahan,
+  getSanggahan, getSanggahanPage, approveSanggahan, rejectSanggahan, cancelApprovedSanggahan,
   adminCreateSanggahan, uploadSanggahanEvidence,
 } from "../../services/sanggahService";
-import { supabase } from "../../lib/supabase";
+import { getEmployees } from "../../services/employeeService";
 import { useAuth } from "../../context/AuthContext";
 import usePullToRefresh from "../../hooks/usePullToRefresh";
 import PullToRefreshIndicator from "../../components/PullToRefreshIndicator";
@@ -182,6 +183,12 @@ export default function SanggahanPage() {
   const [cancelModal, setCancelModal] = useState(null);
   const [cancelReason, setCancelReason] = useState("");
   const [search, setSearch] = useState("");
+  // Paginasi server-side (H3): 50 baris/halaman. Pencarian nama tidak ada di
+  // tabel sanggahan — saat mencari, ambil semua lalu saring di client.
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const PAGE_SIZE = 50;
+  const searching = search.trim().length > 0;
   const [approveModal, setApproveModal] = useState(null);
 
   // ── Admin sanggahkan pegawai (multi-hari, langsung disetujui) ──
@@ -197,10 +204,8 @@ export default function SanggahanPage() {
   const loadEmployees = async () => {
     try {
       // RLS yang membatasi per peran/organisasi (pola AttendanceHistoryPage)
-      let query = supabase.from("profiles").select("id, full_name, role").order("full_name");
-      if (user?.role !== "super_admin") query = query.neq("role", "super_admin");
-      const { data } = await query;
-      setEmployees(data || []);
+      const rows = await getEmployees({ excludeSuperAdmin: user?.role !== "super_admin" });
+      setEmployees(rows.sort((a, b) => (a.full_name || "").localeCompare(b.full_name || "")));
     } catch (err) {
       console.error(err);
     }
@@ -241,7 +246,7 @@ export default function SanggahanPage() {
       setActiveTab("all");
       await load();
     } catch (err) {
-      toast.error(err.message || "Gagal menyimpan koreksi absensi");
+      toast.error(toUserMessage(err, "Gagal menyimpan koreksi absensi"));
     } finally {
       setCreating(false);
     }
@@ -250,17 +255,25 @@ export default function SanggahanPage() {
   const load = async () => {
     setLoading(true);
     try {
-      const data = activeTab === "pending" ? await getSanggahan("pending") : await getSanggahan(null);
-      setRecords(data);
+      const status = activeTab === "pending" ? "pending" : null;
+      if (searching) {
+        const data = await getSanggahan(status);
+        setRecords(data);
+        setTotal(data.length);
+      } else {
+        const { rows, total } = await getSanggahanPage({ status, page, pageSize: PAGE_SIZE });
+        setRecords(rows);
+        setTotal(total);
+      }
     } catch (err) {
       console.error(err);
-      toast.error("Gagal memuat koreksi absensi: " + (err.message || ""));
+      toast.error(toUserMessage(err, "Gagal memuat koreksi absensi"));
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => { load(); }, [activeTab]);
+  useEffect(() => { load(); }, [activeTab, page, searching]);
   const { pullDistance, isRefreshing } = usePullToRefresh(() => load());
 
   const handleApprove = async () => {
@@ -272,7 +285,7 @@ export default function SanggahanPage() {
       setApproveModal(null);
       await load();
     } catch (err) {
-      toast.error(err.message || "Gagal menyetujui koreksi absensi");
+      toast.error(toUserMessage(err, "Gagal menyetujui koreksi absensi"));
     } finally {
       setProcessing(false);
     }
@@ -288,7 +301,7 @@ export default function SanggahanPage() {
       setRejectModal(null); setRejectionReason("");
       await load();
     } catch (err) {
-      toast.error(err.message || "Gagal menolak koreksi absensi");
+      toast.error(toUserMessage(err, "Gagal menolak koreksi absensi"));
     } finally {
       setProcessing(false);
     }
@@ -304,7 +317,7 @@ export default function SanggahanPage() {
       setCancelModal(null); setCancelReason("");
       await load();
     } catch (err) {
-      toast.error(err.message || "Gagal membatalkan persetujuan");
+      toast.error(toUserMessage(err, "Gagal membatalkan persetujuan"));
     } finally {
       setProcessing(false);
     }
@@ -315,6 +328,17 @@ export default function SanggahanPage() {
     if (!q) return true;
     return `${r.profiles?.full_name || ""} ${r.profiles?.username || ""}`.toLowerCase().includes(q);
   });
+  // Mode browse: records sudah satu halaman server; mode cari: potong client.
+  const totalPages = Math.max(1, Math.ceil((searching ? filtered.length : total) / PAGE_SIZE));
+  const pageRows = searching
+    ? filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+    : filtered;
+  const shownFrom = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
+  const shownTo = searching
+    ? Math.min(filtered.length, page * PAGE_SIZE)
+    : Math.min(total, (page - 1) * PAGE_SIZE + pageRows.length);
+
+  useEffect(() => { if (page > totalPages) setPage(totalPages); }, [totalPages]);
 
   return (
     <div className="space-y-4 animate-fade-in">
@@ -338,7 +362,7 @@ export default function SanggahanPage() {
           { id: "all", label: "Semua" },
         ].map((tab) => (
           <button
-            key={tab.id} onClick={() => setActiveTab(tab.id)}
+            key={tab.id} onClick={() => { setActiveTab(tab.id); setPage(1); }}
             className={`px-4 py-2 rounded-full text-xs font-semibold transition-all ${
               activeTab === tab.id ? "bg-electric-violet text-pure-white shadow-lg" : "bg-white/5 text-slate-mist hover:bg-white/10"
             }`}
@@ -349,7 +373,7 @@ export default function SanggahanPage() {
         <div className="flex-1 relative">
           <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-mist" />
           <input
-            value={search} onChange={(e) => setSearch(e.target.value)}
+            value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }}
             placeholder="Cari nama..."
             className="w-full bg-white/5 border border-white/[0.08] rounded-full pl-9 pr-3 py-2 text-xs text-pure-white placeholder-slate-mist/60 outline-none focus:border-electric-violet/50"
           />
@@ -388,13 +412,35 @@ export default function SanggahanPage() {
         </div>
       ) : (
         <div className="space-y-3 pb-6">
-          {filtered.map((item) => (
+          {pageRows.map((item) => (
             <SanggahanCard
               key={item.id} item={item} processing={processing}
               onApprove={setApproveModal} onRejectClick={(it) => { setRejectModal(it); setRejectionReason(""); }}
               onCancelClick={(it) => { setCancelModal(it); setCancelReason(""); }}
             />
           ))}
+        </div>
+      )}
+
+      {!loading && total > 0 && (
+        <div className="flex items-center justify-between gap-2 px-1 py-2">
+          <p className="text-[11px] text-slate-mist">
+            Menampilkan {shownFrom}–{shownTo} dari {searching ? filtered.length : total} koreksi
+          </p>
+          {totalPages > 1 && (
+            <div className="flex gap-2">
+              <button type="button" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}
+                aria-label="Halaman sebelumnya"
+                className="min-w-11 min-h-11 px-4 rounded-full border border-white/10 text-xs text-slate-mist disabled:opacity-40">
+                Sebelumnya
+              </button>
+              <button type="button" onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages}
+                aria-label="Halaman berikutnya"
+                className="min-w-11 min-h-11 px-4 rounded-full border border-white/10 text-xs text-slate-mist disabled:opacity-40">
+                Berikutnya
+              </button>
+            </div>
+          )}
         </div>
       )}
 

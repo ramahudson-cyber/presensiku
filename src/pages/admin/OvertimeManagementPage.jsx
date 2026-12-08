@@ -3,9 +3,10 @@
 // buatkan lembur langsung untuk pegawai, rekap uang, export Excel.
 // Pola UI mengikuti halaman admin lain (design-card, dark admin-light).
 import { useState, useEffect, useMemo } from "react";
-import { supabase } from "../../lib/supabase";
+import { getEmployees } from "../../services/employeeService";
 import { useAuth } from "../../context/AuthContext";
 import { toast } from "react-toastify";
+import { toUserMessage } from "../../lib/userMessage";
 import {
   getOvertimeRequests,
   reviewOvertimeRequest,
@@ -118,15 +119,11 @@ export default function OvertimeManagementPage() {
   useEffect(() => {
     // setTimeout: hindari setState sinkron di body effect (pola halaman lain).
     const kick = setTimeout(load, 0);
-    const kickMembers = setTimeout(() => {
-      supabase
-        .from("profiles")
-        .select("id, full_name, username, position, role")
-        // Admin tidak menjalani lembur — jangan sampai ikut tercentang.
-        // Negasi (bukan whitelist) supaya role lain yang sah tidak ikut hilang.
-        .not("role", "in", "(super_admin,admin,admin_puskesmas)")
-        .order("full_name")
-        .then(({ data }) => setMembers(data || []));
+    const kickMembers = setTimeout(async () => {
+      // Admin tidak menjalani lembur — jangan sampai ikut tercentang.
+      // Negasi (bukan whitelist) supaya role lain yang sah tidak ikut hilang.
+      const rows = await getEmployees({ excludeRoles: ["super_admin", "admin", "admin_puskesmas"] });
+      setMembers(rows.sort((a, b) => (a.full_name || "").localeCompare(b.full_name || "")));
     }, 0);
     return () => { clearTimeout(kick); clearTimeout(kickMembers); };
   }, []);
@@ -198,7 +195,7 @@ export default function OvertimeManagementPage() {
       setDecide(null);
       await load();
     } catch (err) {
-      toast.error(err.message || "Gagal memproses");
+      toast.error(toUserMessage(err, "Gagal memproses"));
     } finally {
       setProcessing(null);
     }
@@ -213,7 +210,7 @@ export default function OvertimeManagementPage() {
       setCancelRow(null);
       await load();
     } catch (err) {
-      toast.error(err.message || "Gagal membatalkan lembur");
+      toast.error(toUserMessage(err, "Gagal membatalkan lembur"));
     } finally {
       setProcessing(null);
     }
@@ -261,7 +258,7 @@ export default function OvertimeManagementPage() {
         await load();
       }
     } catch (err) {
-      toast.error(err.message || "Gagal membuat lembur");
+      toast.error(toUserMessage(err, "Gagal membuat lembur"));
     } finally {
       setCreating(false);
     }
@@ -292,7 +289,7 @@ export default function OvertimeManagementPage() {
       setShowRate(false);
       toast.success("Tarif lembur tersimpan — berlaku untuk persetujuan berikutnya");
     } catch (err) {
-      toast.error(err.message || "Gagal menyimpan tarif");
+      toast.error(toUserMessage(err, "Gagal menyimpan tarif"));
     } finally {
       setSavingRate(false);
     }
@@ -336,7 +333,7 @@ export default function OvertimeManagementPage() {
       });
       toast.success(`${filtered.length} baris diekspor`);
     } catch (err) {
-      toast.error("Gagal mengekspor: " + err.message);
+      toast.error(toUserMessage(err, "Gagal mengekspor"));
     } finally {
       setExporting(false);
     }

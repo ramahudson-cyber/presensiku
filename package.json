@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "npx vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test \"src/lib/__tests__/*.test.js\""
   },
   "dependencies": {
     "@aparajita/capacitor-biometric-auth": "^10.0.0",
@@ -23,6 +24,7 @@
     "@capacitor/push-notifications": "^8.1.2",
     "@capgo/capacitor-updater": "^8.50.2",
     "@fingerprintjs/fingerprintjs": "^5.2.0",
+    "@sentry/react": "^11.24.0",
     "@supabase/supabase-js": "^2.108.2",
     "@tabler/icons-react": "^3.44.0",
     "@tailwindcss/vite": "^4.3.1",

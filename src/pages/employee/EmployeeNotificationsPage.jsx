@@ -1,11 +1,14 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "../../lib/supabase";
+import { getServerTime, getMySchedules, getShiftSchedules } from "../../services/attendanceService";
+import { getActiveAnnouncements, getAnnouncementAcks, ackAnnouncement, ackAllAnnouncements } from "../../services/announcementService";
+import { getAttendanceByDate } from "../../services/sanggahService";
 import { useAuth } from "../../context/AuthContext";
 import { getWitaDateKey } from "../../lib/shiftTime";
 import { getShiftReminderInfo, getShiftEndReminderInfo, getUnreadCount, reminderToastKey, reminderToastEndKey } from "../../lib/notificationReminder";
 import { Bell, CalendarCheck, CheckCheck, Clock, Search, ChevronRight, Sunset } from "lucide-react";
 import { toast } from "react-toastify";
+import { toUserMessage } from "../../lib/userMessage";
 import { scheduleShiftReminders } from "../../services/pushNotificationService";
 import usePullToRefresh from "../../hooks/usePullToRefresh";
 import PullToRefreshIndicator from "../../components/PullToRefreshIndicator";
@@ -49,36 +52,30 @@ export default function EmployeeNotificationsPage() {
 
   const fetchData = async () => {
     try {
-      const [timeRes, annRes, ackRes, schedRes, shiftRes, attRes] = await Promise.all([
-        supabase.rpc("get_server_time"),
+      const todayKey = getWitaDateKey();
+      const [serverNow, anns, acks, schedRows, defs, att] = await Promise.all([
+        getServerTime(),
         // Kolom eksplisit: halaman ini dibuka semua pegawai tanpa limit —
         // select("*") ikut menarik push_sent_at/published_by/organization_id
         // yang tidak dipakai, sementara content sendiri 2 KB/baris.
-        supabase.from("announcements")
-          .select("id, title, content, priority, expires_at, created_at, published_at")
-          .eq("is_active", true)
-          .or(`expires_at.is.null,expires_at.gte.${new Date().toISOString()}`)
-          .order("created_at", { ascending: false }),
-        supabase.from("announcement_acks").select("announcement_id").eq("user_id", user.id),
-        supabase.from("employee_schedules").select("shift_code").eq("user_id", user.id)
-          .eq("date", getWitaDateKey()).maybeSingle(),
-        supabase.from("shift_schedules")
-          .select("shift_code, day_of_week, start_time, end_time, is_working_day"),
-        supabase.from("attendance").select("clock_in_time, clock_out_time").eq("user_id", user.id)
-          .eq("date", getWitaDateKey()).maybeSingle(),
+        getActiveAnnouncements(),
+        getAnnouncementAcks(user.id),
+        getMySchedules(user.id, todayKey, todayKey),
+        getShiftSchedules(),
+        getAttendanceByDate(user.id, todayKey),
       ]);
 
-      if (timeRes.data) setServerTime(new Date(timeRes.data));
-      setAnnouncements(annRes.data || []);
-      setAckedIds(new Set((ackRes.data || []).map((r) => r.announcement_id)));
-      setTodaySchedule(schedRes.data || null);
-      setShiftDefinitions(shiftRes.data || []);
-      setTodayAttendance(attRes.data || null);
+      setServerTime(serverNow);
+      setAnnouncements(anns);
+      setAckedIds(new Set((acks || []).map((r) => r.announcement_id)));
+      setTodaySchedule(schedRows[0] || null);
+      setShiftDefinitions(defs);
+      setTodayAttendance(att);
       scheduleShiftReminders(
-        timeRes.data ? new Date(timeRes.data) : new Date(),
-        schedRes.data || null,
-        shiftRes.data || [],
-        attRes.data || null
+        serverNow,
+        schedRows[0] || null,
+        defs,
+        att
       );
     } catch (err) {
       console.error("❌ Gagal memuat notifikasi:", err);
@@ -98,14 +95,10 @@ export default function EmployeeNotificationsPage() {
   const handleMarkRead = async (announcementId) => {
     if (ackedIds.has(announcementId)) return;
     try {
-      const { error } = await supabase.from("announcement_acks").insert({
-        user_id: user.id,
-        announcement_id: announcementId,
-      });
-      if (error) throw error;
+      await ackAnnouncement(user.id, announcementId);
       setAckedIds((prev) => new Set(prev).add(announcementId));
     } catch (err) {
-      toast.error("Gagal menandai: " + err.message);
+      toast.error(toUserMessage(err, "Gagal menandai"));
     }
   };
 
@@ -113,14 +106,11 @@ export default function EmployeeNotificationsPage() {
     const unreadIds = announcements.filter((a) => !ackedIds.has(a.id));
     if (unreadIds.length === 0) return;
     try {
-      const { error } = await supabase.from("announcement_acks").insert(
-        unreadIds.map((a) => ({ user_id: user.id, announcement_id: a.id }))
-      );
-      if (error) throw error;
+      await ackAllAnnouncements(user.id, unreadIds.map((a) => a.id));
       setAckedIds(new Set(announcements.map((a) => a.id)));
       toast.success("Semua pengumuman ditandai sudah dibaca");
     } catch (err) {
-      toast.error("Gagal: " + err.message);
+      toast.error(toUserMessage(err, "Gagal menandai sudah dibaca"));
     }
   };
 

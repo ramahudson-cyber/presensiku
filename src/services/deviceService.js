@@ -76,16 +76,13 @@ async function _getDeviceInfo(cachedId) {
           
           if (imeiResult.permissionDenied) {
             // User menolak permission - fallback ke Android ID
-            console.log("⚠️ IMEI permission denied by user, using Android ID fallback");
           } else if (imeiResult.imei) {
             // Permission granted & IMEI berhasil diambil
             visitorId = imeiResult.imei;
             imei = imeiResult.imei;
             serial = imeiResult.serial;
-            console.log("✅ IMEI berhasil diambil:", imei);
           } else if (imeiResult.hasPermission && !imeiResult.imei) {
             // Permission granted tapi IMEI null (device tanpa SIM/IMEI)
-            console.log("⚠️ Permission granted tapi IMEI tidak tersedia");
           }
         } catch (err) {
           console.warn("⚠️ IMEI plugin error/timeout:", err.message);
@@ -96,7 +93,6 @@ async function _getDeviceInfo(cachedId) {
           try {
             const idResult = await withTimeout(Device.getId(), 5000, "Device.getId");
             visitorId = idResult.identifier || idResult.uuid;
-            console.log("📱 Menggunakan Android ID fallback:", visitorId);
           } catch (err2) {
             console.warn("⚠️ Device.getId error/timeout:", err2.message);
           }
@@ -373,7 +369,6 @@ export async function createDeviceRequest(deviceInfo) {
       .single();
 
     if (profile?.role === "super_admin") {
-      console.log("👑 Super Admin login - auto-approve device");
       const { data: req } = await supabase
         .from("device_requests")
         .select("*")
@@ -406,7 +401,6 @@ export async function createDeviceRequest(deviceInfo) {
           last_login_at: new Date().toISOString(),
         });
 
-        console.log("✅ Device auto-approved (super_admin)");
       }
     }
 

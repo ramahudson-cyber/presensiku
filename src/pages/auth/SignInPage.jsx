@@ -158,7 +158,6 @@ export default function SignInPage() {
           document.querySelector("form")?.requestSubmit();
         }
       } catch {
-        console.log("Biometric skipped or failed, fallback to manual login");
       }
     };
     doBioLogin();
@@ -213,18 +212,12 @@ export default function SignInPage() {
 
     try {
       await withTimeout((async () => {
-      console.log("[Login] 1/9 Memverifikasi akun...");
       setLoadingText("Memverifikasi akun...");
       const email = await resolveEmail(username);
-      console.log("[Login] 1/9 OK — email:", email);
 
-      console.log("[Login] 2/9 signIn...");
       setLoadingText("Masuk ke sistem...");
       await signIn(email, password);
-      console.log("[Login] 2/9 OK — signed in");
 
-      console.log("[Login] 3/9 Credential ops...");
-      console.log("[Login] 3/9 Memuat data pengguna...");
       setLoadingText("Memuat data pengguna...");
       const [
         { data: { user: authUser } },
@@ -233,7 +226,6 @@ export default function SignInPage() {
         withTimeout(supabase.auth.getUser(), 15000, "getUser"),
         withTimeout(supabase.from("profiles").select("*").eq("id", (await supabase.auth.getUser()).data.user.id).single(), 15000, "getProfile")
       ]);
-      console.log("[Login] 4/9 OK — user:", authUser?.id, "profile:", profile?.role);
 
       if (!authUser) throw new Error("No session");
       if (!profile) throw new Error("No profile");
@@ -286,7 +278,6 @@ export default function SignInPage() {
           await setBiometricEnabled(false);
         }
       })(), 15000, "credentialOps");
-      console.log("[Login] 3/9 OK — credentials saved/cleared");
 
       setUserEmail(profile.email || email);
       setUserName(profile.full_name || username);
@@ -317,7 +308,6 @@ export default function SignInPage() {
 
       // Admin & super_admin skip device binding and OTP entirely.
       if (profile.role === "super_admin" || profile.role === "admin") {
-        console.log(`[Login] ${profile.role} — skip device binding & OTP`);
         // Tetap catat perangkatnya agar panel Device Terdaftar tidak kosong.
         getDeviceInfo().then(recordSelfDevice).catch(() => {});
         setLoadingText("Memuat dashboard...");
@@ -331,10 +321,8 @@ export default function SignInPage() {
       const deviceInfoResult = await getDeviceInfo();
       setDeviceInfo(deviceInfoResult);
 
-      console.log("[Login] 5/9 Memeriksa perangkat...");
       setLoadingText("Memeriksa perangkat...");
       const deviceCheck = await withTimeout(checkDeviceBinding(authUser.id, deviceInfoResult), 15000, "checkDeviceBinding");
-      console.log("[Login] 5/9 OK — canLogin:", deviceCheck.canLogin, "requiresOtp:", deviceCheck.requiresOtp);
 
       const isDeviceError = deviceCheck.message && deviceCheck.message.startsWith("Gagal cek device");
       if (isDeviceError) {
@@ -350,7 +338,6 @@ export default function SignInPage() {
           setLoading(false);
           return;
         }
-        console.log("[Login] 6/9 Memuat dashboard...");
         setLoadingText("Memuat dashboard...");
         await withTimeout(refreshUser(), 15000, "refreshUser");
         setAuthLoading(false);
@@ -359,10 +346,8 @@ export default function SignInPage() {
         return;
       }
 
-      console.log("[Login] 6/9 Cek status persetujuan...");
       setLoadingText("Cek status persetujuan...");
       const reqStatus = await withTimeout(checkDeviceRequestStatus(authUser.id, deviceInfoResult.visitorId), 15000, "checkDeviceRequestStatus");
-      console.log("[Login] 6/9 OK — hasRequest:", reqStatus.hasRequest, "status:", reqStatus.status);
 
       if (reqStatus.hasRequest) {
         if (reqStatus.status === "pending") {
@@ -385,10 +370,8 @@ export default function SignInPage() {
         }
       }
 
-      console.log("[Login] 7/9 Mengirim OTP...");
       setLoadingText("Mengirim kode OTP...");
       const otpResult = await withTimeout(sendOtpEmail(profile.email || email, profile.full_name || username), 20000, "sendOtpEmail");
-      console.log("[Login] 7/9 OK — otpSent:", otpResult.success);
       if (!otpResult.success) {
         setError("Gagal mengirim OTP: " + (otpResult.error || "Cek koneksi internet"));
         setLoading(false);
@@ -421,7 +404,6 @@ export default function SignInPage() {
       setLoadingText("");
       setAuthLoading(false);
 
-      console.log("[Login] FINISHED — loading=false, error shown if any");
     }
   };
 

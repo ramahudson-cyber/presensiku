@@ -5,6 +5,7 @@ import { getWitaDateKey } from "../../lib/shiftTime";
 import { getCurrentVersion } from "../../services/updateService";
 import { Wallet, Loader2, Download, Info, CalendarSearch } from "lucide-react";
 import { toast } from "react-toastify";
+import { toUserMessage } from "../../lib/userMessage";
 import usePullToRefresh from "../../hooks/usePullToRefresh";
 import PullToRefreshIndicator from "../../components/PullToRefreshIndicator";
 import EmployeeAppBar from "../../components/EmployeeAppBar";
@@ -118,7 +119,7 @@ function EmployeeSalaryPage() {
         toast.error(res?.error || "Gagal membuat slip");
       }
     } catch (err) {
-      toast.error(err.message || "Gagal membuat slip");
+      toast.error(toUserMessage(err, "Gagal membuat slip"));
     } finally {
       setEnsuring(false);
     }

@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { toast } from "react-toastify";
+import { toUserMessage } from "../../lib/userMessage";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "../../lib/supabase";
+import { getShiftsMaster } from "../../services/attendanceService";
 import { Loader2 } from "lucide-react";
 import {
   getMyDisputableAttendance, getMySanggahan, createSanggahan, cancelMySanggahan,
@@ -197,12 +198,12 @@ export default function SanggahPage() {
       const [att, mySanggahan, shiftsMaster] = await Promise.all([
         getMyDisputableAttendance(user.id),
         getMySanggahan(),
-        supabase.from("shifts").select("code, name"),
+        getShiftsMaster(),
       ]);
       setDisputable(att);
       disputableRef.current = att;
       setSanggahan(mySanggahan);
-      setShiftNames(Object.fromEntries((shiftsMaster.data || []).map((s) => [s.code, s.name])));
+      setShiftNames(Object.fromEntries((shiftsMaster || []).map((s) => [s.code, s.name])));
       setDisputable(att);
       disputableRef.current = att;
       setSanggahan(mySanggahan);
@@ -210,7 +211,7 @@ export default function SanggahPage() {
       setSelectedDate((prev) => prev ?? (att[0]?.date || null));
     } catch (err) {
       console.error(err);
-      toast.error("Gagal memuat koreksi: " + (err.message || ""), { position: "bottom-center" });
+      toast.error(toUserMessage(err, "Gagal memuat koreksi"), { position: "bottom-center" });
     } finally {
       setLoading(false);
     }
@@ -299,7 +300,7 @@ export default function SanggahPage() {
       await load();
       setSuccessOpen(true);
     } catch (err) {
-      toast.error(err.message || "Gagal mengirim koreksi", { position: "bottom-center" });
+      toast.error(toUserMessage(err, "Gagal mengirim koreksi"), { position: "bottom-center" });
     } finally {
       setSubmitting(false);
     }
@@ -312,7 +313,7 @@ export default function SanggahPage() {
       toast.success("Koreksi dibatalkan", { position: "bottom-center" });
       await load();
     } catch (err) {
-      toast.error(err.message || "Gagal membatalkan", { position: "bottom-center" });
+      toast.error(toUserMessage(err, "Gagal membatalkan"), { position: "bottom-center" });
     }
   };
 
@@ -352,7 +353,7 @@ export default function SanggahPage() {
       closeEdit();
       await load();
     } catch (err) {
-      toast.error(err.message || "Gagal memperbarui koreksi", { position: "bottom-center" });
+      toast.error(toUserMessage(err, "Gagal memperbarui koreksi"), { position: "bottom-center" });
     } finally {
       setEditSaving(false);
     }

@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
+import { toUserMessage } from "../../../lib/userMessage";
 import {
   getMyOvertimeRequest, cancelOvertimeRequest,
 } from "../../../services/overtimeService";
@@ -80,7 +81,7 @@ export default function OvertimeDetailPage() {
       toast.success("Pengajuan dibatalkan", { position: "bottom-center" });
       navigate("/employee/overtime", { replace: true });
     } catch (e) {
-      toast.error(e.message || "Gagal membatalkan pengajuan", { position: "bottom-center" });
+      toast.error(toUserMessage(e, "Gagal membatalkan pengajuan"), { position: "bottom-center" });
     } finally {
       setCancelling(false);
     }

@@ -27,6 +27,7 @@ import { cancelCheckInReminder } from "../../services/pushNotificationService";
 import { getMondayFirstDayOfWeek, getWitaDateKey, getWitaParts, isShiftEnded, isCheckInWindowOpen } from "../../lib/shiftTime";
 import usePullToRefresh from "../../hooks/usePullToRefresh";
 import PullToRefreshIndicator from "../../components/PullToRefreshIndicator";
+import Skeleton from "../../components/Skeleton";
 import OfflineNoticeDialog from "../../components/OfflineNoticeDialog";
 import FaceVerifySheet from "../../components/FaceVerifySheet";
 import { getSetting } from "../../lib/settings";
@@ -101,6 +102,8 @@ export default function AttendancePage() {
   const [successMsg, setSuccessMsg] = useState("");
   const [isFakeGPS, setIsFakeGPS] = useState(false);
   const [saving, setSaving] = useState(false);
+  // M3: fetch awal status + jadwal hari ini (skeleton sampai keduanya selesai).
+  const [initialLoading, setInitialLoading] = useState(true);
   // Definisi shift untuk baris absensi malam kemarin (lintas malam) —
   // dipakai menghitung batas absen pulang baris tersebut
   const [nightShiftDef, setNightShiftDef] = useState(null);
@@ -174,8 +177,7 @@ export default function AttendancePage() {
   useEffect(() => {
     syncServerTime();
     getLocation();
-    fetchTodayAttendance();
-    fetchTodaySchedule();
+    Promise.allSettled([fetchTodayAttendance(), fetchTodaySchedule()]).finally(() => setInitialLoading(false));
     getDeviceVisitorId();
     getPuskesmasLocation().then(loc => {
       if (loc) setPuskesmasLocation(loc);
@@ -1310,7 +1312,7 @@ export default function AttendancePage() {
               <p className="text-[11.5px] font-extrabold leading-snug m-0">
                 {offlineQueued ? "Absen tersimpan di perangkat" : "Mode offline"}
               </p>
-              <p className="text-[10.5px] font-medium leading-snug m-0 mt-0.5" style={{ opacity: 0.92 }}>
+              <p className="text-[11px] font-medium leading-snug m-0 mt-0.5" style={{ opacity: 0.92 }}>
                 {offlineQueued
                   ? (isOnline ? "Mengirim ke server…" : "Akan terkirim otomatis saat sinyal kembali.")
                   : "Absen masuk tetap bisa — tersimpan lalu terkirim saat sinyal kembali."}
@@ -1318,8 +1320,8 @@ export default function AttendancePage() {
             </div>
             {offlineQueued && isOnline && (
               <button
-                type="button" onClick={flushOfflineQueue}
-                className="shrink-0 self-center rounded-full px-2.5 py-1 text-[10px] font-extrabold"
+                type="button" aria-label="Kirim antrean offline sekarang" onClick={flushOfflineQueue}
+                className="shrink-0 self-center rounded-full px-2.5 py-1 text-[11px] font-extrabold"
                 style={{ background: "rgba(255,255,255,0.22)", color: "#fff", border: "none", fontFamily: "inherit" }}
               >
                 Kirim
@@ -1369,7 +1371,7 @@ export default function AttendancePage() {
         {/* Top: Server Time + Location Card */}
         {/* Back + Presensi Title */}
         <div className="pointer-events-auto flex items-center gap-3 mb-3">
-          <button onClick={() => navigate(-1)} className="active:scale-90 transition-transform">
+          <button onClick={() => navigate(-1)} aria-label="Kembali" className="active:scale-90 transition-transform min-w-11 min-h-11 flex items-center justify-center">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="text-black"><path d="M15 19l-7-7 7-7" /></svg>
           </button>
           <h1 className="text-xl font-bold text-black">Presensi</h1>
@@ -1389,7 +1391,7 @@ export default function AttendancePage() {
                 </div>
                 <div>
                   <p className="text-[13px] font-extrabold text-white tracking-tight leading-tight">{matchedLocation?.name || puskesmasLocation.name || "Lokasi Presensi"}</p>
-                  <p className="text-[8px] font-semibold text-white/70 uppercase tracking-[0.5px]">Lokasi Presensi</p>
+                  <p className="text-[11px] font-semibold text-white/70 uppercase tracking-[0.5px]">Lokasi Presensi</p>
                 </div>
               </div>
               <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full ${
@@ -1403,7 +1405,7 @@ export default function AttendancePage() {
                   locationStatus === "valid" ? "bg-emerald-500 shadow-[0_1px_2px_rgba(16,185,129,0.08)] animate-breathe" :
                   locationStatus === "invalid" ? "bg-red-300" : "bg-white/50"
                 }`}></span>
-                <span className={`text-[8px] font-bold uppercase tracking-[0.3px] ${
+                <span className={`text-[11px] font-bold uppercase tracking-[0.3px] ${
                   locationStatus === "valid" ? "text-[#1F74E0]" :
                   locationStatus === "invalid" ? "text-red-100" :
                   "text-white/70"
@@ -1423,16 +1425,16 @@ export default function AttendancePage() {
                   {witaClockStr}
                 </div>
                 <div className="flex items-center justify-center gap-1.5 mt-2">
-                  <span className="text-[9px] font-bold text-white/70 tracking-[0.5px]">Wita</span>
+                  <span className="text-[11px] font-bold text-white/70 tracking-[0.5px]">Wita</span>
                   {serverTime ? (
                     <>
                       <span className="w-1.5 h-1.5 rounded-full bg-green-yellow shadow-[0_1px_2px_rgba(173,255,47,0.08)] animate-breathe"></span>
-                      <span className="text-[9px] font-semibold text-white/70">Tersinkron {syncTimeStr}</span>
+                      <span className="text-[11px] font-semibold text-white/70">Tersinkron {syncTimeStr}</span>
                     </>
                   ) : (
                     <>
                       <Loader2 size={10} className="animate-spin text-white/70" />
-                      <span className="text-[9px] font-semibold text-white/70">Sinkronisasi...</span>
+                      <span className="text-[11px] font-semibold text-white/70">Sinkronisasi...</span>
                     </>
                   )}
                 </div>
@@ -1447,7 +1449,7 @@ export default function AttendancePage() {
                 <span className="text-[22px] font-extrabold tracking-wide text-white hero-card-bg">
                   {todayAttendance.attendance_status === "izin" ? "IZIN" : "SAKIT"}
                 </span>
-                <span className="text-[9px] text-white/70 mt-0.5">Disetujui</span>
+                <span className="text-[11px] text-white/70 mt-0.5">Disetujui</span>
               </div>
               <span className="text-[12px] font-semibold text-black text-center">
                 {todayAttendance.attendance_status === "izin"
@@ -1464,7 +1466,7 @@ export default function AttendancePage() {
                 <span className="text-[22px] font-extrabold tracking-wide text-white hero-card-bg">
                   Koreksi
                 </span>
-                <span className="text-[9px] text-white/70 mt-0.5">Disetujui</span>
+                <span className="text-[11px] text-white/70 mt-0.5">Disetujui</span>
               </div>
               <span className="text-[12px] font-semibold text-black text-center">
                 Absensi hari ini telah dikoreksi — tidak perlu absen
@@ -1475,19 +1477,19 @@ export default function AttendancePage() {
           {/* Error banner */}
           {error && (
             <div className="px-3 py-2 rounded-xl">
-              <p className="text-[10px] text-red-600 font-medium">{error}</p>
+              <p className="text-[11px] text-red-600 font-medium">{error}</p>
             </div>
           )}
           {successMsg && (
             <div className="px-3 py-2 rounded-xl flex items-center gap-2">
               <CheckCircle2 size={12} className="text-green-yellow shrink-0" />
-              <p className="text-[10px] text-green-600">{successMsg}</p>
+              <p className="text-[11px] text-green-600">{successMsg}</p>
             </div>
           )}
           {isFakeGPS && (
             <div className="px-3 py-2 rounded-xl flex items-center gap-2">
               <ShieldAlert size={12} className="text-red-400 shrink-0" />
-              <p className="text-[9px] text-red-600 font-medium">Terdeteksi Fake GPS! Absen ditolak.</p>
+              <p className="text-[11px] text-red-600 font-medium">Terdeteksi Fake GPS! Absen ditolak.</p>
             </div>
           )}
 	        </div>
@@ -1495,19 +1497,34 @@ export default function AttendancePage() {
 
 	        {/* Zoom controls */}
 	        <div className="absolute bottom-28 right-4 flex flex-col gap-2 pointer-events-auto z-20">
-	          <button onClick={() => zoomMapRef.current?.zoomIn()}
-	            className="w-9 h-9 rounded-xl bg-white/80 backdrop-blur-xl border border-black/10 flex items-center justify-center shadow-sm hover:bg-white transition-all">
+	          <button onClick={() => zoomMapRef.current?.zoomIn()} aria-label="Perbesar peta"
+	            className="w-11 h-11 rounded-xl bg-white/80 backdrop-blur-xl border border-black/10 flex items-center justify-center shadow-sm hover:bg-white transition-all">
 	            <Plus size={16} className="text-black" />
 	          </button>
-	          <button onClick={() => zoomMapRef.current?.zoomOut()}
-	            className="w-9 h-9 rounded-xl bg-white/80 backdrop-blur-xl border border-black/10 flex items-center justify-center shadow-sm hover:bg-white transition-all">
+	          <button onClick={() => zoomMapRef.current?.zoomOut()} aria-label="Perkecil peta"
+	            className="w-11 h-11 rounded-xl bg-white/80 backdrop-blur-xl border border-black/10 flex items-center justify-center shadow-sm hover:bg-white transition-all">
 	            <Minus size={16} className="text-black" />
 	          </button>
 	        </div>
 	      </div>
 	
 	          {/* ── Panel kesiapan absen — data dari DB, sidik jari di tepi atas ── */}
-          {!hideReadySheet && (
+          {initialLoading ? (
+            <div className="relative z-20 mx-4 mb-4 rounded-[24px] bg-white p-5 shadow-lg" role="status" aria-label="Memuat status absensi">
+              <div className="flex items-center gap-3">
+                <Skeleton width={44} height={44} radius={999} />
+                <div className="flex-1" style={{ display: "grid", gap: 8 }}>
+                  <Skeleton width="55%" height={13} />
+                  <Skeleton width="80%" height={10} />
+                </div>
+              </div>
+              <div className="mt-4" style={{ display: "grid", gap: 10 }}>
+                <Skeleton width="100%" height={12} />
+                <Skeleton width="70%" height={12} />
+              </div>
+              <Skeleton width="100%" height={48} radius={999} style={{ marginTop: 16 }} />
+            </div>
+          ) : !hideReadySheet && (
             <AttendanceReadySheet
               mode={isCheckoutMode ? "checkout" : "checkin"}
               title={sheetTitle}
@@ -1578,11 +1595,11 @@ export default function AttendancePage() {
           </div>
           <div className="grid grid-cols-2 gap-2.5 mb-5">
             <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3 text-center">
-              <p className="text-[9px] font-bold tracking-wider text-slate-400">Waktu Wita</p>
+              <p className="text-[11px] font-bold tracking-wider text-slate-500">Waktu Wita</p>
               <p className="text-sm font-bold text-slate-900 mt-0.5 tabular-nums">{syncTimeStr || "--:--"}</p>
             </div>
             <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3 text-center">
-              <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">Lokasi</p>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Lokasi</p>
               <p className={`text-sm font-bold mt-0.5 ${isFakeGPS ? "text-red-500" : locationStatus === "valid" ? "text-emerald-600" : "text-amber-600"}`}>
                 {isFakeGPS ? "Fake GPS!" : locationStatus === "valid" ? "Dalam Radius" : "Periksa Lokasi"}
               </p>
@@ -1590,11 +1607,13 @@ export default function AttendancePage() {
           </div>
           <div className="flex gap-3">
             <button
+              aria-label="Batalkan absen pulang"
               onClick={() => setShowCheckoutConfirm(false)}
               disabled={saving}
               className="flex-1 py-3 rounded-full border border-gray-300 text-gray-600 text-sm font-semibold transition-all active:scale-95 hover:bg-gray-50 disabled:opacity-50"
             >Batal</button>
             <button
+              aria-label="Ya, absen pulang sekarang"
               onClick={() => { setShowCheckoutConfirm(false); handleCheckOut(); }}
               disabled={saving}
               className="flex-1 py-3 rounded-full text-white text-sm font-bold transition-all active:scale-95 disabled:opacity-50"
@@ -1652,8 +1671,8 @@ export default function AttendancePage() {
 
             {/* Close button */}
             <div className="absolute top-4 right-4 z-10">
-              <button onClick={() => setShowScheduleAlert(false)}
-                className="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center hover:bg-slate-200 transition-all group">
+              <button onClick={() => setShowScheduleAlert(false)} aria-label="Tutup peringatan jadwal"
+                className="w-11 h-11 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center hover:bg-slate-200 transition-all group">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2" strokeLinecap="round" className="group-hover:stroke-slate-800 transition-colors">
                   <line x1="18" y1="6" x2="6" y2="18"/>
                   <line x1="6" y1="6" x2="18" y2="18"/>
@@ -1689,7 +1708,7 @@ export default function AttendancePage() {
               </p>
 
               {/* Tutup button */}
-              <button onClick={() => setShowScheduleAlert(false)}
+              <button onClick={() => setShowScheduleAlert(false)} aria-label="Tutup"
                 className="w-full py-3.5 px-6 rounded-xl text-white font-bold text-sm tracking-wide shadow-lg active:scale-[0.97] transition-all duration-150 bg-[linear-gradient(135deg,#2F8BF8,#1F74E0,#1D6FD0)] hover:shadow-[0_1px_2px_rgba(47,139,248,0.08)] hover:scale-[1.02]">
                 Tutup
               </button>

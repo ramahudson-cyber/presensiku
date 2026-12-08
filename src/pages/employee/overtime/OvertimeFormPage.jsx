@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import { toUserMessage } from "../../../lib/userMessage";
 import { createOvertimeRequest, getOvertimeConfig } from "../../../services/overtimeService";
 import {
   OT, Icon, LightAppBar, rupiah, durationLabel, fmtDate,
@@ -76,7 +77,7 @@ export default function OvertimeFormPage() {
       toast.success("Pengajuan lembur terkirim, menunggu persetujuan atasan", { position: "bottom-center" });
       navigate("/employee/overtime", { replace: true });
     } catch (err) {
-      toast.error(err.message || "Gagal mengirim pengajuan", { position: "bottom-center" });
+      toast.error(toUserMessage(err, "Gagal mengirim pengajuan"), { position: "bottom-center" });
     } finally {
       setSaving(false);
     }

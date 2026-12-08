@@ -1,8 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import { getAttendanceHistory } from "../../services/attendanceService";
-import { supabase } from "../../lib/supabase";
+import { getAttendanceHistory, getServerTime, getMySchedules, getShiftSchedules } from "../../services/attendanceService";
 import {
   getShiftDefinition, getWitaParts, isShiftEnded, getEarlyLeaveInfo, formatDuration,
 } from "../../lib/shiftTime";
@@ -85,23 +84,12 @@ export default function EmployeeHistory() {
     const schedDateTo = isCurrentMonth ? todayWita : dateTo;
 
     try {
-      const [{ data: serverTimeData }, attData, schedRes, shiftDefinitionsRes] = await Promise.all([
-        supabase.rpc("get_server_time"),
+      const [serverNow, attData, schedules, shiftDefinitions] = await Promise.all([
+        getServerTime(),
         getAttendanceHistory(user.id, null, dateFrom, dateTo),
-        supabase
-          .from("employee_schedules")
-          .select("date, shift_code")
-          .eq("user_id", user.id)
-          .gte("date", dateFrom)
-          .lte("date", schedDateTo),
-        supabase
-          .from("shift_schedules")
-          .select("shift_code, day_of_week, end_time, crosses_midnight, is_working_day"),
+        getMySchedules(user.id, dateFrom, schedDateTo),
+        getShiftSchedules(),
       ]);
-
-      const serverNow = new Date(serverTimeData || Date.now());
-      const shiftDefinitions = shiftDefinitionsRes.data || [];
-      const schedules = schedRes.data || [];
 
       setShiftDefs(shiftDefinitions);
       setSchedList(schedules);
@@ -338,7 +326,7 @@ export default function EmployeeHistory() {
 
             {monthPicker && (
               <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-56 bg-white rounded-2xl shadow-2xl border border-slate-100 py-1.5 z-40">
-                <p className="px-3.5 py-1 text-[9.5px] font-bold tracking-widest text-slate-400">Bulan ini</p>
+                <p className="px-3.5 py-1 text-[11px] font-bold tracking-widest text-slate-500">Bulan ini</p>
                 <button type="button" onClick={goThisMonth}
                   className="w-full px-3.5 py-2 text-left text-[12.5px] font-semibold transition"
                   style={{ color: "#2F8BF8" }}>
@@ -352,9 +340,9 @@ export default function EmployeeHistory() {
                       style={{ color: month === i ? "#2F8BF8" : "#475569", fontWeight: month === i ? 800 : 500 }}>
                       {nm}
                       <span className="flex items-center gap-1">
-                        <span onClick={(e) => { e.stopPropagation(); setYear((y) => Math.max(2020, y - 1)); }} className="px-1.5 text-slate-400">‹</span>
-                        <span className="text-[10px] text-slate-400">{year}</span>
-                        <span onClick={(e) => { e.stopPropagation(); setYear((y) => y + 1); }} className="px-1.5 text-slate-400">›</span>
+                        <span onClick={(e) => { e.stopPropagation(); setYear((y) => Math.max(2020, y - 1)); }} className="px-1.5 text-slate-500">‹</span>
+                        <span className="text-[11px] text-slate-500">{year}</span>
+                        <span onClick={(e) => { e.stopPropagation(); setYear((y) => y + 1); }} className="px-1.5 text-slate-500">›</span>
                       </span>
                     </button>
                   ))}
@@ -433,11 +421,11 @@ export default function EmployeeHistory() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-end gap-2.5 min-w-0">
                     <div className="text-[38px] font-extrabold leading-none tracking-[-0.045em] text-slate-900 tabular-nums">
-                      {pctHadir}<span className="text-[17px] font-extrabold tracking-tight" style={{ color: "#94A3B8" }}>%</span>
+                      {pctHadir}<span className="text-[17px] font-extrabold tracking-tight" style={{ color: "#64748B" }}>%</span>
                     </div>
                     <div className="pb-1 min-w-0">
                       <p className="m-0 text-[11.5px] font-extrabold" style={{ color: "#475569", letterSpacing: "-0.005em" }}>Tingkat kehadiran</p>
-                      <p className="m-0 mt-0.5 text-[10.5px] font-semibold" style={{ color: "#64748B" }}>
+                      <p className="m-0 mt-0.5 text-[11px] font-semibold" style={{ color: "#64748B" }}>
                         {totalHadir} dari {totalRecorded} hari kerja
                       </p>
                     </div>
@@ -459,7 +447,7 @@ export default function EmployeeHistory() {
                   <div className="grid" style={{ gridTemplateColumns: "32px 1fr", gap: 8 }}>
                     <div className="flex flex-col justify-between items-end" style={{ height: CHART_H, paddingBottom: 1 }}>
                       {["100%", "50%", "0%"].map((t) => (
-                        <span key={t} className="text-[8.5px] font-bold tabular-nums" style={{ color: "#94A3B8" }}>{t}</span>
+                        <span key={t} className="text-[11px] font-bold tabular-nums" style={{ color: "#64748B" }}>{t}</span>
                       ))}
                     </div>
                     <div className="relative" style={{ height: CHART_H }}>
@@ -492,11 +480,11 @@ export default function EmployeeHistory() {
                     <div className="grid grid-cols-5" style={{ gap: 6, padding: "0 3px" }}>
                       {chartBars.map((c) => (
                         <div key={c.key} className="flex flex-col items-center min-w-0 pt-2">
-                          <span className="inline-flex items-center gap-1 text-[9.5px] font-extrabold whitespace-nowrap" style={{ color: "#475569" }}>
+                          <span className="inline-flex items-center gap-1 text-[11px] font-extrabold whitespace-nowrap" style={{ color: "#475569" }}>
                             <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: c.color }} />
                             {c.label}
                           </span>
-                          <span className="text-[9px] font-bold tabular-nums" style={{ color: "#64748B" }}>{c.pct}%</span>
+                          <span className="text-[11px] font-bold tabular-nums" style={{ color: "#64748B" }}>{c.pct}%</span>
                         </div>
                       ))}
                     </div>
@@ -507,7 +495,7 @@ export default function EmployeeHistory() {
                   <span className="w-5 h-5 rounded-[7px] flex items-center justify-center shrink-0" style={{ background: "#EEF6FF" }}>
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#2F8BF8" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2" /></svg>
                   </span>
-                  <p className="m-0 text-[10px] font-semibold leading-relaxed" style={{ color: "#64748B" }}>
+                  <p className="m-0 text-[11px] font-semibold leading-relaxed" style={{ color: "#64748B" }}>
                     Kehadiran dihitung dari hari kerja yang tercatat pada bulan berjalan.
                   </p>
                 </div>
@@ -529,7 +517,7 @@ export default function EmployeeHistory() {
                       </svg>
                     </span>
                     <p className="text-[11.5px] font-extrabold text-slate-900 mt-2.5 truncate">Tepat Waktu</p>
-                    <p className="text-[10px] text-slate-500 truncate mt-0.5">{hadir} dari {totalHadir} Kehadiran</p>
+                    <p className="text-[11px] text-slate-500 truncate mt-0.5">{hadir} dari {totalHadir} Kehadiran</p>
                     <p className="text-[12px] font-extrabold leading-tight mt-1" style={{ color: "#2F8BF8" }}>{onTimePct}%</p>
                   </div>
 
@@ -541,7 +529,7 @@ export default function EmployeeHistory() {
                       </svg>
                     </span>
                     <p className="text-[11.5px] font-extrabold text-slate-900 mt-2.5 truncate">Pulang Cepat</p>
-                    <p className="text-[10px] text-slate-500 truncate mt-0.5">{earlyCount} Hari</p>
+                    <p className="text-[11px] text-slate-500 truncate mt-0.5">{earlyCount} Hari</p>
                   </div>
                 </div>
               </div>
@@ -566,7 +554,7 @@ export default function EmployeeHistory() {
                         <path d="M16 2v4M8 2v4M3 10h18" />
                       </svg>
                       <p className="text-[13px] font-bold text-slate-700">Belum ada absensi</p>
-                      <p className="text-[11px] text-slate-400 mt-1">Tidak ada catatan kehadiran di {periodLabel}</p>
+                      <p className="text-[11px] text-slate-500 mt-1">Tidak ada catatan kehadiran di {periodLabel}</p>
                     </div>
                   ) : (
                     <div>
@@ -576,9 +564,9 @@ export default function EmployeeHistory() {
                           <Link key={r.key} to="/employee/history/all"
                             className={"flex items-center gap-2 px-3.5 py-2.5 active:bg-slate-50 transition" + (i > 0 ? " border-t border-slate-100" : "")}>
                             <span className="w-8 text-center leading-tight shrink-0">
-                              <span className="block text-[9.5px] font-medium text-slate-400">{r.dayShort}</span>
+                              <span className="block text-[11px] font-medium text-slate-500">{r.dayShort}</span>
                               <span className="block text-[16px] font-extrabold text-slate-900 my-0.5 tracking-tight">{r.dateNum}</span>
-                              <span className="block text-[9.5px] font-medium text-slate-400">{r.monthShort}</span>
+                              <span className="block text-[11px] font-medium text-slate-500">{r.monthShort}</span>
                             </span>
 
                             <span className="w-px self-stretch shrink-0" style={{ background: "#E9EEF6" }} />
@@ -589,10 +577,10 @@ export default function EmployeeHistory() {
 
                             <span className="min-w-0 flex-1">
                               <span className="block text-[13px] font-extrabold text-slate-900 leading-tight truncate">{r.label}</span>
-                              <span className="block text-[11px] font-medium text-slate-400 mt-0.5 truncate">{r.time}</span>
+                              <span className="block text-[11px] font-medium text-slate-500 mt-0.5 truncate">{r.time}</span>
                             </span>
 
-                            <span className="px-2.5 py-1 rounded-full text-[10.5px] font-bold whitespace-nowrap shrink-0"
+                            <span className="px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0"
                               style={{ background: c.chip, color: c.text }}>
                               {r.badge}
                             </span>

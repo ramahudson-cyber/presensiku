@@ -2,7 +2,8 @@ import { useRef, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Loader2, Camera, CheckCircle2, RotateCcw } from "lucide-react";
 import { toast } from "react-toastify";
-import { supabase } from "../../lib/supabase";
+import { toUserMessage } from "../../lib/userMessage";
+import { getMyFaceEnrollment, saveFaceEnrollment } from "../../services/faceService";
 import { useAuth } from "../../context/AuthContext";
 import EmployeeAppBar from "../../components/EmployeeAppBar";
 import FaceCameraView from "../../components/FaceCameraView";
@@ -50,11 +51,7 @@ export default function FaceEnrollmentPage() {
     if (!user?.id) return;
     let cancelled = false;
     (async () => {
-      const { data } = await supabase
-        .from("face_enrollments")
-        .select("user_id, updated_at")
-        .eq("user_id", user.id)
-        .maybeSingle();
+      const data = await getMyFaceEnrollment(user.id);
       if (!cancelled) setExisting(!!data);
     })();
     return () => { cancelled = true; };
@@ -92,18 +89,9 @@ export default function FaceEnrollmentPage() {
     setSaving(true);
     try {
       // organization_id diisi trigger set_org_from_user(); tidak dikirim manual.
-      const { error } = await supabase
-        .from("face_enrollments")
-        .upsert(
-          {
-            user_id: user.id,
-            descriptor,
-            model_version: MODEL_VERSION,
-            updated_at: new Date().toISOString(),
-          },
-          { onConflict: "user_id" }
-        );
-      if (error) {
+      try {
+        await saveFaceEnrollment(user.id, descriptor, MODEL_VERSION);
+      } catch (error) {
         // Pesan SQL mentah tidak berguna bagi pegawai; akar masalahnya hampir
         // selalu profil tanpa instansi (trigger tidak bisa mengisi NULL).
         const msg = /organization_id/i.test(error.message || "")
@@ -113,7 +101,7 @@ export default function FaceEnrollmentPage() {
       }
       setDone(true);
     } catch (err) {
-      toast.error("Gagal menyimpan wajah: " + (err.message || "coba lagi"), { position: "bottom-center" });
+      toast.error(toUserMessage(err, "Gagal menyimpan wajah"), { position: "bottom-center" });
     } finally {
       setSaving(false);
     }

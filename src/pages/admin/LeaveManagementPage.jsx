@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
-import { getLeaveRequests, approveLeaveRequest, rejectLeaveRequest, countLeaveDays } from "../../services/leaveService";
+import { getLeaveRequestsPage, getLeaveCounts, approveLeaveRequest, rejectLeaveRequest, countLeaveDays } from "../../services/leaveService";
 import { toast } from "react-toastify";
+import { toUserMessage } from "../../lib/userMessage";
 import usePullToRefresh from "../../hooks/usePullToRefresh";
 import PullToRefreshIndicator from "../../components/PullToRefreshIndicator";
 import Skeleton from "../../components/Skeleton";
@@ -209,12 +210,22 @@ export default function LeaveManagementPage() {
   const [successToast, setSuccessToast] = useState("");
   // Lampiran yang sedang dipratinjau. Foto hanya diunduh saat sheet dibuka.
   const [attachmentView, setAttachmentView] = useState(null);
+  // Paginasi server-side (H3): 50 baris/halaman, total dari count exact.
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [counts, setCounts] = useState({ pending: 0, approved: 0, rejected: 0, total: 0 });
+  const PAGE_SIZE = 50;
 
   const load = async () => {
     try {
       setLoading(true);
-      const data = activeTab === "pending" ? await getLeaveRequests("pending") : await getLeaveRequests(null);
-      setItems(data || []);
+      const [{ rows, total }, c] = await Promise.all([
+        getLeaveRequestsPage({ status: activeTab === "pending" ? "pending" : null, page, pageSize: PAGE_SIZE }),
+        getLeaveCounts(),
+      ]);
+      setItems(rows || []);
+      setTotal(total);
+      setCounts(c);
     } catch {
       // silent — keep existing state
     } finally {
@@ -222,14 +233,18 @@ export default function LeaveManagementPage() {
     }
   };
 
-  useEffect(() => { load(); }, [activeTab]);
+  useEffect(() => { load(); }, [activeTab, page]);
 
   const { pullDistance, isRefreshing } = usePullToRefresh(load);
 
-  const pendingCount = items.filter(i => i.status === "pending").length;
-  const approvedCount = items.filter(i => i.status === "approved").length;
-  const rejectedCount = items.filter(i => i.status === "rejected").length;
-  const totalDays = items.reduce((sum, i) => sum + countLeaveDays(i.start_date, i.end_date), 0);
+  // Statistik dari count server (bukan dari halaman yang sedang tampil).
+  const pendingCount = counts.pending;
+  const approvedCount = counts.approved;
+  const rejectedCount = counts.rejected;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+  // Setelah approve/tolak, total bisa menyusut di bawah halaman aktif.
+  useEffect(() => { if (page > totalPages) setPage(totalPages); }, [totalPages]);
 
   const handleApprove = async (id) => {
     if (!confirm("Setujui permohonan ini?")) return;
@@ -243,7 +258,7 @@ export default function LeaveManagementPage() {
       await load();
       setTimeout(() => setSuccessToast(""), 4000);
     } catch (e) {
-      toast.error(e.message || "Gagal menyetujui", { position: "bottom-center" });
+      toast.error(toUserMessage(e, "Gagal menyetujui"), { position: "bottom-center" });
     } finally {
       setProcessing(false);
     }
@@ -260,7 +275,7 @@ export default function LeaveManagementPage() {
       setRejectionReason("");
       await load();
     } catch (e) {
-      toast.error(e.message || "Gagal menolak", { position: "bottom-center" });
+      toast.error(toUserMessage(e, "Gagal menolak"), { position: "bottom-center" });
     } finally {
       setProcessing(false);
     }
@@ -278,7 +293,7 @@ export default function LeaveManagementPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
         <div className="min-w-0">
           <p className="text-slate-mist text-sm flex items-center gap-1.5">
-            {monthLabel} · {items.length} pengajuan masuk · {pendingCount > 0 ? `${pendingCount} butuh keputusan` : "semua sudah diproses"}
+            {monthLabel} · {total} pengajuan masuk · {pendingCount > 0 ? `${pendingCount} butuh keputusan` : "semua sudah diproses"}
           </p>
         </div>
       </div>
@@ -315,11 +330,11 @@ export default function LeaveManagementPage() {
           </article>
 
           <article style={{ padding: "32px 26px", background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 20, boxShadow: "0 2px 4px rgba(0,0,0,0.04)", transition: "all .4s cubic-bezier(0.32,0.72,0,1)" }} onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-3px)"; e.currentTarget.style.borderColor = "rgba(245,158,11,0.35)"; }} onMouseLeave={(e) => { e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.borderColor = "#e2e8f0"; }}>
-            <div style={{ fontSize: 64, fontWeight: 800, letterSpacing: "-0.04em", lineHeight: 1, fontVariantNumeric: "tabular-nums", color: "#d97706" }}>{totalDays}</div>
+            <div style={{ fontSize: 64, fontWeight: 800, letterSpacing: "-0.04em", lineHeight: 1, fontVariantNumeric: "tabular-nums", color: "#d97706" }}>{counts.total}</div>
             <div style={{ fontSize: 13, textTransform: "uppercase", letterSpacing: "0.14em", color: "#64748b", fontWeight: 700, marginTop: 14, display: "flex", alignItems: "center", gap: 9 }}>
-              <span style={{ color: "#fde68a" }}><IconCalendar /></span> Total Hari
+              <span style={{ color: "#fde68a" }}><IconCalendar /></span> Total
             </div>
-            <div style={{ fontSize: 13.5, color: "#94a3b8", marginTop: 6, fontVariantNumeric: "tabular-nums" }}>terpakai semua</div>
+            <div style={{ fontSize: 13.5, color: "#94a3b8", marginTop: 6, fontVariantNumeric: "tabular-nums" }}>pengajuan</div>
           </article>
         </div>
       </section>
@@ -344,10 +359,10 @@ export default function LeaveManagementPage() {
                 <b style={{ fontSize: 20, fontWeight: 800, letterSpacing: "-0.01em", lineHeight: 1.2, color: "#0f172a" }}>
                   {activeTab === "pending" ? "Permohonan Menunggu" : "Semua Permohonan"}
                 </b>
-                <p style={{ fontSize: 13, color: "#94a3b8", fontWeight: 500, marginTop: 4 }}>{items.length} permohonan</p>
+                <p style={{ fontSize: 13, color: "#94a3b8", fontWeight: 500, marginTop: 4 }}>Menampilkan {items.length === 0 ? 0 : (page - 1) * PAGE_SIZE + 1}–{(page - 1) * PAGE_SIZE + items.length} dari {total} permohonan</p>
               </div>
               <span style={{ marginLeft: "auto", fontSize: 14, fontWeight: 700, color: "#64748b", fontVariantNumeric: "tabular-nums", letterSpacing: "0.02em" }}>
-                {pendingCount > 0 ? `${pendingCount} / ${items.length}` : items.length}
+                {pendingCount > 0 ? `${pendingCount} / ${total}` : total}
               </span>
             </header>
 
@@ -396,6 +411,23 @@ export default function LeaveManagementPage() {
                   })}
                 </>
               )}
+              {totalPages > 1 && (
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "16px 32px 20px", borderTop: "1px solid #eef2f7" }}>
+                  <span style={{ fontSize: 13, color: "#64748b" }}>Halaman {page} dari {totalPages}</span>
+                  <div style={{ display: "flex", gap: 8 }}>
+                    <button type="button" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}
+                      aria-label="Halaman sebelumnya"
+                      style={{ minWidth: 44, minHeight: 44, padding: "10px 18px", borderRadius: 9999, border: "1px solid #e2e8f0", background: "#fff", color: "#334155", fontSize: 13, fontWeight: 600, cursor: page === 1 ? "not-allowed" : "pointer", opacity: page === 1 ? 0.4 : 1 }}>
+                      Sebelumnya
+                    </button>
+                    <button type="button" onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages}
+                      aria-label="Halaman berikutnya"
+                      style={{ minWidth: 44, minHeight: 44, padding: "10px 18px", borderRadius: 9999, border: "1px solid #e2e8f0", background: "#fff", color: "#334155", fontSize: 13, fontWeight: 600, cursor: page === totalPages ? "not-allowed" : "pointer", opacity: page === totalPages ? 0.4 : 1 }}>
+                      Berikutnya
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </section>
@@ -422,11 +454,11 @@ export default function LeaveManagementPage() {
                 style={{ width: 130, height: 130, borderRadius: "50%", flexShrink: 0,
                   background: "conic-gradient(#f59e0b 0 22%,#7c3aed 22% 43%,#e2e8f0 43% 73%,#e2e8f0 73% 100%)",
                   display: "flex", alignItems: "center", justifyContent: "center", position: "relative", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06)" }}
-                aria-label={`Total ${items.length} permohonan: ${pendingCount} menunggu, ${approvedCount} disetujui, ${rejectedCount} ditolak`}
+                aria-label={`Total ${total} permohonan: ${pendingCount} menunggu, ${approvedCount} disetujui, ${rejectedCount} ditolak`}
                 role="img"
               >
                 <div style={{ position: "absolute", inset: 12, borderRadius: "50%", background: "#ffffff", boxShadow: "inset 0 1px 3px rgba(15,23,42,0.06)" }} />
-                <b style={{ position: "relative", zIndex: 1, fontSize: 28, fontWeight: 800, letterSpacing: "-0.025em", color: "#0f172a", fontVariantNumeric: "tabular-nums" }}>{items.length}</b>
+                <b style={{ position: "relative", zIndex: 1, fontSize: 28, fontWeight: 800, letterSpacing: "-0.025em", color: "#0f172a", fontVariantNumeric: "tabular-nums" }}>{total}</b>
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 16, flex: 1 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 16, color: "#475569" }}>
@@ -445,8 +477,8 @@ export default function LeaveManagementPage() {
             </div>
 
             <div style={{ marginTop: 26, paddingTop: 20, borderTop: "1px solid #eef2f7", display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
-              <span style={{ fontSize: 12.5, color: "#94a3b8", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 700 }}>Total hari cuti terpakai</span>
-              <span style={{ fontSize: 34, fontWeight: 800, color: "#d97706", fontVariantNumeric: "tabular-nums", letterSpacing: "-0.025em" }}>{totalDays}</span>
+              <span style={{ fontSize: 12.5, color: "#94a3b8", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 700 }}>Total pengajuan</span>
+              <span style={{ fontSize: 34, fontWeight: 800, color: "#d97706", fontVariantNumeric: "tabular-nums", letterSpacing: "-0.025em" }}>{counts.total}</span>
             </div>
             {pendingCount === 0 && activeTab === "pending" && (
               <div style={{ marginTop: 22, padding: "16px 18px", borderRadius: 18, fontSize: 14, fontWeight: 600, color: "#059669", background: "rgba(5,150,105,0.06)", border: "1px solid rgba(5,150,105,0.18)", display: "flex", alignItems: "center", gap: 12 }}>

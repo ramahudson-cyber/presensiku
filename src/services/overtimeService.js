@@ -259,6 +259,20 @@ export async function adminCreateOvertime({ user_id, date, start_time, end_time,
 //   plain = "HH:MM" terakhir slot sehari (end > start)
 //   cross = "HH:MM" terakhir slot lintas tengah malam (end <= start → besok)
 // Beberapa slot lembur per hari dimungkinkan (unique index user+date+start_time).
+/** Slot lembur approved satu pegawai pada rentang tanggal (untuk kalender jadwal). */
+export async function getMyApprovedOvertimeInRange(userId, dateFrom, dateTo) {
+  const { data, error } = await supabase
+    .from("overtime_requests")
+    .select("date, start_time, end_time")
+    .eq("user_id", userId)
+    .eq("status", "approved")
+    .gte("date", dateFrom)
+    .lte("date", dateTo)
+    .order("start_time");
+  if (error) throw error;
+  return data || [];
+}
+
 export async function getApprovedOvertimeSlots(userId, date) {
   if (!userId || !date) return null;
   const { data, error } = await supabase
@@ -309,14 +323,24 @@ export async function getApprovedOvertimeTotals(period) {
 // absensi). Multi-slot per hari dijumlahkan (unique index user+date+start_time).
 // Return: Map<`${user_id}|${date}`, { hours, amount }>
 export async function getApprovedOvertimeByDateRange(dateFrom, dateTo) {
-  const { data, error } = await supabase
-    .from("overtime_requests")
-    .select("user_id, date, approved_hours, pay_amount")
-    .eq("status", "approved")
-    .gte("date", dateFrom)
-    .lte("date", dateTo)
-    .range(0, 1999);
-  if (error) throw error;
+  // Diambil per halaman 1000 — tanpa cap 2000 diam-diam. Full fetch tetap
+  // perlu karena fungsi ini dipakai ekspor (menjumlah per user+tanggal).
+  const all = [];
+  let page = 0;
+  for (;;) {
+    const { data, error } = await supabase
+      .from("overtime_requests")
+      .select("user_id, date, approved_hours, pay_amount")
+      .eq("status", "approved")
+      .gte("date", dateFrom)
+      .lte("date", dateTo)
+      .range(page * 1000, page * 1000 + 999);
+    if (error) throw error;
+    all.push(...(data || []));
+    if ((data || []).length < 1000) break;
+    page += 1;
+  }
+  const data = all;
   const map = new Map();
   (data || []).forEach((r) => {
     const key = `${r.user_id}|${r.date}`;

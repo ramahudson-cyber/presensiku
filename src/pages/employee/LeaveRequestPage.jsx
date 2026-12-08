@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import { toUserMessage } from "../../lib/userMessage";
 import {
   createLeaveRequest,
   uploadLeaveAttachment,
@@ -22,7 +23,7 @@ const T = {
   div: "#F1F5F9",
   text: "#0F172A",
   textSec: "#475569",
-  textMuted: "#94A3B8",
+  textMuted: "#64748B",
   sub: "#6B7280",
   shadow: "0 1px 2px rgba(0,0,0,0.05)",
   shadowLg: "0 2px 4px rgba(0,0,0,0.04)",
@@ -77,7 +78,7 @@ function SectionHeader({ title, subtitle, right }) {
       <div style={{ flex: 1, minWidth: 0 }}>
         <b style={{ display: "block", fontSize: 13.5, fontWeight: 800, letterSpacing: "-0.01em", lineHeight: 1.2, color: T.text }}>{title}</b>
         {subtitle && (
-          <span style={{ display: "block", fontSize: 9.5, color: T.textMuted, fontWeight: 500, marginTop: 1 }}>{subtitle}</span>
+          <span style={{ display: "block", fontSize: 11, color: T.textMuted, fontWeight: 500, marginTop: 1 }}>{subtitle}</span>
         )}
       </div>
       {right}
@@ -232,7 +233,7 @@ export default function LeaveRequestPage() {
       setActiveTag(null);
       await loadRequests();
     } catch (err) {
-      toast.error(err.message || "Gagal mengirim permohonan", { position: "bottom-center" });
+      toast.error(toUserMessage(err, "Gagal mengirim permohonan"), { position: "bottom-center" });
     } finally {
       setLoading(false);
     }
@@ -249,7 +250,7 @@ export default function LeaveRequestPage() {
       toast.success("Permohonan berhasil dibatalkan", { position: "bottom-center" });
       await loadRequests();
     } catch (err) {
-      toast.error(err.message || "Gagal membatalkan", { position: "bottom-center" });
+      toast.error(toUserMessage(err, "Gagal membatalkan"), { position: "bottom-center" });
     }
   };
 
@@ -284,7 +285,7 @@ export default function LeaveRequestPage() {
   }
 
   const backBtn = {
-    width: 36, height: 36, marginLeft: -8,
+    width: 44, height: 44, marginLeft: -8,
     background: "none", border: "none", color: "#fff", borderRadius: 12,
     display: "flex", alignItems: "center", justifyContent: "center",
     cursor: "pointer", flex: "none", transition: `transform .25s ${T.ease}`, fontFamily: "inherit",
@@ -295,7 +296,7 @@ export default function LeaveRequestPage() {
     boxShadow: T.shadow, transition: `all .25s ${T.ease}`,
   };
   const tagBase = {
-    fontFamily: "inherit", fontSize: 10.5, fontWeight: 700, padding: "7px 13px", borderRadius: 9999,
+    fontFamily: "inherit", fontSize: 11, fontWeight: 700, padding: "7px 13px", borderRadius: 9999,
     border: `1px solid ${T.border}`, background: T.surface, color: T.textSec, cursor: "pointer",
     transition: `all .25s ${T.ease}`, boxShadow: T.shadow,
   };
@@ -387,7 +388,7 @@ export default function LeaveRequestPage() {
                 </span>
               </div>
               <b style={{ display: "block", fontSize: 13, fontWeight: 800, color: T.text }}>Sakit</b>
-              <small style={{ display: "block", fontSize: 10.5, color: T.textSec, marginTop: 2, lineHeight: 1.4 }}>
+              <small style={{ display: "block", fontSize: 11, color: T.textSec, marginTop: 2, lineHeight: 1.4 }}>
                 Dengan / tanpa surat dokter
               </small>
             </button>
@@ -422,7 +423,7 @@ export default function LeaveRequestPage() {
                 </span>
               </div>
               <b style={{ display: "block", fontSize: 13, fontWeight: 800, color: T.text }}>Izin</b>
-              <small style={{ display: "block", fontSize: 10.5, color: T.textSec, marginTop: 2, lineHeight: 1.4 }}>
+              <small style={{ display: "block", fontSize: 11, color: T.textSec, marginTop: 2, lineHeight: 1.4 }}>
                 Keperluan mendesak
               </small>
             </button>
@@ -436,7 +437,7 @@ export default function LeaveRequestPage() {
               <circle cx="12" cy="12" r="9" />
               <path d="M12 8h.01M12 11.5V16" />
             </svg>
-            <p style={{ fontSize: 10, lineHeight: 1.55, color: "#3E5C82", fontWeight: 500, margin: 0 }}>
+            <p style={{ fontSize: 11, lineHeight: 1.55, color: "#3E5C82", fontWeight: 500, margin: 0 }}>
               <b style={{ color: "#1D4E86", fontWeight: 800 }}>{formType === "sakit" ? "Sakit" : "Izin"}</b>{" "}
               {formType === "sakit"
                 ? "untuk kondisi tidak fit bekerja. Siapkan surat dokter bila ada — mempercepat persetujuan."
@@ -451,7 +452,7 @@ export default function LeaveRequestPage() {
             title="Durasi ketidakhadiran"
             right={
               <span style={{
-                flex: "none", fontSize: 10, fontWeight: 800, color: "#FFFFFF",
+                flex: "none", fontSize: 11, fontWeight: 800, color: "#FFFFFF",
                 background: durInvalid ? T.red : T.blue, borderRadius: 9999, padding: "5px 11px",
                 boxShadow: durInvalid ? "0 1px 2px rgba(239,68,68,0.12)" : "0 1px 2px rgba(47,139,248,0.12)",
                 whiteSpace: "nowrap",
@@ -465,7 +466,7 @@ export default function LeaveRequestPage() {
               background: "#F8FAFD", border: "1.5px solid " + T.border, borderRadius: 16,
               padding: "10px 12px", transition: `all .25s ${T.ease}`, boxShadow: T.shadow,
             }}>
-              <label htmlFor="tgl-mulai" style={{ display: "block", fontSize: 9.5, fontWeight: 700, color: T.textMuted, marginBottom: 3 }}>
+              <label htmlFor="tgl-mulai" style={{ display: "block", fontSize: 11, fontWeight: 700, color: T.textMuted, marginBottom: 3 }}>
                 Mulai tanggal
               </label>
               <input
@@ -477,7 +478,7 @@ export default function LeaveRequestPage() {
               background: "#F8FAFD", border: "1.5px solid " + T.border, borderRadius: 16,
               padding: "10px 12px", transition: `all .25s ${T.ease}`, boxShadow: T.shadow,
             }}>
-              <label htmlFor="tgl-selesai" style={{ display: "block", fontSize: 9.5, fontWeight: 700, color: T.textMuted, marginBottom: 3 }}>
+              <label htmlFor="tgl-selesai" style={{ display: "block", fontSize: 11, fontWeight: 700, color: T.textMuted, marginBottom: 3 }}>
                 Sampai tanggal
               </label>
               <input
@@ -550,12 +551,12 @@ export default function LeaveRequestPage() {
                   <b style={{ display: "block", fontSize: 11.5, fontWeight: 800, color: "#334155", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                     {attachment ? attachment.name : "Lampirkan foto / scan"}
                   </b>
-                  <span style={{ display: "block", fontSize: 9.5, color: T.textMuted, marginTop: 2 }}>
+                  <span style={{ display: "block", fontSize: 11, color: T.textMuted, marginTop: 2 }}>
                     JPG, PNG · otomatis dikompres
                   </span>
                 </span>
                 <span style={{
-                  flexShrink: 0, fontSize: 9, fontWeight: 800, color: T.blue, background: T.iconBg,
+                  flexShrink: 0, fontSize: 11, fontWeight: 800, color: T.blue, background: T.iconBg,
                   borderRadius: 999, padding: "5px 10px",
                 }}>
                   {attachment ? "Siap" : "Pilih"}
@@ -775,11 +776,11 @@ export default function LeaveRequestPage() {
                 <div key={r.id} style={{ padding: "11px 4px", borderBottom: i < riwayatRows.length - 1 ? "1px solid #EEF2F8" : "none" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     <div style={{ width: 36, textAlign: "center", flexShrink: 0, lineHeight: 1.1 }}>
-                      <span style={{ display: "block", fontSize: 9.5, fontWeight: 500, color: T.textMuted }}>
+                      <span style={{ display: "block", fontSize: 11, fontWeight: 500, color: T.textMuted }}>
                         {d.toLocaleDateString("id-ID", { weekday: "short" })}
                       </span>
                       <b style={{ display: "block", fontSize: 16, fontWeight: 800, color: T.text, margin: "2px 0" }}>{d.getDate()}</b>
-                      <span style={{ display: "block", fontSize: 9.5, fontWeight: 500, color: T.textMuted }}>
+                      <span style={{ display: "block", fontSize: 11, fontWeight: 500, color: T.textMuted }}>
                         {d.toLocaleDateString("id-ID", { month: "short" })}
                       </span>
                     </div>
@@ -802,17 +803,17 @@ export default function LeaveRequestPage() {
                       <b style={{ display: "block", fontSize: 12.5, fontWeight: 800, color: T.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                         {TYPE_LABEL[r.leave_type] || "Izin"}
                       </b>
-                      <span style={{ display: "block", fontSize: 10.5, fontWeight: 500, color: T.textMuted, marginTop: 2 }}>
+                      <span style={{ display: "block", fontSize: 11, fontWeight: 500, color: T.textMuted, marginTop: 2 }}>
                         {range} · {days} hari
                       </span>
                       {r.status === "rejected" && r.rejection_reason && (
-                        <span style={{ display: "block", fontSize: 10, fontWeight: 600, color: "#DC2626", marginTop: 3, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        <span style={{ display: "block", fontSize: 11, fontWeight: 600, color: "#DC2626", marginTop: 3, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                           Catatan admin: {r.rejection_reason}
                         </span>
                       )}
                     </div>
                     <span style={{
-                      flex: "none", fontSize: 9, fontWeight: 800, padding: "4px 10px",
+                      flex: "none", fontSize: 11, fontWeight: 800, padding: "4px 10px",
                       borderRadius: 9999, color: st.color, background: st.bg, whiteSpace: "nowrap",
                     }}>
                       {st.label}
@@ -823,7 +824,7 @@ export default function LeaveRequestPage() {
                       <button
                         onClick={() => handleCancel(r.id)}
                         style={{
-                          fontFamily: "inherit", fontSize: 10.5, fontWeight: 700,
+                          fontFamily: "inherit", fontSize: 11, fontWeight: 700,
                           padding: "5px 14px", borderRadius: 9999, cursor: "pointer",
                           border: "1px solid rgba(239,68,68,0.2)", background: "rgba(239,68,68,0.06)",
                           color: T.red, transition: "background .2s",

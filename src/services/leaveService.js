@@ -1,5 +1,6 @@
 import { supabase } from "../lib/supabase";
 import { compressImage } from "../lib/imageCompress";
+import { runSupabaseRequest } from "../lib/supabaseRequest";
 
 export const LEAVE_TYPES = [
   { value: "izin", label: "Izin" },
@@ -13,7 +14,9 @@ export async function createLeaveRequest({ userId, type, startDate, endDate, rea
   if (endDate < startDate) throw new Error("Tanggal selesai tidak boleh sebelum tanggal mulai");
   if (!reason?.trim()) throw new Error("Alasan wajib diisi");
 
-  const { data, error } = await supabase
+  // Timeout 15 detik, TANPA retry: leave_requests tidak punya UNIQUE
+  // constraint, jadi retry setelah respons hilang bisa dobel mengajukan.
+  const { data, error } = await runSupabaseRequest((signal) => supabase
     .from("leave_requests")
     .insert({
       user_id: userId,
@@ -25,7 +28,8 @@ export async function createLeaveRequest({ userId, type, startDate, endDate, rea
       attachment_url: attachmentUrl,
     })
     .select()
-    .single();
+    .single()
+    .abortSignal(signal), { retries: 0 });
 
   if (error) throw error;
   return data;
@@ -71,18 +75,51 @@ export async function getMyLeaveRequests(userId) {
   return data || [];
 }
 
-export async function getLeaveRequests(status) {
+const LEAVE_SELECT = "id, leave_type, start_date, end_date, total_days, reason, attachment_url, status, rejection_reason, created_at, profiles!leave_requests_user_id_fkey(full_name, username, department)";
+
+/** Satu halaman permohonan izin/sakit (admin), terbaru dulu. */
+export async function getLeaveRequestsPage({ status = null, page = 1, pageSize = 50 } = {}) {
+  const from = Math.max(0, (page - 1) * pageSize);
   let query = supabase
     .from("leave_requests")
-    .select("id, leave_type, start_date, end_date, total_days, reason, attachment_url, status, rejection_reason, created_at, profiles!leave_requests_user_id_fkey(full_name, username, department)")
+    .select(LEAVE_SELECT, { count: "exact" })
     .order("created_at", { ascending: false })
-    .limit(300);
-
+    .range(from, from + pageSize - 1);
   if (status) query = query.eq("status", status);
-
-  const { data, error } = await query;
+  const { data, count, error } = await query;
   if (error) throw error;
-  return data || [];
+  return { rows: data || [], total: count ?? 0 };
+}
+
+/** Jumlah permohonan per status — untuk kartu statistik (tidak ikut halaman). */
+export async function getLeaveCounts() {
+  const results = await Promise.all(
+    ["pending", "approved", "rejected"].map((st) =>
+      supabase.from("leave_requests").select("id", { count: "exact", head: true }).eq("status", st)
+    )
+  );
+  const counts = {};
+  ["pending", "approved", "rejected"].forEach((st, i) => {
+    const { count, error } = results[i];
+    if (error) throw error;
+    counts[st] = count ?? 0;
+  });
+  counts.total = counts.pending + counts.approved + counts.rejected;
+  return counts;
+}
+
+export async function getLeaveRequests(status) {
+  const all = [];
+  let page = 1;
+  let total = Infinity;
+  while (all.length < total) {
+    const { rows, total: t } = await getLeaveRequestsPage({ status, page, pageSize: 200 });
+    total = t;
+    all.push(...rows);
+    if (rows.length === 0) break;
+    page += 1;
+  }
+  return all;
 }
 
 // RPC mengembalikan { success, error?, message?, created?, skipped? }

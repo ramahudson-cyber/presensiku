@@ -3,8 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { supabase } from "../../lib/supabase";
 import { toast } from "react-toastify";
+import { toUserMessage } from "../../lib/userMessage";
 import EmployeeAppBar from "../../components/EmployeeAppBar";
-import { compressImage } from "../../lib/imageCompress";
+import { updateMyProfile } from "../../services/employeeService";
 
 // Light-mode tokens — per DESIGN.md
 const T = {
@@ -194,18 +195,13 @@ export default function EmployeeEditProfile() {
         updateData.avatar_url = finalAvatarUrl;
       }
 
-      const { error } = await supabase
-        .from("profiles")
-        .update(updateData)
-        .eq("id", user.id);
-
-      if (error) throw error;
+      await updateMyProfile(user.id, updateData);
 
       await refreshUser();
       toast.success("Profil berhasil diperbarui");
       navigate(user?.role === "pegawai" ? "/employee/profile" : "/admin/profile");
     } catch (err) {
-      toast.error("Gagal menyimpan: " + err.message);
+      toast.error(toUserMessage(err, "Gagal menyimpan"));
     } finally {
       setSaving(false);
     }
