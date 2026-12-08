@@ -292,7 +292,7 @@ export default function EmployeeHistory() {
           style={{
             background: "linear-gradient(148deg, #2E76F6 0%, #2F8BF8 50%, #3F93FD 100%)",
             paddingTop: "calc(env(safe-area-inset-top, 0px) + 12px)",
-            paddingBottom: 46,
+            paddingBottom: 30,
           }}
         >
           <span className="absolute rounded-full pointer-events-none" style={{ width: 214, height: 214, right: -84, bottom: -122, background: "rgba(255,255,255,0.10)" }} />
@@ -312,9 +312,6 @@ export default function EmployeeHistory() {
               <h1 className="text-[19px] font-extrabold tracking-tight leading-tight" style={{ color: "#fff" }}>
                 Riwayat Absensi
               </h1>
-              <p className="text-[11px] font-medium mt-1 leading-tight" style={{ color: "rgba(255,255,255,0.86)" }}>
-                Pantau kehadiran Anda dengan mudah
-              </p>
             </div>
 
             {/* Spacer — ikon kalender di sini dihapus; pilih periode cukup
