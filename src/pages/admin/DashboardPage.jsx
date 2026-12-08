@@ -136,8 +136,8 @@ export default function DashboardPage() {
   return (
     <div className="flex-1">
       <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
-      {/* Topbar — putih, tanpa hero biru (preview v2–v5) */}
-      <div className="mx-3 mt-3 sm:mx-4 sm:mt-4 md:mx-5 md:mt-5 lg:mx-6 lg:mt-6 xl:mx-8 xl:mt-8 bg-white border border-[rgba(31,41,55,0.08)] rounded-[24px] shadow-[0_4px_16px_rgba(15,23,42,0.06)] px-4 sm:px-6 py-4 flex items-center gap-3">
+      {/* Topbar — putih, mentok ke atas layar, tanpa lengkungan (preview v6) */}
+      <div className="-mx-3 -mt-3 sm:-mx-4 sm:-mt-4 md:-mx-5 md:-mt-5 lg:-mx-6 lg:-mt-6 xl:-mx-8 xl:-mt-8 bg-white border-b border-[rgba(31,41,55,0.08)] px-4 sm:px-6 lg:px-8 py-4 flex items-center gap-3">
         <div className="min-w-0 flex-1">
           <h1 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">Dashboard</h1>
           <p className="text-xs text-slate-500 mt-0.5 tabular-nums">{witaDate()} &middot; {witaTime()} WITA</p>
@@ -171,7 +171,7 @@ export default function DashboardPage() {
 
         {/* Grafik + Pengumuman */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4 lg:gap-5 mt-3 sm:mt-4 md:mt-6">
-          <div className="design-card p-4 sm:p-5 md:p-6 lg:col-span-2">
+          <div className="design-card p-4 sm:p-5 md:p-6 lg:col-span-2" style={{ borderRadius: 0 }}>
             <div className="flex items-center justify-between mb-3 md:mb-6"><h2 className="text-sm sm:text-base md:text-lg font-bold text-slate-900">Grafik presensi 7 hari</h2><div className="flex items-center gap-2 text-xs text-slate-500"><TrendingUp size={14} /> Kehadiran harian</div></div>
             {loading ? (
               <div className="flex items-end gap-[3px] sm:gap-1 md:gap-2 h-32 sm:h-40 md:h-48">
@@ -199,7 +199,7 @@ export default function DashboardPage() {
             </div>
             )}
           </div>
-          <div className="design-card p-4 sm:p-5 md:p-6">
+          <div className="design-card p-4 sm:p-5 md:p-6" style={{ borderRadius: 0 }}>
             <div className="flex items-center justify-between mb-3 md:mb-4"><h2 className="text-sm sm:text-base md:text-lg font-bold text-slate-900">Pengumuman</h2><div className="p-1.5 rounded-lg bg-[#EEF6FF]"><Bell size={16} className="text-[#2F8BF8]" /></div></div>
             {loading ? <div className="space-y-3">{[1, 2, 3].map((i) => <div key={i} className="p-3 bg-slate-50/80 border border-slate-100 rounded-2xl" style={{ display: "grid", gap: 8 }}><Skeleton width="58%" height={12} /><Skeleton width="92%" height={9} /><Skeleton width="40%" height={8} /></div>)}</div>
             : announcements.length === 0 ? <div className="text-center py-6 sm:py-8 flex flex-col items-center gap-1.5 sm:gap-2"><div className="p-2 sm:p-3 rounded-2xl bg-slate-50"><BellOff size={18} className="sm:w-6 sm:h-6 text-slate-400" /></div><p className="text-slate-400 text-xs sm:text-sm">Belum ada pengumuman</p></div>
