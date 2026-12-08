@@ -5,6 +5,7 @@ import { supabase } from "../../lib/supabase";
 import { getMySchedules, getShiftScheduleByCode } from "../../services/attendanceService";
 import { isFaceEnrolled } from "../../services/faceService";
 import { getSetting } from "../../lib/settings";
+import { getCurrentVersion } from "../../services/updateService";
 import { toast } from "react-toastify";
 import { toUserMessage } from "../../lib/userMessage";
 import { Camera } from "lucide-react";
