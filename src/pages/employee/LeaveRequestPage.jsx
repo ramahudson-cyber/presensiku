@@ -321,7 +321,7 @@ export default function LeaveRequestPage() {
           boxShadow: "0 1px 2px rgba(47,139,248,0.12)",
         }}
       >
-        <button style={backBtn} aria-label="Kembali" onClick={() => navigate(-1)}>
+        <button style={backBtn} aria-label="Kembali" onClick={() => (view === "riwayat" ? toggleView() : navigate(-1))}>
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M15 19l-7-7 7-7" />
           </svg>
