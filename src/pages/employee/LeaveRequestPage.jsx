@@ -107,14 +107,6 @@ export default function LeaveRequestPage() {
   const [riwayatFilter, setRiwayatFilter] = useState("all");
   const [riwayatQuery, setRiwayatQuery] = useState("");
 
-  // Statistik dari data riil (getMyLeaveRequests)
-  const approvedCount = useMemo(() => requests.filter((r) => r.status === "approved").length, [requests]);
-  const pendingCount = useMemo(() => requests.filter((r) => r.status === "pending").length, [requests]);
-  const totalDays = useMemo(
-    () => requests.reduce((sum, r) => sum + (r.total_days || countLeaveDays(r.start_date, r.end_date)), 0),
-    [requests]
-  );
-
   // Badge durasi: "Pilih tanggal" → "Periksa tanggal" → "N Hari"
   const durInvalid = Boolean(startDate && endDate && endDate < startDate);
   const dayCount = useMemo(() => {
@@ -337,7 +329,15 @@ export default function LeaveRequestPage() {
         <h1 style={{ fontSize: 14.5, fontWeight: 800, color: "#fff", letterSpacing: "-0.01em", margin: 0 }}>
           {view === "form" ? "Izin & Sakit" : "Riwayat Izin & Sakit"}
         </h1>
-        <div style={{ width: 28, flex: "none" }} />
+        {view === "form" ? (
+          <button style={{ ...backBtn, marginLeft: 0, marginRight: -8 }} aria-label="Riwayat" onClick={toggleView}>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+            </svg>
+          </button>
+        ) : (
+          <div style={{ width: 28, flex: "none" }} />
+        )}
       </header>
 
       {/* ═══ HALAMAN FORM ═══ */}
@@ -349,63 +349,6 @@ export default function LeaveRequestPage() {
           maxWidth: 430, margin: "0 auto",
         }}
       >
-        {/* ── Kartu ringkasan — gradient hero resmi DESIGN.md ── */}
-        <div style={{
-          position: "relative", overflow: "hidden", borderRadius: 24, padding: 16,
-          background: T.hero, color: "#fff", boxShadow: T.shadowLg,
-          display: "flex", alignItems: "center", gap: 13,
-        }}>
-          <div style={{
-            position: "absolute", right: -18, bottom: -26, width: 104, height: 104,
-            borderRadius: "50%", background: "rgba(255,255,255,0.12)", pointerEvents: "none",
-          }} />
-          <div style={{
-            width: 42, height: 42, borderRadius: 14, background: "rgba(255,255,255,0.18)",
-            border: "1px solid rgba(255,255,255,0.25)", display: "flex", alignItems: "center",
-            justifyContent: "center", flex: "none",
-          }}>
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M9 11l3 3L22 4" />
-              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-            </svg>
-          </div>
-          <div style={{ position: "relative", zIndex: 1, flex: 1, minWidth: 0 }}>
-            <span style={{ display: "block", fontSize: 10, fontWeight: 600, color: "rgba(255,255,255,0.82)", letterSpacing: "0.03em" }}>
-              Ringkasan pengajuan
-            </span>
-            <div style={{ display: "flex", gap: 16, marginTop: 6 }}>
-              <div>
-                <b style={{ display: "block", fontSize: 18, fontWeight: 800, letterSpacing: "-0.01em", lineHeight: 1.05 }}>{approvedCount}</b>
-                <span style={{ display: "block", fontSize: 8.5, fontWeight: 600, color: "rgba(255,255,255,0.8)", marginTop: 2 }}>Disetujui</span>
-              </div>
-              <div>
-                <b style={{ display: "block", fontSize: 18, fontWeight: 800, letterSpacing: "-0.01em", lineHeight: 1.05 }}>{pendingCount}</b>
-                <span style={{ display: "block", fontSize: 8.5, fontWeight: 600, color: "rgba(255,255,255,0.8)", marginTop: 2 }}>Pending</span>
-              </div>
-              <div>
-                <b style={{ display: "block", fontSize: 18, fontWeight: 800, letterSpacing: "-0.01em", lineHeight: 1.05 }}>{totalDays}</b>
-                <span style={{ display: "block", fontSize: 8.5, fontWeight: 600, color: "rgba(255,255,255,0.8)", marginTop: 2 }}>Total hari</span>
-              </div>
-            </div>
-          </div>
-          <button
-            onClick={toggleView}
-            aria-label="Riwayat"
-            style={{
-              position: "relative", zIndex: 1, flex: "none", display: "flex", alignItems: "center", gap: 6,
-              background: "rgba(255,255,255,0.18)", border: "1px solid rgba(255,255,255,0.22)",
-              borderRadius: 999, padding: "8px 13px", cursor: "pointer", fontFamily: "inherit",
-              fontSize: 10.5, fontWeight: 800, color: "#fff",
-              transition: `background .25s ${T.ease}, transform .25s ${T.ease}`,
-            }}
-          >
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
-            </svg>
-            Riwayat
-          </button>
-        </div>
-
         {/* ── 1. Jenis Pengajuan ── */}
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           <SectionHeader
