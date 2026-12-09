@@ -505,7 +505,7 @@ export default function SignInPage() {
             {step === "login" && (
               <>
                 <style>{LOGIN_MOTION_CSS}</style>
-                <div className="relative pt-2">
+                <div className="relative pt-14">
                   <div className="login-illus-wrap">
                     {/* Logo e-Hadir — ganti ilustrasi undraw; SVG sama seperti WelcomePage */}
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 260" role="img" aria-label="e-Hadir"
