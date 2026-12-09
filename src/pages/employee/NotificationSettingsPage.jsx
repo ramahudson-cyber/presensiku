@@ -23,7 +23,7 @@ import { BellRing, Sunset, Volume2, Megaphone, Bell, ChevronRight, Loader2 } fro
 
 const T = {
   bg: "#F4F2FB", surface: "#FFFFFF", border: "rgba(31,41,55,0.08)",
-  text: "#0F172A", textSec: "#475569", textMuted: "#94A3B8",
+  text: "#0F172A", textMuted: "#94A3B8",
   accent: "#2F8BF8",
 };
 
@@ -223,13 +223,6 @@ export default function NotificationSettingsPage() {
             </button>
           </div>
         </section>
-
-        {!native && (
-          <p className="text-xs leading-relaxed px-1" style={{ color: T.textSec }}>
-            Di browser, pengingat tampil sebagai kartu di dalam aplikasi. Notifikasi sistem
-            di luar aplikasi hanya aktif di aplikasi Android (APK).
-          </p>
-        )}
       </div>
     </div>
   );
