@@ -24,6 +24,8 @@ const PAGES = {
   "/admin/sanggahan": { title: "Koreksi Absensi" },
   "/admin/keamanan-absensi": { title: "Keamanan Absensi" },
   "/admin/payroll": { title: "Gaji" },
+  "/admin/profile": { title: "Profil Saya" },
+  "/admin/profile/edit": { title: "Edit Profil" },
 };
 
 function Header() {
@@ -73,6 +75,8 @@ function Header() {
 
   const witaTime = () => now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Makassar" });
   const witaDate = () => now.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Makassar" });
+  // Tanggal pendek untuk layar HP — format panjang meluber ke 2 baris.
+  const witaDateShort = () => now.toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Makassar" });
   const userInitial = user?.full_name?.charAt(0)?.toUpperCase() || user?.email?.charAt(0)?.toUpperCase() || "S";
   const avatarUrl = user?.avatar_url || user?.user_metadata?.avatar_url;
   const displayName = user?.full_name || user?.username || "User";
@@ -89,7 +93,10 @@ function Header() {
     <div className="sticky top-0 z-20 bg-white border-b border-[rgba(31,41,55,0.08)] px-3 sm:px-4 md:px-5 lg:px-6 xl:px-8 py-4 flex items-center gap-3" style={{ paddingTop: "calc(env(safe-area-inset-top) + 1rem)" }}>
       <div className="min-w-0 flex-1">
         <h1 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">{page.title}</h1>
-        <p className="text-xs text-slate-500 mt-0.5 tabular-nums">{witaDate()} &middot; {witaTime()} WITA</p>
+        <p className="text-xs text-slate-500 mt-0.5 tabular-nums whitespace-nowrap truncate">
+          <span className="hidden sm:inline">{witaDate()} &middot; {witaTime()} WITA</span>
+          <span className="sm:hidden">{witaDateShort()} &middot; {witaTime()} WITA</span>
+        </p>
       </div>
       <button onClick={() => navigate("/admin/notifications")} className="relative w-11 h-11 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center hover:bg-slate-100 active:scale-95 transition-all shrink-0" aria-label={`Notifikasi${unreadCount > 0 ? `, ${unreadCount} belum dibaca` : ""}`}>
         <Bell size={18} className="text-slate-700" />

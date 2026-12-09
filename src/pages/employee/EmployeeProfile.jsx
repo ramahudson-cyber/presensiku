@@ -263,24 +263,33 @@ export default function EmployeeProfile() {
                 className="absolute grid place-items-center rounded-full active:scale-95 transition-transform"
                 style={{ right: -2, bottom: 2, width: 32, height: 32, background: '#1976D2', border: '3px solid #fff' }}>
                 <Camera size={14} color="#fff" />
-                <span className="absolute rounded-full" style={{ top: -1, right: -1, width: 9, height: 9, background: '#FF6B6B', border: '2px solid #fff' }} />
               </button>
             </div>
           </div>
 
-          {/* Identitas */}
-          <div className="px-5 pb-5" style={{ paddingTop: 58 }}>
+          {/* Identitas — baris jabatan/unit disembunyikan bila kosong atau
+              sama dengan nama (mis. jabatan kosong tampil "-" sendirian dan
+              nama instansi yang sama dengan nama tampil dua kali). */}
+          <div className="px-5 pb-14" style={{ paddingTop: 58 }}>
             <div className="flex items-center gap-1.5 flex-wrap">
               <h2 className="text-[22px] font-bold tracking-tight leading-tight" style={{ color: '#0F172A' }}>
                 {user?.full_name || '-'}
               </h2>
             </div>
 
-            <p className="mt-2 text-[13.5px] leading-relaxed">
-              <span className="font-semibold" style={{ color: '#1976D2' }}>{user?.position || '-'}</span>
-            </p>
+            {(user?.position || (unitKerja !== '-' && unitKerja !== user?.full_name)) && (
+              <div className="mt-2">
+                {user?.position && (
+                  <p className="text-[13.5px] leading-relaxed">
+                    <span className="font-semibold" style={{ color: '#1976D2' }}>{user.position}</span>
+                  </p>
+                )}
 
-            <p className="text-[13.5px] leading-relaxed" style={{ color: '#475569' }}>{unitKerja}</p>
+                {unitKerja !== '-' && unitKerja !== user?.full_name && (
+                  <p className="text-[13.5px] leading-relaxed" style={{ color: '#475569' }}>{unitKerja}</p>
+                )}
+              </div>
+            )}
 
             <p className="mt-1.5 text-[13px]" style={{ color: '#475569' }}>
               {todayShift
@@ -299,7 +308,6 @@ export default function EmployeeProfile() {
           className="rounded-t-[28px] bg-white pt-2 pb-2 flex-1"
           style={{ boxShadow: '0 -1px 2px rgba(15,23,42,0.05), inset 0 1px 0 rgba(255,255,255,0.06)' }}
         >
-          <div className="w-10 h-1 rounded-full mx-auto mt-1 mb-1" style={{ background: 'rgba(15,23,42,0.14)' }} aria-hidden="true" />
           <div className="space-y-3.5 pt-1 pb-3">
 
         {/* ─── INFORMASI AKUN ─── */}
