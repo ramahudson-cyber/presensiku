@@ -648,6 +648,7 @@ button.bg-gradient-to-r.from-electric-violet,
 .sidebar-gradient .border-white\/10,
 .sidebar-gradient .border-white\/15 { border-color: var(--border-color); }
 .sidebar-gradient .bg-white\/\[0\.03\] { background-color: #f8fafc; }
+.sidebar-gradient .account-box { background-color: #f8fafc; }
 
 .sidebar-gradient a { color: #475569; }
 .sidebar-gradient a:hover { color: #0f172a; background-color: #f1f5f9; }
@@ -694,7 +695,11 @@ button.bg-gradient-to-r.from-electric-violet,
 .admin-light .sidebar-gradient a.border-gradient svg { color: #2F8BF8; transform: scale(1.1); }
 .admin-light .sidebar-gradient .border-white\/10,
 .admin-light .sidebar-gradient .border-white\/15 { border-color: rgba(255,255,255,0.16); }
-.admin-light .sidebar-gradient .bg-white\/\[0\.03\] { background-color: rgba(10, 45, 110, 0.35); }
+.admin-light .sidebar-gradient .account-box { background-color: rgba(10, 45, 110, 0.35) !important; }
+/* Dropdown akun sidebar: link di dalamnya harus gelap (latar dropdown putih),
+   bukan putih seperti link menu di sidebar biru */
+.admin-light .sidebar-gradient [role="menu"] a { color: #334155 !important; }
+.admin-light .sidebar-gradient [role="menu"] a:hover { color: #0f172a !important; background-color: #f1f5f9 !important; }
 /* Avatar akun di sidebar biru: lingkaran putih + inisial biru */
 .admin-light .sidebar-gradient .bg-gradient-to-br.from-electric-violet.to-deep-indigo {
   background: #ffffff !important;

@@ -125,7 +125,7 @@ export default function Sidebar({ menuOpen = false, setMenuOpen = () => {} }) {
         </div>
 
         {/* User Info: avatar membuka menu Profil / Logout */}
-        <div className="relative mx-3 mt-2 mb-3 px-3 py-2.5 rounded-xl border border-white/10 bg-white/[0.03]" ref={accountRef}>
+        <div className="relative mx-3 mt-2 mb-3 px-3 py-2.5 rounded-xl border border-white/10 account-box" ref={accountRef}>
           <div className="flex items-center gap-3">
             <button type="button" onClick={() => setAccountOpen((open) => !open)} aria-label="Buka menu akun" aria-haspopup="menu" aria-expanded={accountOpen}
               className="shrink-0 cursor-pointer rounded-full outline-none transition-all duration-200 active:scale-95 hover:ring-2 hover:ring-white/30 focus-visible:ring-2 focus-visible:ring-white/40">
