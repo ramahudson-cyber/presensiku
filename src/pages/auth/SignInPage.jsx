@@ -497,10 +497,16 @@ export default function SignInPage() {
       <div
         className="relative w-full max-w-[440px] flex-1 flex flex-col overflow-hidden bg-white"
       >
-        <div className="flex-1 min-h-0 overflow-y-auto px-6 pb-7 pt-6">
+        {/* Di desktop (md ke atas) isi kartu dipusatkan vertikal: container
+            jadi flex-col dan blok konten memakai margin auto — margin auto
+            runtuh jadi 0 saat konten lebih tinggi dari layar, jadi layar
+            pendek/landscape tetap bisa di-scroll dari atas (aman dari
+            clipping yang terjadi kalau pakai justify-center). Di HP (<md)
+            tidak berubah: tetap menempel ke atas seperti yang disetujui. */}
+        <div className="flex-1 min-h-0 overflow-y-auto px-6 pb-7 pt-6 md:flex md:flex-col">
           {/* CARD — desktop: form login & OTP dalam kartu di atas latar abu muda;
               mobile tetap full-bleed di sheet putih */}
-          <div className="w-full">
+          <div className="w-full md:my-auto">
             {/* LOGIN STEP */}
             {step === "login" && (
               <>
@@ -875,16 +881,16 @@ export default function SignInPage() {
                 </div>
               </>
             )}
+
+            {/* Footer — di dalam blok konten supaya ikut terpusat di desktop */}
+            <p className="text-center text-[10px] mt-5 tracking-[0.65px]" style={{ color: "#94A3B8" }}>
+              e-Hadir v{appVersion}
+              {/* Tautan bantuan: membuka diagnosa DI DALAM dokumen aplikasi ini.
+                  Di iOS, PWA dan tab browser punya penyimpanan terpisah — membuka
+                  tab baru akan membaca storage yang salah dan hasilnya menyesatkan. */}
+
+            </p>
           </div>
-
-          {/* Footer */}
-          <p className="text-center text-[10px] mt-5 tracking-[0.65px]" style={{ color: "#94A3B8" }}>
-            e-Hadir v{appVersion}
-            {/* Tautan bantuan: membuka diagnosa DI DALAM dokumen aplikasi ini.
-                Di iOS, PWA dan tab browser punya penyimpanan terpisah — membuka
-                tab baru akan membaca storage yang salah dan hasilnya menyesatkan. */}
-
-          </p>
         </div>
       </div>
         {/* Modal premium: akun disuspend */}
