@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { signOut } from "../services/authService";
+import { getUnreadAnnouncementCount } from "../services/announcementService";
 
 /* Topbar putih ala dashboard — mentok ke atas, tanpa lengkungan.
    Tampil di semua halaman admin (termasuk dashboard). Foto admin di
@@ -15,6 +16,8 @@ const PAGES = {
   "/admin/schedules": { title: "Jadwal Kerja" },
   "/admin/leave": { title: "Izin, Sakit, Cuti" },
   "/admin/announcements": { title: "Pengumuman" },
+  "/admin/notifications": { title: "Pengumuman" },
+  "/admin/notification-settings": { title: "Notifikasi" },
   "/admin/organizations": { title: "Kelola Instansi" },
   "/admin/settings": { title: "Pengaturan" },
   "/admin/overtime": { title: "Kelola Lembur" },
@@ -32,6 +35,25 @@ function Header() {
   const [now, setNow] = useState(() => new Date());
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  // Badge lonceng: jumlah pengumuman belum dibaca. Diperbarui instan saat
+  // pengguna menandai sudah dibaca (event ehadir:unread-changed dari halaman
+  // inbox); polling 5 menit hanya jaring pengaman.
+  useEffect(() => {
+    if (!user?.id) return;
+    let cancelled = false;
+    const fetchUnread = async () => {
+      try {
+        const unread = await getUnreadAnnouncementCount(user.id);
+        if (!cancelled) setUnreadCount(unread);
+      } catch { /* silent */ }
+    };
+    fetchUnread();
+    const id = setInterval(fetchUnread, 300000);
+    window.addEventListener("ehadir:unread-changed", fetchUnread);
+    return () => { cancelled = true; clearInterval(id); window.removeEventListener("ehadir:unread-changed", fetchUnread); };
+  }, [user?.id]);
 
   // Jam tampil saja (WITA) — tick per detik dari jam perangkat.
   useEffect(() => {
@@ -69,8 +91,13 @@ function Header() {
         <h1 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">{page.title}</h1>
         <p className="text-xs text-slate-500 mt-0.5 tabular-nums">{witaDate()} &middot; {witaTime()} WITA</p>
       </div>
-      <button onClick={() => navigate("/admin/announcements")} className="relative w-11 h-11 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center hover:bg-slate-100 active:scale-95 transition-all shrink-0" aria-label="Pengumuman">
+      <button onClick={() => navigate("/admin/notifications")} className="relative w-11 h-11 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center hover:bg-slate-100 active:scale-95 transition-all shrink-0" aria-label={`Notifikasi${unreadCount > 0 ? `, ${unreadCount} belum dibaca` : ""}`}>
         <Bell size={18} className="text-slate-700" />
+        {unreadCount > 0 && (
+          <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">
+            {unreadCount > 99 ? "99+" : unreadCount}
+          </span>
+        )}
       </button>
       {/* Foto admin + panah bawah: menu akun */}
       <div className="relative shrink-0" ref={menuRef}>

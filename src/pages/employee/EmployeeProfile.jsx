@@ -324,9 +324,9 @@ export default function EmployeeProfile() {
             <MenuRow icon={icons.edit} title="Edit Profil"
               desc="Ubah foto, nama, dan informasi pribadi"
               onClick={() => navigate(user?.role === 'pegawai' ? '/employee/profile/edit' : '/admin/profile/edit')} />
-            <MenuRow icon={icons.bell} title="Pengumuman"
-              desc="Pengumuman & pemberitahuan"
-              onClick={() => navigate("/employee/notifications")} />
+            <MenuRow icon={icons.bell} title="Notifikasi"
+              desc="Pengingat absen, pengumuman & lainnya"
+              onClick={() => navigate(user?.role === 'pegawai' ? '/employee/notification-settings' : '/admin/notification-settings')} />
             {faceEnabled && (
               <MenuRow icon={icons.face} title="Daftar Wajah"
                 desc={faceEnrolled ? "Terdaftar — absen diverifikasi wajah" : "Belum terdaftar"}
@@ -490,13 +490,13 @@ export default function EmployeeProfile() {
                     </span>
                     <span style={{ color: T.textMuted }}>{icons.chevron}</span>
                   </button>
-                  <button type="button" onClick={() => navigate("/employee/notifications")}
+                  <button type="button" onClick={() => navigate(user?.role === 'pegawai' ? '/employee/notification-settings' : '/admin/notification-settings')}
                     className="w-full flex items-center gap-3.5 py-3.5 text-left rounded-xl hover:bg-[rgba(15,23,42,0.02)] active:translate-y-px transition"
                     style={{ borderTop: `1px solid ${T.div}` }}>
                     <span className="w-10 h-10 rounded-xl grid place-items-center shrink-0" style={{ background: T.iconBg, color: '#1F74E0' }}>{icons.bell}</span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-bold" style={{ color: T.text }}>Pengumuman</span>
-                      <span className="block mt-0.5 text-xs" style={{ color: T.textSec }}>Pengumuman dan pemberitahuan</span>
+                      <span className="block text-sm font-bold" style={{ color: T.text }}>Notifikasi</span>
+                      <span className="block mt-0.5 text-xs" style={{ color: T.textSec }}>Pengingat absen, pengumuman & lainnya</span>
                     </span>
                     <span style={{ color: T.textMuted }}>{icons.chevron}</span>
                   </button>

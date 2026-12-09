@@ -5,11 +5,12 @@ import { toast } from "react-toastify";
 import { supabase } from "../lib/supabase";
 import { getShiftReminderInfo } from "../lib/notificationReminder";
 import { getWitaDateKey, getWitaParts, getMondayFirstDayOfWeek } from "../lib/shiftTime";
+import { isReminderInEnabled, isReminderOutEnabled, isReminderSoundEnabled, isAnnouncementPushEnabled } from "../lib/notificationPrefs";
 
 const CHANNEL_ID = "shift-reminders";
 const ANNOUNCEMENT_CHANNEL_ID = "announcements";
 
-const isNative = () => Capacitor.isNativePlatform();
+export const isNative = () => Capacitor.isNativePlatform();
 
 /**
  * Buat channel notifikasi jika belum ada (Android 8+ memerlukan channel).
@@ -82,15 +83,16 @@ function hashId(str) {
  */
 export async function scheduleShiftReminders(serverNow, employeeSchedule, shiftDefinitions, attendance = null, overtimeSlots = null) {
   if (!isNative()) return;
+  const soundOn = isReminderSoundEnabled();
   // Lembur tanpa jadwal shift: pakai jam slot approved sebagai pengganti
-  // definisi shift (pola jendela sama: 15 menit sebelum masuk, tepat saat
+  // definisi shift (pola jendela sama: 5 menit sebelum masuk, tepat saat
   // selesai untuk pulang).
   if (!employeeSchedule?.shift_code) {
     if (!overtimeSlots) return;
     const otToday = getWitaDateKey(serverNow);
     const otCode = "OT";
     const otStart = String(overtimeSlots.start || "").match(/^(\d{1,2}):(\d{2})$/);
-    if (otStart && !attendance?.clock_in_time) {
+    if (otStart && !attendance?.clock_in_time && isReminderInEnabled()) {
       const schedKey = `scheduled_notif_in_${otToday}_${otCode}`;
       if (!localStorage.getItem(schedKey)) {
         try {
@@ -105,8 +107,8 @@ export async function scheduleShiftReminders(serverNow, employeeSchedule, shiftD
                 body: `Lembur Anda dimulai pukul ${overtimeSlots.start} Wita. Jangan lupa absen masuk!`,
                 schedule: { at: targetDate },
                 channelId: CHANNEL_ID,
-                sound: "default",
-                vibration: true,
+                sound: soundOn ? "default" : undefined,
+                vibration: soundOn,
                 actions: [],
               }],
             });
@@ -119,7 +121,7 @@ export async function scheduleShiftReminders(serverNow, employeeSchedule, shiftD
     }
     // Slot lintas tengah malam selesai besok → jangan dijadwalkan hari ini.
     const otEnd = String(overtimeSlots.plain || "").match(/^(\d{1,2}):(\d{2})$/);
-    if (otEnd && attendance?.clock_in_time && !attendance?.clock_out_time) {
+    if (otEnd && attendance?.clock_in_time && !attendance?.clock_out_time && isReminderOutEnabled()) {
       const schedKey = `scheduled_notif_out_${otToday}_${otCode}`;
       if (!localStorage.getItem(schedKey)) {
         try {
@@ -134,8 +136,8 @@ export async function scheduleShiftReminders(serverNow, employeeSchedule, shiftD
                 body: `Lembur Anda berakhir pukul ${endStr} Wita. Jangan lupa absen pulang!`,
                 schedule: { at: targetDate },
                 channelId: CHANNEL_ID,
-                sound: "default",
-                vibration: true,
+                sound: soundOn ? "default" : undefined,
+                vibration: soundOn,
                 actions: [],
               }],
             });
@@ -160,9 +162,9 @@ export async function scheduleShiftReminders(serverNow, employeeSchedule, shiftD
       && (dayOfWeek === null || Number(d.day_of_week) === dayOfWeek)
   ) || shiftDefinitions.find((d) => d.shift_code === shiftCode);
 
-  // Check-in reminder: 15 menit sebelum mulai shift
+  // Check-in reminder: 5 menit sebelum mulai shift
   const startMatch = String(def?.start_time || "").match(/^(\d{1,2}):(\d{2})/);
-  if (startMatch && !attendance?.clock_in_time) {
+  if (startMatch && !attendance?.clock_in_time && isReminderInEnabled()) {
     const schedKey = `scheduled_notif_in_${today}_${shiftCode}`;
     if (!localStorage.getItem(schedKey)) {
       try {
@@ -182,8 +184,8 @@ export async function scheduleShiftReminders(serverNow, employeeSchedule, shiftD
                   : `Shift Anda dimulai 5 menit lagi. Jangan lupa absen masuk!`,
                 schedule: { at: targetDate },
                 channelId: CHANNEL_ID,
-                sound: "default",
-                vibration: true,
+                sound: soundOn ? "default" : undefined,
+                vibration: soundOn,
                 actions: [],
               },
             ],
@@ -199,7 +201,7 @@ export async function scheduleShiftReminders(serverNow, employeeSchedule, shiftD
   // Check-out reminder: TEPAT saat akhir shift — hanya relevan bila
   // sudah absen masuk dan belum absen pulang
   const endMatch = String(def?.end_time || "").match(/^(\d{1,2}):(\d{2})/);
-  if (endMatch && attendance?.clock_in_time && !attendance?.clock_out_time) {
+  if (endMatch && attendance?.clock_in_time && !attendance?.clock_out_time && isReminderOutEnabled()) {
     const schedKey = `scheduled_notif_out_${today}_${shiftCode}`;
     if (!localStorage.getItem(schedKey)) {
       try {
@@ -219,8 +221,8 @@ export async function scheduleShiftReminders(serverNow, employeeSchedule, shiftD
                 body: `Shift Anda berakhir pukul ${endStr} Wita. Segera absen pulang!`,
                 schedule: { at: targetDate },
                 channelId: CHANNEL_ID,
-                sound: "default",
-                vibration: true,
+                sound: soundOn ? "default" : undefined,
+                vibration: soundOn,
                 actions: [],
               },
             ],
@@ -256,6 +258,25 @@ export async function cancelCheckInReminder(serverNow, shiftCode) {
 }
 
 /**
+ * Batalkan notifikasi "absen pulang" yang masih terjadwal.
+ * Pasangan cancelCheckInReminder — dipakai saat pengguna mematikan
+ * pengingat absen pulang di Pengaturan Notifikasi.
+ */
+export async function cancelCheckOutReminder(serverNow, shiftCode) {
+  if (!isNative() || !shiftCode) return;
+  const today = getWitaDateKey(serverNow);
+  const isOt = shiftCode === "OT";
+  localStorage.removeItem(`scheduled_notif_out_${today}_${shiftCode}`);
+  try {
+    await LocalNotifications.cancel({
+      notifications: [{ id: hashId(isOt ? `ot_out_${today}` : `out_${today}_${shiftCode}`) }],
+    });
+  } catch (e) {
+    console.warn("Gagal batalkan pengingat pulang:", e);
+  }
+}
+
+/**
  * Batalkan semua notifikasi shift terjadwal (logout / reset).
  */
 export async function cancelShiftReminders() {
@@ -276,6 +297,9 @@ export async function cancelShiftReminders() {
  */
 export async function registerPushNotifications(userId) {
   if (!isNative() || !userId) return false;
+  // Pengguna mematikan push pengumuman di Pengaturan Notifikasi — jangan
+  // daftarkan ulang token (kalau tidak, toggle off tidak pernah bertahan).
+  if (!isAnnouncementPushEnabled()) return false;
   try {
     const perm = await PushNotifications.requestPermissions();
     if (perm.receive !== "granted") {
@@ -400,6 +424,9 @@ export function isIOSStandalone() {
 
 export async function registerWebPush(userId) {
   if (isNative() || !userId) return false;
+  // Pengguna mematikan push pengumuman di Pengaturan Notifikasi — jangan
+  // daftarkan ulang token (kalau tidak, toggle off tidak pernah bertahan).
+  if (!isAnnouncementPushEnabled()) return false;
   if (typeof window === "undefined") return false;
   if (!("serviceWorker" in navigator) || !("PushManager" in window)) return false;
   if (typeof Notification === "undefined") {
@@ -464,6 +491,24 @@ export async function registerWebPush(userId) {
     console.warn("⚠️ Registrasi web push gagal:", e);
     return false;
   }
+}
+
+/**
+ * Berhenti menerima push pengumuman di perangkat ini: hapus token perangkat
+ * milik pengguna (RLS device_tokens mengizinkan hapus baris sendiri).
+ * Dipakai saat pengguna mematikan "Pengumuman baru" di Pengaturan Notifikasi.
+ * Tanpa ini token tetap tersimpan dan push tetap masuk walau toggle off.
+ */
+export async function unregisterAnnouncementPush(userId) {
+  if (!userId) return false;
+  const platform = isNative() ? "android" : "web";
+  const { error } = await supabase
+    .from("device_tokens")
+    .delete()
+    .eq("user_id", userId)
+    .eq("platform", platform);
+  if (error) throw error;
+  return true;
 }
 
 /**

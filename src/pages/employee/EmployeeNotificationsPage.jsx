@@ -97,6 +97,8 @@ export default function EmployeeNotificationsPage() {
     try {
       await ackAnnouncement(user.id, announcementId);
       setAckedIds((prev) => new Set(prev).add(announcementId));
+      // Badge lonceng/sidebar diperbarui instan, tanpa menunggu polling.
+      window.dispatchEvent(new Event("ehadir:unread-changed"));
     } catch (err) {
       toast.error(toUserMessage(err, "Gagal menandai"));
     }
@@ -108,6 +110,7 @@ export default function EmployeeNotificationsPage() {
     try {
       await ackAllAnnouncements(user.id, unreadIds.map((a) => a.id));
       setAckedIds(new Set(announcements.map((a) => a.id)));
+      window.dispatchEvent(new Event("ehadir:unread-changed"));
       toast.success("Semua pengumuman ditandai sudah dibaca");
     } catch (err) {
       toast.error(toUserMessage(err, "Gagal menandai sudah dibaca"));

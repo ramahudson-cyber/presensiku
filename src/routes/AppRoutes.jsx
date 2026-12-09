@@ -34,6 +34,7 @@ const OvertimeRulesPage = lazy(() => import("../pages/employee/overtime/Overtime
 const PengaturanPage = lazy(() => import("../pages/admin/PengaturanPage"));
 const EmployeeDashboard = lazy(() => import("../pages/employee/EmployeeDashboard"));
 const EmployeeNotificationsPage = lazy(() => import("../pages/employee/EmployeeNotificationsPage"));
+const NotificationSettingsPage = lazy(() => import("../pages/employee/NotificationSettingsPage"));
 const EmployeeSchedule = lazy(() => import("../pages/employee/EmployeeSchedule"));
 const EmployeeProfile = lazy(() => import("../pages/employee/EmployeeProfile"));
 const EmployeeHistory = lazy(() => import("../pages/employee/EmployeeHistory"));
@@ -136,6 +137,19 @@ function AppRoutes() {
             <EmployeeEditProfile />
           </ProtectedRoute>
         } />
+        {/* Kotak masuk pengumuman untuk admin — sebelumnya hanya ada rute
+            /employee/notifications (guard pegawai), jadi admin tidak bisa
+            membuka inbox dari lonceng. */}
+        <Route path="notifications" element={
+          <ProtectedRoute allowedRoles={["super_admin", "admin", "admin_puskesmas", "kepala_unit"]}>
+            <EmployeeNotificationsPage />
+          </ProtectedRoute>
+        } />
+        <Route path="notification-settings" element={
+          <ProtectedRoute allowedRoles={["super_admin", "admin", "admin_puskesmas", "kepala_unit"]}>
+            <NotificationSettingsPage />
+          </ProtectedRoute>
+        } />
       </Route>
 
       {/* PEGAWAI — wajib login (data tetap dilindungi RLS; guard ini
@@ -153,6 +167,7 @@ function AppRoutes() {
         <Route index element={<EmployeeDashboard />} />
         <Route path="attendance" element={<AttendancePage />} />
         <Route path="notifications" element={<EmployeeNotificationsPage />} />
+        <Route path="notification-settings" element={<NotificationSettingsPage />} />
         <Route path="schedule" element={<EmployeeSchedule />} />
         <Route path="profile" element={<EmployeeProfile />} />
         <Route path="profile/edit" element={<EmployeeEditProfile />} />

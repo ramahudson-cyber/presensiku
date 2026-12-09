@@ -1,5 +1,6 @@
-import { getWitaParts, getMondayFirstDayOfWeek, addCalendarDays } from "./shiftTime";
-import { shiftLabel as resolveShiftLabel } from "./shiftName";
+import { getWitaParts, getMondayFirstDayOfWeek, addCalendarDays } from "./shiftTime.js";
+import { shiftLabel as resolveShiftLabel } from "./shiftName.js";
+import { isReminderInEnabled, isReminderOutEnabled } from "./notificationPrefs.js";
 
 /** "HH:MM" → { h, m, total } menit sejak tengah malam; null bila tak valid. */
 function parseHm(value) {
@@ -20,6 +21,8 @@ function parseHm(value) {
  * @returns {{ show: boolean, message?: string, minutesUntil?: number, shiftStartFormatted?: string, shiftLabel?: string }}
  */
 export function getShiftReminderInfo(serverNow, employeeSchedule, shiftDefinitions, attendance = null, overtimeSlots = null) {
+  // Pengguna mematikan pengingat absen masuk di Pengaturan Notifikasi.
+  if (!isReminderInEnabled()) return { show: false };
   // Lembur tanpa jadwal shift (hari libur): jadwal null tetapi ada slot
   // approved → pakai jam mulai slot terawal sebagai pengganti definisi shift.
   if (!employeeSchedule?.shift_code) {
@@ -128,6 +131,8 @@ export function reminderToastEndKey(today, shiftCode) {
  * @returns {{ show: boolean, message?: string, minutesUntil?: number, shiftEndFormatted?: string, shiftLabel?: string }}
  */
 export function getShiftEndReminderInfo(serverNow, employeeSchedule, shiftDefinitions, attendance = null, yesterdaySchedule = null, overtimeSlots = null) {
+  // Pengguna mematikan pengingat absen pulang di Pengaturan Notifikasi.
+  if (!isReminderOutEnabled()) return { show: false };
   // Lembur tanpa jadwal shift: pengingat pulang memakai jam selesai slot
   // approved. Slot lintas tengah malam (end <= start) selesai BESOK, sehingga
   // hanya diingatkan pada hari berikutnya — ditangani lewat `yesterdayOvertime`.

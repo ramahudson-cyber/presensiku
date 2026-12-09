@@ -101,7 +101,8 @@ export default function Sidebar({ menuOpen = false, setMenuOpen = () => {} }) {
     // 5 menit (dulu 1 menit). Realtime pengumuman sudah menangani pembaruan
     // instan, jadi polling ini hanya jaring pengaman.
     const id = setInterval(fetchUnread, 300000);
-    return () => { cancelled = true; clearInterval(id); };
+    window.addEventListener("ehadir:unread-changed", fetchUnread);
+    return () => { cancelled = true; clearInterval(id); window.removeEventListener("ehadir:unread-changed", fetchUnread); };
   }, [user?.id, user?.role]);
 
   return (
