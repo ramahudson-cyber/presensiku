@@ -6,6 +6,7 @@ import { toast } from "react-toastify";
 import { toUserMessage } from "../../lib/userMessage";
 import EmployeeAppBar from "../../components/EmployeeAppBar";
 import { updateMyProfile } from "../../services/employeeService";
+import { compressImage } from "../../lib/imageCompress";
 
 // Light-mode tokens — per DESIGN.md
 const T = {
