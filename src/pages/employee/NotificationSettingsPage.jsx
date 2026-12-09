@@ -43,7 +43,7 @@ function ToggleRow({ icon, title, checked, busy, disabled, onToggle, label, hint
           <button type="button" role="switch" aria-checked={checked} aria-label={label}
             disabled={disabled}
             onClick={onToggle}
-            className="relative w-12 h-11 shrink-0 outline-none rounded-full focus-visible:ring-2 focus-visible:ring-[#2F8BF8]"
+            className="switch-flat relative w-12 h-11 shrink-0 outline-none rounded-full focus-visible:ring-2 focus-visible:ring-[#2F8BF8]"
             style={{ opacity: disabled ? 0.5 : 1, cursor: disabled ? "not-allowed" : "pointer" }}>
             <span className="absolute left-[2px] top-1/2 -translate-y-1/2 w-11 h-[22px] rounded-full transition-colors"
               style={{ background: checked ? T.accent : "#CBD5E1" }}>

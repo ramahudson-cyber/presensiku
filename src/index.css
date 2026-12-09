@@ -1004,10 +1004,15 @@ button:active,
   box-shadow: none !important;
 }
 /* Pengecualian: trigger MonthMenu berlatarkan none — shadow global di atas
-   tampak seperti garis/bercak gelap di dekat teksnya. */
+   tampak seperti garis/bercak gelap di dekat teksnya. Saklar on/off di
+   Pengaturan Notifikasi juga rata tanpa bayangan — shadow global tampak
+   seperti bulatan abu-abu di bawah trek saklar. */
 button.month-flat,
 button.month-flat:hover,
-[role="button"].month-flat:hover {
+[role="button"].month-flat:hover,
+button.switch-flat,
+button.switch-flat:hover,
+[role="button"].switch-flat:hover {
   box-shadow: none !important;
 }
 
