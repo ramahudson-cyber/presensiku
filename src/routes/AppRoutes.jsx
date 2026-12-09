@@ -137,14 +137,6 @@ function AppRoutes() {
             <EmployeeEditProfile />
           </ProtectedRoute>
         } />
-        {/* Kotak masuk pengumuman untuk admin — sebelumnya hanya ada rute
-            /employee/notifications (guard pegawai), jadi admin tidak bisa
-            membuka inbox dari lonceng. */}
-        <Route path="notifications" element={
-          <ProtectedRoute allowedRoles={["super_admin", "admin", "admin_puskesmas", "kepala_unit"]}>
-            <EmployeeNotificationsPage />
-          </ProtectedRoute>
-        } />
         <Route path="notification-settings" element={
           <ProtectedRoute allowedRoles={["super_admin", "admin", "admin_puskesmas", "kepala_unit"]}>
             <NotificationSettingsPage />
