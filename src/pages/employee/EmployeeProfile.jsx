@@ -220,7 +220,10 @@ export default function EmployeeProfile() {
       className="min-h-screen w-full font-sans absolute top-0 left-0 right-0 flex flex-col"
       style={{ background: 'linear-gradient(180deg, #EEF1FB 0%, #F4F2FB 34%)', color: T.text }}
     >
-      <div className="md:hidden flex flex-col flex-1">
+      {/* Di jalur admin, main punya padding (p-3 / sm:p-4) sehingga halaman
+          profil HP menjorok ke dalam; margin negatif ini membuatnya mentok
+          ke tepi layar seperti di jalur pegawai (main p-0). */}
+      <div className="md:hidden flex flex-col flex-1 -mx-3 sm:-mx-4">
       {/* ── HEADER FULL-BLEED — banner biru (DESIGN.md) + avatar menumpuk ── */}
       <div className="w-full">
         <div className="relative overflow-visible bg-white">
