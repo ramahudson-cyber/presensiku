@@ -5,7 +5,6 @@ import { useAuth } from "../../context/AuthContext";
 import { supabase } from "../../lib/supabase";
 import { getBlockDeviceType, getDeviceType, isPegawaiWebBlocked, isNativePlatform } from "../../lib/devicePlatform";
 import { getCurrentVersion } from "../../services/updateService";
-import ilustrasiAkun from "../../assets/undraw-access-account.svg";
 import {
   getDeviceInfo,
   checkDeviceBinding,
@@ -506,22 +505,62 @@ export default function SignInPage() {
             {step === "login" && (
               <>
                 <style>{LOGIN_MOTION_CSS}</style>
-                <div className="relative pt-14">
+                <div className="relative pt-2">
                   <div className="login-illus-wrap">
-                    <img src={ilustrasiAkun} alt="" aria-hidden="true"
+                    {/* Logo e-Hadir — ganti ilustrasi undraw; SVG sama seperti WelcomePage */}
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 260" role="img" aria-label="e-Hadir"
                       className="login-illus block mx-auto mb-0 select-none"
-                      style={{ width: 132, maxWidth: "45%", height: "auto" }} />
+                      style={{ width: 200, maxWidth: "70%", height: "auto" }}>
+                      <defs>
+                        <linearGradient id="pinMainGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#0068c4" />
+                          <stop offset="65%" stopColor="#005bb5" />
+                          <stop offset="100%" stopColor="#004994" />
+                        </linearGradient>
+                        <linearGradient id="pinHighlightGrad" x1="20%" y1="0%" x2="80%" y2="100%">
+                          <stop offset="0%" stopColor="#1e88e5" stopOpacity="0.65" />
+                          <stop offset="55%" stopColor="#0d74d1" stopOpacity="0.35" />
+                          <stop offset="100%" stopColor="#0052a3" stopOpacity="0.1" />
+                        </linearGradient>
+                        <linearGradient id="brandBlueGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                          <stop offset="0%" stopColor="#0066c0" />
+                          <stop offset="100%" stopColor="#0057a8" />
+                        </linearGradient>
+                        <clipPath id="pinClip">
+                          <path d="M 102 68 C 60 68, 30 98, 30 139 C 30 176, 61 213, 102 246 C 143 213, 174 176, 174 139 C 174 98, 144 68, 102 68 Z" />
+                        </clipPath>
+                      </defs>
+                      <g className="m-pin">
+                        <path fill="url(#pinMainGrad)" fillRule="evenodd" d="M 102 68 C 60 68, 30 98, 30 139 C 30 176, 61 213, 102 246 C 138 217, 167 183, 173 149 L 124 149 C 120 156, 112 160, 102 160 C 86 160, 74 150, 73 136 L 174 136 C 173 96, 143 68, 102 68 Z M 74 119 C 77 104, 88 95, 102 95 C 116 95, 127 104, 130 119 Z" />
+                        <g className="m-shine" clipPath="url(#pinClip)">
+                          <path fill="url(#pinHighlightGrad)" d="M 34 166 C 66 196, 138 196, 170 166 C 155 198, 130 223, 102 246 C 74 223, 49 198, 34 166 Z" />
+                        </g>
+                      </g>
+                      <rect className="m-dash" x="193" y="139" width="44" height="21" rx="1.5" fill="url(#brandBlueGrad)" />
+                      <g className="m-word" fill="url(#brandBlueGrad)">
+                        <path d="M 260 72 H 294 V 122 H 346 V 72 H 380 V 194 H 346 V 150 H 294 V 194 H 260 Z" />
+                        <path fillRule="evenodd" d="M 442 99 C 472 99, 491 116, 491 146 V 194 H 460 V 182 C 453 191, 442 196, 428 196 C 405 196, 391 182, 391 163 C 391 142, 408 131, 439 131 H 459 V 128 C 459 119, 452 114, 439 114 C 427 114, 417 118, 409 124 L 397 107 C 409 101, 424 99, 442 99 Z M 437 175 C 450 175, 459 168, 459 158 V 150 H 441 C 427 150, 421 154, 421 162 C 421 170, 427 175, 437 175 Z" />
+                        <path fillRule="evenodd" d="M 573 66 H 605 V 194 H 574 V 182 C 567 191, 556 196, 543 196 C 517 196, 500 176, 500 147 C 500 118, 517 99, 543 99 C 556 99, 566 104, 573 112 Z M 553 171 C 566 171, 574 161, 574 147 C 574 133, 566 124, 553 124 C 540 124, 532 133, 532 147 C 532 161, 540 171, 553 171 Z" />
+                        <rect x="625" y="101" width="32" height="93" rx="1" />
+                        <path d="M 677 101 H 708 V 117 C 714 105, 725 99, 739 99 C 744 99, 748 100, 751 101 V 129 C 747 128, 742 127, 736 127 C 718 127, 709 137, 709 156 V 194 H 677 Z" />
+                      </g>
+                      <g className="m-check" fill="url(#brandBlueGrad)">
+                        <path d="M 615 70 C 619 66, 625 66, 629 70 L 641 81 C 654 64, 672 49, 691 41 C 695 39, 699 42, 697 46 C 679 60, 661 78, 646 97 C 643 101, 638 101, 635 97 L 615 77 C 612 74, 612 72, 615 70 Z" />
+                        <path fill="none" stroke="url(#brandBlueGrad)" strokeWidth="6.5" strokeLinecap="round" d="M 617 44 C 629 33, 648 33, 660 44" />
+                        <path fill="none" stroke="url(#brandBlueGrad)" strokeWidth="6.5" strokeLinecap="round" d="M 626 54 C 633 48, 644 48, 651 54" />
+                      </g>
+                    </svg>
                   </div>
-                  <span aria-hidden="true" className="pointer-events-none absolute -top-16 -right-10 w-48 h-48 rounded-full"
+                  <span aria-hidden="true" className="pointer-events-none absolute -top-8 -right-10 w-48 h-48 rounded-full"
                     style={{ background: "radial-gradient(circle, rgba(25,118,210,0.16) 0%, rgba(25,118,210,0.05) 45%, rgba(25,118,210,0) 70%)", filter: "blur(18px)" }} />
-                  <p className="text-[20px] font-light tracking-tight leading-tight mt-10" style={{ color: "#3A3A38" }}>
+                  <p className="text-[20px] font-light tracking-tight leading-tight mt-6" style={{ color: "#3A3A38" }}>
                     Selamat datang kembali,
                   </p>
                   <h2 className="text-[22px] font-semibold tracking-tight leading-tight mt-0.5" style={{ color: "#0F172A" }}>
                     {orgName || "e-Hadir"}
                   </h2>
                 </div>
-                <h3 className="text-[15px] font-semibold tracking-tight mt-8 mb-3" style={{ color: "#0F172A" }}>
+                <h3 className="text-[15px] font-semibold tracking-tight mt-6 mb-3" style={{ color: "#0F172A" }}>
                   Masuk
                 </h3>
                 {error && (
