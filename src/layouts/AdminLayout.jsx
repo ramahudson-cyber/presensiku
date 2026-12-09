@@ -86,7 +86,15 @@ function AdminLayout() {
             ? "p-0"
             : "p-3 sm:p-4 md:p-5 lg:p-6 xl:p-8 pb-[calc(84px_+_env(safe-area-inset-bottom,0px))] md:pb-24"
         }`}>
-          <div className="mx-auto max-w-[2000px] w-full flex-1 flex flex-col">
+          {/* Pembungkus Outlet harus relative: halaman pegawai memakai root
+              `absolute top-0` (app bar biru wajib menempel tepi atas).
+              Tanpa ini, top-0 mereka mengacu ke pembungkus konten layout
+              (yang dimulai dari paling atas layar) sehingga di jalur /admin/*
+              app bar biru tertutup Header admin yang sticky dan judul pertama
+              terpotong setengah. Dengan relative di sini, top-0 = tepat di
+              bawah Header (admin) atau di tepi atas konten (pegawai, tanpa
+              Header dan main p-0 — tidak berubah). */}
+          <div className="relative mx-auto max-w-[2000px] w-full flex-1 flex flex-col">
             <Outlet />
           </div>
         </main>
