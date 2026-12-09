@@ -64,11 +64,9 @@ export default function NotificationSettingsPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const isPegawai = user?.role === "pegawai";
-  // Admin tidak punya kotak masuk pengumuman — "Lihat semua pengumuman"
-  // membuka halaman kelola Pengumuman; badge belum-dibaca hanya untuk pegawai.
-  const inboxPath = isPegawai ? "/employee/notifications" : "/admin/announcements";
-  const profilePath = isPegawai ? "/employee/profile" : "/admin/profile";
+  // Halaman ini hanya untuk pegawai — rute admin sudah dihapus.
+  const inboxPath = "/employee/notifications";
+  const profilePath = "/employee/profile";
   const native = isNative();
 
   const [prefs, setPrefs] = useState(() => ({
@@ -87,13 +85,13 @@ export default function NotificationSettingsPage() {
   const dataRef = useRef(null);
 
   useEffect(() => {
-    if (!user?.id || !isPegawai) return;
+    if (!user?.id) return;
     let cancelled = false;
     getUnreadAnnouncementCount(user.id)
       .then((n) => { if (!cancelled) setUnreadCount(n); })
       .catch(() => {});
     return () => { cancelled = true; };
-  }, [user?.id, isPegawai]);
+  }, [user?.id]);
 
   const handleBack = () => {
     if (location.key && location.key !== "default") return navigate(-1);

@@ -15,7 +15,6 @@ const PAGES = {
   "/admin/schedules": { title: "Jadwal Kerja" },
   "/admin/leave": { title: "Izin, Sakit, Cuti" },
   "/admin/announcements": { title: "Pengumuman" },
-  "/admin/notification-settings": { title: "Notifikasi" },
   "/admin/organizations": { title: "Kelola Instansi" },
   "/admin/settings": { title: "Pengaturan" },
   "/admin/overtime": { title: "Kelola Lembur" },

@@ -137,11 +137,6 @@ function AppRoutes() {
             <EmployeeEditProfile />
           </ProtectedRoute>
         } />
-        <Route path="notification-settings" element={
-          <ProtectedRoute allowedRoles={["super_admin", "admin", "admin_puskesmas", "kepala_unit"]}>
-            <NotificationSettingsPage />
-          </ProtectedRoute>
-        } />
       </Route>
 
       {/* PEGAWAI — wajib login (data tetap dilindungi RLS; guard ini
