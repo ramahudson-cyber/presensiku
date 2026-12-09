@@ -417,22 +417,6 @@ export default function EmployeeProfile() {
           Bagian ponsel di atas sengaja dibiarkan apa adanya. */}
       <div className="hidden md:block">
         <div className="mx-auto max-w-[1400px] px-6 lg:px-10 py-8">
-          <div className="flex items-center gap-3 mb-6">
-            <button
-              type="button"
-              onClick={handleBack}
-              aria-label="Kembali"
-              className={`w-10 h-10 rounded-xl flex items-center justify-center text-slate-600 transition ${isPegawai ? '' : 'bg-white border hover:bg-[#EEF6FF]'} active:translate-y-px`}
-              style={isPegawai ? undefined : { borderColor: T.border }}
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 19l-7-7 7-7" /></svg>
-            </button>
-            <div>
-              <h2 className="text-[22px] font-extrabold tracking-tight" style={{ color: T.text }}>Profil saya</h2>
-              <p className="text-sm" style={{ color: T.textSec }}>Informasi akun dan preferensi aplikasi</p>
-            </div>
-          </div>
-
           <section
             className="rounded-3xl bg-white border p-6 lg:p-7 flex flex-wrap items-center gap-6"
             style={{ borderColor: T.border, boxShadow: T.shadow }}
