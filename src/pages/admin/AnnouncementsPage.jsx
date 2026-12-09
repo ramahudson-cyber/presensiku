@@ -144,13 +144,9 @@ export default function AnnouncementsPage() {
   return (
     <div className="space-y-5">
       <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight" style={{ color: T.text }}>Pengumuman</h1>
-          <p className="text-sm mt-0.5" style={{ color: T.textSec }}>
-            Tampil hanya untuk pegawai instansi Anda di dashboard mereka
-          </p>
-        </div>
+      {/* Judul dalam halaman dihapus — judul "Pengumuman" sudah ada di topbar.
+          Tombol tetap di kanan. */}
+      <div className="flex flex-wrap items-center justify-end gap-3">
         <button
           onClick={openCreate}
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-electric-violet text-white text-sm font-semibold hover:brightness-110 active:scale-[0.98] transition-all"
