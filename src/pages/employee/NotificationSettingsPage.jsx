@@ -24,36 +24,32 @@ import { BellRing, Sunset, Volume2, Megaphone, Bell, ChevronRight, Loader2 } fro
 const T = {
   bg: "#F4F2FB", surface: "#FFFFFF", border: "rgba(31,41,55,0.08)",
   text: "#0F172A", textSec: "#475569", textMuted: "#94A3B8",
-  sub: "#6B7280", accent: "#2F8BF8",
+  accent: "#2F8BF8",
 };
 
-/** Saklar on/off — 52x44 area sentuh, status terbaca screen reader. */
-function ToggleRow({ icon, title, desc, checked, busy, disabled, onToggle, label, hint }) {
+/** Saklar on/off gaya iOS — trek 44x22, tombol 18px. Area sentuh tetap
+    48x44; status terbaca screen reader. */
+function ToggleRow({ icon, title, checked, busy, disabled, onToggle, label, hint }) {
   return (
-    <div className="px-4 py-3.5">
+    <div className="px-4 py-3">
       <div className="flex items-center gap-3">
-        <span className="w-10 h-10 rounded-xl grid place-items-center shrink-0"
-          style={{ background: "#EEF6FF", color: "#1F74E0" }}>{icon}</span>
-        <span className="flex-1 min-w-0">
-          <span className="block text-sm font-semibold" style={{ color: T.text }}>{title}</span>
-          <span className="block mt-0.5 text-xs leading-relaxed" style={{ color: T.textSec }}>{desc}</span>
-        </span>
+        <span className="shrink-0 grid place-items-center" style={{ color: T.text }} aria-hidden="true">{icon}</span>
+        <span className="flex-1 min-w-0 text-sm font-semibold truncate" style={{ color: T.text }}>{title}</span>
         {busy ? (
-          <span className="w-[52px] h-11 grid place-items-center shrink-0" aria-label="Memproses">
+          <span className="w-12 h-11 grid place-items-center shrink-0" aria-label="Memproses">
             <Loader2 size={20} className="animate-spin" style={{ color: T.accent }} />
           </span>
         ) : (
           <button type="button" role="switch" aria-checked={checked} aria-label={label}
             disabled={disabled}
             onClick={onToggle}
-            className="relative w-[52px] h-11 shrink-0 rounded-full outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#2F8BF8]"
-            style={{
-              background: checked ? T.accent : "#CBD5E1",
-              opacity: disabled ? 0.5 : 1,
-              cursor: disabled ? "not-allowed" : "pointer",
-            }}>
-            <span className="absolute top-1/2 -translate-y-1/2 w-[22px] h-[22px] rounded-full bg-white shadow transition-all"
-              style={{ left: checked ? 26 : 4 }} />
+            className="relative w-12 h-11 shrink-0 outline-none rounded-full focus-visible:ring-2 focus-visible:ring-[#2F8BF8]"
+            style={{ opacity: disabled ? 0.5 : 1, cursor: disabled ? "not-allowed" : "pointer" }}>
+            <span className="absolute left-[2px] top-1/2 -translate-y-1/2 w-11 h-[22px] rounded-full transition-colors"
+              style={{ background: checked ? T.accent : "#CBD5E1" }}>
+              <span className="absolute top-[2px] w-[18px] h-[18px] rounded-full bg-white shadow transition-all"
+                style={{ left: checked ? 24 : 2 }} />
+            </span>
           </button>
         )}
       </div>
@@ -183,74 +179,49 @@ export default function NotificationSettingsPage() {
   return (
     <div className="min-h-screen w-full font-sans absolute top-0 left-0 right-0 pb-24" style={{ background: T.bg }}>
       <EmployeeAppBar title="Notifikasi" size="compact" onBack={handleBack} />
-      <div className="max-w-md mx-auto px-4 mt-4 space-y-4">
+      <div className="max-w-md mx-auto px-4 mt-4 space-y-5">
 
-        {/* Pengingat Absensi */}
-        <section className="rounded-3xl bg-white" style={{ border: `1px solid ${T.border}` }} aria-label="Pengingat absensi">
-          <div className="px-4 pt-4 pb-1">
-            <h2 className="text-sm font-bold" style={{ color: T.text }}>Pengingat Absensi</h2>
-            <p className="text-xs mt-0.5" style={{ color: T.textSec }}>Diatur per perangkat ini</p>
-          </div>
-          <div className="divide-y divide-slate-100">
-            <ToggleRow icon={<BellRing size={18} />} title="Pengingat absen masuk"
-            desc="5 menit sebelum shift mulai"
-            label="Pengingat absen masuk"
-            checked={prefs.in} busy={busy === "in"}
-            onToggle={() => applyReminderChange("in", !prefs.in)} />
-          <ToggleRow icon={<Sunset size={18} />} title="Pengingat absen pulang"
-            desc="Tepat saat shift selesai"
-            label="Pengingat absen pulang"
-            checked={prefs.out} busy={busy === "out"}
-            onToggle={() => applyReminderChange("out", !prefs.out)} />
-          <ToggleRow icon={<Volume2 size={18} />} title="Suara & getar"
-            desc="Bunyi dan getar saat pengingat muncul"
-            label="Suara dan getar pengingat"
-            checked={prefs.sound} busy={busy === "sound"}
-            onToggle={() => applyReminderChange("sound", !prefs.sound)} />
+        {/* Pengingat Absensi — judul di luar kartu, tanpa tagline */}
+        <section aria-label="Pengingat absensi">
+          <h2 className="px-1 pb-2 text-sm font-bold" style={{ color: T.text }}>Pengingat Absensi</h2>
+          <div className="rounded-3xl bg-white divide-y divide-slate-100" style={{ border: `1px solid ${T.border}` }}>
+            <ToggleRow icon={<BellRing size={20} />} title="Pengingat absen masuk"
+              label="Pengingat absen masuk"
+              checked={prefs.in} busy={busy === "in"}
+              onToggle={() => applyReminderChange("in", !prefs.in)} />
+            <ToggleRow icon={<Sunset size={20} />} title="Pengingat absen pulang"
+              label="Pengingat absen pulang"
+              checked={prefs.out} busy={busy === "out"}
+              onToggle={() => applyReminderChange("out", !prefs.out)} />
+            <ToggleRow icon={<Volume2 size={20} />} title="Suara & getar"
+              label="Suara dan getar pengingat"
+              checked={prefs.sound} busy={busy === "sound"}
+              onToggle={() => applyReminderChange("sound", !prefs.sound)} />
           </div>
         </section>
 
-        {/* Pengumuman */}
-        <section className="rounded-3xl bg-white" style={{ border: `1px solid ${T.border}` }} aria-label="Pengumuman">
-          <div className="px-4 pt-4 pb-1">
-            <h2 className="text-sm font-bold" style={{ color: T.text }}>Pengumuman</h2>
-            <p className="text-xs mt-0.5" style={{ color: T.textSec }}>Notifikasi dari admin</p>
+        {/* Pengumuman — judul di luar kartu, tanpa tagline */}
+        <section aria-label="Pengumuman">
+          <h2 className="px-1 pb-2 text-sm font-bold" style={{ color: T.text }}>Pengumuman</h2>
+          <div className="rounded-3xl bg-white divide-y divide-slate-100" style={{ border: `1px solid ${T.border}` }}>
+            <ToggleRow icon={<Megaphone size={20} />} title="Pengumuman baru"
+              label="Pengumuman baru"
+              checked={prefs.push} busy={busy === "push"}
+              disabled={pushDenied}
+              hint={pushDenied ? "Izin notifikasi ditolak di browser — aktifkan di pengaturan situs browser." : null}
+              onToggle={() => applyPushChange(!prefs.push)} />
+            <button type="button" onClick={() => navigate(inboxPath)}
+              className="w-full flex items-center gap-3 px-4 py-3 text-left rounded-b-3xl hover:bg-slate-50 active:bg-slate-100 transition-colors">
+              <span className="shrink-0 grid place-items-center" style={{ color: T.text }} aria-hidden="true"><Bell size={20} /></span>
+              <span className="flex-1 min-w-0 text-sm font-semibold truncate" style={{ color: T.text }}>Lihat semua pengumuman</span>
+              {unreadCount > 0 && (
+                <span className="text-[11px] font-bold bg-rose-500 text-white rounded-full px-2 py-0.5 min-w-[20px] text-center">
+                  {unreadCount > 99 ? "99+" : unreadCount}
+                </span>
+              )}
+              <ChevronRight size={18} style={{ color: T.textMuted }} />
+            </button>
           </div>
-          <ToggleRow icon={<Megaphone size={18} />} title="Pengumuman baru"
-            desc="Notifikasi push saat admin menerbitkan pengumuman"
-            label="Pengumuman baru"
-            checked={prefs.push} busy={busy === "push"}
-            disabled={pushDenied}
-            hint={pushDenied ? "Izin notifikasi ditolak di browser — aktifkan di pengaturan situs browser." : null}
-            onToggle={() => applyPushChange(!prefs.push)} />
-          {!native && permission !== "unsupported" && (
-            <div className="flex items-center gap-2 px-4 py-3" style={{ borderTop: `1px solid #F1F5F9` }}>
-              <span className="text-xs" style={{ color: T.textSec }}>Izin notifikasi browser:</span>
-              <span className="text-[11px] font-bold rounded-full px-2 py-0.5"
-                style={{
-                  color: permission === "granted" ? "#047857" : permission === "denied" ? "#BE123C" : T.textSec,
-                  background: permission === "granted" ? "#D1FAE5" : permission === "denied" ? "#FFE4E6" : "#F1F5F9",
-                }}>
-                {permission === "granted" ? "Diizinkan" : permission === "denied" ? "Ditolak" : "Belum diminta"}
-              </span>
-            </div>
-          )}
-          <button type="button" onClick={() => navigate(inboxPath)}
-            className="w-full flex items-center gap-3 px-4 py-3.5 text-left rounded-b-3xl hover:bg-slate-50 active:bg-slate-100 transition-colors"
-            style={{ borderTop: `1px solid #F1F5F9` }}>
-            <span className="w-10 h-10 rounded-xl grid place-items-center shrink-0"
-              style={{ background: "#EEF6FF", color: "#1F74E0" }}><Bell size={18} /></span>
-            <span className="flex-1 min-w-0">
-              <span className="block text-sm font-semibold" style={{ color: T.text }}>Lihat semua pengumuman</span>
-              <span className="block mt-0.5 text-xs" style={{ color: T.textSec }}>Buka kotak masuk pengumuman</span>
-            </span>
-            {unreadCount > 0 && (
-              <span className="text-[11px] font-bold bg-rose-500 text-white rounded-full px-2 py-0.5 min-w-[20px] text-center">
-                {unreadCount > 99 ? "99+" : unreadCount}
-              </span>
-            )}
-            <ChevronRight size={18} style={{ color: T.textMuted }} />
-          </button>
         </section>
 
         {!native && (
