@@ -47,7 +47,7 @@ function ToggleRow({ icon, title, checked, busy, disabled, onToggle, label, hint
             style={{ opacity: disabled ? 0.5 : 1, cursor: disabled ? "not-allowed" : "pointer" }}>
             <span className="absolute left-[2px] top-1/2 -translate-y-1/2 w-11 h-[22px] rounded-full transition-colors"
               style={{ background: checked ? T.accent : "#CBD5E1" }}>
-              <span className="absolute top-[2px] w-[18px] h-[18px] rounded-full bg-white shadow transition-all"
+              <span className="absolute top-[2px] w-[18px] h-[18px] rounded-full bg-white transition-all"
                 style={{ left: checked ? 24 : 2 }} />
             </span>
           </button>
