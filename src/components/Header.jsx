@@ -1,4 +1,4 @@
-import { Bell, ChevronDown, KeyRound, LogOut, Settings, User } from "lucide-react";
+import { Bell, ChevronDown, LogOut, Settings, User } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -7,7 +7,7 @@ import { signOut } from "../services/authService";
 /* Topbar putih ala dashboard — mentok ke atas, tanpa lengkungan.
    Tampil di semua halaman admin (termasuk dashboard). Foto admin di
    kanan dengan panah bawah membuka menu akun ala dashboard production:
-   Profil, Pengaturan, Ubah Kata Sandi, Keluar. */
+   Profil, Pengaturan, Keluar. */
 const PAGES = {
   "/admin": { title: "Dashboard" },
   "/admin/employees": { title: "Pegawai" },
@@ -121,9 +121,6 @@ function Header() {
             </button>
             <button role="menuitem" type="button" onClick={() => go("/admin/settings")} className="flex w-full items-center gap-3 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 text-left">
               <Settings size={16} className="text-slate-500" /> Pengaturan
-            </button>
-            <button role="menuitem" type="button" onClick={() => go("/ubah-password")} className="flex w-full items-center gap-3 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 text-left">
-              <KeyRound size={16} className="text-slate-500" /> Ubah Kata Sandi
             </button>
             <div className="my-1.5 border-t border-slate-100" />
             <button role="menuitem" type="button" onClick={handleLogout} className="flex w-full items-center gap-3 px-4 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 text-left">
