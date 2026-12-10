@@ -1,29 +1,26 @@
 /**
- * Potong foto profil jadi persegi (lingkaran avatar) sesuai posisi & zoom
+ * Potong foto profil jadi persegi (lingkaran avatar) sesuai posisi
  * yang diatur pengguna di editor — bukan potongan tengah otomatis.
  *
  * Editor menampilkan gambar dengan skala "cover" di dalam frame persegi:
- *   scale = max(frame / imgW, frame / imgH) * zoom
+ *   scale = max(frame / imgW, frame / imgH)
  * dan pengguna menggesernya (offset). Persegi yang dipotong di gambar asli:
  *   sx = -offsetX / scale, sy = -offsetY / scale, size = frame / scale.
  * Offset selalu dijepit agar gambar menutupi frame, jadi persegi potong
  * tidak pernah keluar dari gambar (dijepit lagi di sini untuk aman).
+ *
+ * Sengaja tanpa zoom: zoom membuat foto portrait tampak seperti potongan
+ * tipis ("kurus") dan membingungkan — geser posisi saja sudah cukup
+ * untuk menaruh wajah di dalam lingkaran.
  */
 
-/** Persegi sumber (piksel gambar asli) dari posisi & zoom di editor. */
-export function getCropRect({ imgWidth, imgHeight, frameSize, zoom, offsetX, offsetY }) {
-  const scale = Math.max(frameSize / imgWidth, frameSize / imgHeight) * zoom;
+/** Persegi sumber (piksel gambar asli) dari posisi di editor. */
+export function getCropRect({ imgWidth, imgHeight, frameSize, offsetX, offsetY }) {
+  const scale = Math.max(frameSize / imgWidth, frameSize / imgHeight);
   const size = frameSize / scale;
   const sx = Math.max(0, Math.min(imgWidth - size, -offsetX / scale));
   const sy = Math.max(0, Math.min(imgHeight - size, -offsetY / scale));
   return { sx, sy, size };
-}
-
-/** Geser offset agar titik tengah frame tetap di tempat saat zoom berubah. */
-export function adjustOffsetForZoom({ frameSize, oldScale, newScale, offsetX, offsetY }) {
-  const c = frameSize / 2;
-  const k = newScale / oldScale;
-  return { offsetX: c - (c - offsetX) * k, offsetY: c - (c - offsetY) * k };
 }
 
 /** Gambar + persegi sumber → File JPEG persegi (outputSize × outputSize). */
