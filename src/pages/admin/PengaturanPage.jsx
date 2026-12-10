@@ -1766,11 +1766,11 @@ if (!["super_admin", "admin", "admin_puskesmas"].includes(user?.role)) {
               onClick={() => setActiveTab(tab.id)}
               className={`w-[92px] md:w-auto flex-shrink-0 flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border transition-all ${
                 isActive
-                  ? "bg-blue-600/20 border-blue-500/50 text-pure-white shadow-lg"
+                  ? "bg-[#2F8BF8] border-[#2F8BF8] text-white shadow-[0_2px_6px_rgba(47,139,248,0.20)]"
                   : "bg-white/5 border-white/[0.06] text-slate-mist hover:bg-white/[0.03]"
               }`}
             >
-              <Icon size={24} className={isActive ? "text-periwinkle-glow" : "text-slate-mist"} />
+              <Icon size={24} className={isActive ? undefined : "text-slate-mist"} />
               <span className="text-[11px] font-semibold text-center leading-tight">{tab.label.split(" &")[0]}</span>
             </button>
           );
