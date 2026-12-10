@@ -32,13 +32,15 @@ export default function AttendanceReadySheet({
   fabLabel,
   onAction,
   disabled = false,
+  hideFab = false,           // sembunyikan lingkaran sidik jari (mis. saat tombol absen luar yang jadi aksi utama)
 }) {
   const deadline = rows.find((r) => r.label === "Batas absen pulang")?.value;
 
   return (
-    <div className="pointer-events-auto absolute inset-x-4 bottom-5 z-20 rounded-[24px] bg-white px-5 pb-5 pt-8"
+    <div className={`pointer-events-auto absolute inset-x-4 bottom-5 z-20 rounded-[24px] bg-white px-5 pb-5 ${hideFab ? "pt-5" : "pt-8"}`}
       style={{ border: `1px solid ${T.border}`, boxShadow: "0 8px 30px -14px rgba(15,23,42,0.35)" }}>
       {/* ── Aksi utama: sidik jari menonjol di tepi atas kartu ── */}
+      {!hideFab && (
       <div className="absolute -top-[46px] left-1/2 -translate-x-1/2 z-30">
         <div className={`relative ${saving ? "is-scanning" : ""}`}>
           <div className="pointer-events-none">
@@ -69,6 +71,7 @@ export default function AttendanceReadySheet({
           </button>
         </div>
       </div>
+      )}
 
       <div className="flex items-center gap-2.5">
         <h2 className="text-[15px] leading-tight font-extrabold tracking-[-0.01em]" style={{ color: T.text }}>

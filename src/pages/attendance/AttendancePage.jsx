@@ -620,7 +620,7 @@ export default function AttendancePage() {
     if (isAlphaLocked) return "Absensi ditutup karena jadwal hari ini sudah berstatus Alpha.";
     if (locationStatus === "error") return "Lokasi belum terbaca. Aktifkan GPS lalu muat ulang halaman.";
     if (locationStatus === "invalid" && !isFieldCheckout) {
-      if (showFieldOption) return "Anda di luar radius lokasi presensi. Gunakan tombol \"Absen dari Lokasi Lain\" di bawah untuk tetap absen.";
+      if (showFieldOption) return "Anda di luar radius lokasi presensi. Gunakan tombol \"Absen dari Lokasi Lain\" di atas untuk tetap absen.";
       return `Anda di luar radius ${radiusM ? radiusM + " m" : ""} dari ${locName}. Mendekat ke titik absensi untuk mengaktifkan tombol.`;
     }
     if (!todayAttendance && !shiftDefinition) return "Tidak ada jadwal shift hari ini.";
@@ -1571,8 +1571,10 @@ export default function AttendancePage() {
             </div>
           )}
 
-          {/* Error banner */}
-          {error && (
+          {/* Error banner — disembunyikan saat opsi absen luar tampil (kecuali fake GPS),
+              karena kartu absen luar sudah menjelaskan situasinya dengan benar; teks merah
+              yang melayang di atas peta justru terlihat seperti label rusak. */}
+          {error && !(showFieldOption && !isFakeGPS) && (
             <div className="px-3 py-2 rounded-xl">
               <p className="text-[11px] text-red-600 font-medium">{error}</p>
             </div>
@@ -1592,7 +1594,7 @@ export default function AttendancePage() {
 
           {/* Opsi absen luar: di luar radius, tapi tetap bisa absen dari sini */}
           {showFieldOption && (
-            <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-3.5">
+            <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-3.5 mt-3">
               <p className="text-[13px] font-extrabold text-slate-900">Anda di luar lokasi presensi</p>
               <p className="text-[12px] text-slate-500 leading-relaxed mt-1">
                 Absen dari lokasi lain tetap bisa — GPS dan alasan Anda dicatat, lalu admin meninjau. Bila ditolak, status berubah menjadi Alpha.
@@ -1669,6 +1671,7 @@ export default function AttendancePage() {
               fabLabel={isCheckoutMode ? "Absen pulang sekarang" : "Absen masuk sekarang"}
               onAction={isCheckoutMode ? () => setShowCheckoutConfirm(true) : handleCheckIn}
               disabled={isAlphaLocked || !checkInGate.open || checkoutLateBlocked || (locationStatus !== "valid" && !isFieldCheckout) || isFakeGPS || !serverTime}
+              hideFab={showFieldOption}
             />
           )}
 
