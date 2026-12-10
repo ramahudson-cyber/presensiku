@@ -80,8 +80,10 @@ function AdminLayout() {
 
       {/* Area konten admin: bg #F4F2FB (SAMA PERSIS dengan indikator menu
           aktif) + lekukan besar 35px di kiri atas & bawah, di atas
-          background biru layout. Pegawai: tidak berubah. */}
-      <div className={`relative z-10 w-full xl:w-[calc(100%-260px)] xl:ml-[260px] min-h-screen flex flex-col min-w-0 ${isAdminPath ? "bg-[#F4F2FB] xl:rounded-tl-[35px] xl:rounded-bl-[35px]" : ""}`}>
+          background biru layout. Overlap -1px (ml 259px, bukan 260px)
+          supaya area konten menempel rapat ke sidebar tanpa celah garis.
+          Pegawai: tidak berubah (tetap 260px). */}
+      <div className={`relative z-10 w-full min-h-screen flex flex-col min-w-0 ${isAdminPath ? "xl:w-[calc(100%-259px)] xl:ml-[259px] bg-[#F4F2FB] xl:rounded-tl-[35px] xl:rounded-bl-[35px]" : "xl:w-[calc(100%-260px)] xl:ml-[260px]"}`}>
         {!isEmployeePath && <Header onMenuClick={() => setSidebarOpen(true)} />}
         {/* Halaman pegawai mengatur layout & paddingnya sendiri (app bar biru
             wajib menempel tepi atas layar), jadi main tanpa padding.

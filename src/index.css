@@ -663,8 +663,11 @@ button.bg-gradient-to-r.from-electric-violet,
    =================================================================== */
 .admin-light .sidebar-gradient {
   background: #2F8BF8;
-  border-right: 1px solid rgba(255,255,255,0.16);
-  box-shadow: 1px 0 3px rgba(8,30,66,0.12);
+  /* Tanpa border kanan & tanpa bayangan kanan: keduanya meninggalkan
+     garis vertikal tipis di perbatasan sidebar biru dengan konten.
+     Desain inverted radius butuh pertemuan warna yang bersih. */
+  border-right: none;
+  box-shadow: none;
 }
 .admin-light .sidebar-gradient h1 { color: #ffffff; }
 .admin-light .sidebar-gradient p { color: rgba(255,255,255,0.75); }
@@ -720,7 +723,9 @@ button.bg-gradient-to-r.from-electric-violet,
 .admin-light .sidebar-gradient .sidebar-indicator::after {
   content: "";
   position: absolute;
-  right: 0;
+  /* -1px: menempel 1px ke area konten supaya lengkungan tidak
+     meninggalkan celah garis di tepi kanan sidebar. */
+  right: -1px;
   width: 30px;
   height: 30px;
   pointer-events: none;
