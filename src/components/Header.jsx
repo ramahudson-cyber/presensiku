@@ -1,4 +1,4 @@
-import { Bell, ChevronDown, LogOut, Settings, User } from "lucide-react";
+import { Bell, ChevronDown, LogOut, Menu, Settings, User } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -25,7 +25,7 @@ const PAGES = {
   "/admin/profile/edit": { title: "Edit Profil" },
 };
 
-function Header() {
+function Header({ onMenuClick }) {
   const { user } = useAuth();
   const userRole = user?.role || "pegawai";
   const navigate = useNavigate();
@@ -68,7 +68,13 @@ function Header() {
   };
 
   return (
-    <div className="sticky top-0 z-20 bg-white border-b border-[rgba(31,41,55,0.08)] px-3 sm:px-4 md:px-5 lg:px-6 xl:px-8 py-4 flex items-center gap-3" style={{ paddingTop: "calc(env(safe-area-inset-top) + 1rem)" }}>
+    <div className="sticky top-0 z-20 bg-white border-b border-[rgba(31,41,55,0.08)] px-3 sm:px-4 md:px-5 lg:px-6 xl:px-8 py-4 flex items-center gap-3 xl:rounded-tl-[35px]" style={{ paddingTop: "calc(env(safe-area-inset-top) + 1rem)" }}>
+      {/* Hamburger (di bawah xl): membuka sidebar sebagai drawer. */}
+      {onMenuClick && (
+        <button onClick={onMenuClick} className="xl:hidden w-11 h-11 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center hover:bg-slate-100 active:scale-95 transition-all shrink-0" aria-label="Buka menu">
+          <Menu size={18} className="text-slate-700" />
+        </button>
+      )}
       <div className="min-w-0 flex-1">
         <h1 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">{page.title}</h1>
         <p className="text-xs text-slate-500 mt-0.5 tabular-nums whitespace-nowrap truncate">

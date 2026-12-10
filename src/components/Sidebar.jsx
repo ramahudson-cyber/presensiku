@@ -1,4 +1,4 @@
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { supabase } from "../lib/supabase";
 import { getCurrentVersion } from "../services/updateService";
@@ -13,10 +13,89 @@ import { useState, useEffect, useRef } from "react";
 export default function Sidebar({ menuOpen = false, setMenuOpen = () => {} }) {
   const { user, switchedOrg } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [payrollOn, setPayrollOn] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const accountRef = useRef(null);
   const userRole = user?.role || "pegawai";
+  const isAdminSidebar = userRole !== "pegawai";
+
+  // Indikator menu aktif (admin): satu pil + lengkungan cekung yang
+  // meluncur mulus ke menu yang dipilih (transform, bukan top). Menu
+  // sendiri transparan — yang bergerak hanya indikator ini.
+  const navRef = useRef(null);
+  const indicatorRef = useRef(null);
+  const rafRef = useRef(null);
+  const lastPathRef = useRef(null);
+
+  const positionIndicator = (animate) => {
+    const nav = navRef.current;
+    const indicator = indicatorRef.current;
+    if (!nav || !indicator) return false;
+    const link = nav.querySelector('a[aria-current="page"]');
+    if (!link) { indicator.style.opacity = "0"; return false; }
+    const wasHidden = indicator.style.opacity === "0";
+    const doAnimate = animate && !wasHidden;
+    if (!doAnimate) indicator.style.transition = "none";
+    indicator.style.transform = `translateY(${link.offsetTop}px)`;
+    indicator.style.height = `${link.offsetHeight}px`;
+    indicator.style.opacity = "1";
+    if (!doAnimate) {
+      void indicator.offsetWidth;
+      indicator.style.transition = "";
+    }
+    return doAnimate;
+  };
+
+  // Selama pil meluncur, teks menu yang sedang dilewati ikut jadi gelap
+  // supaya tidak "hilang" (putih di atas pil terang).
+  const startPassingTracker = () => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    const step = () => {
+      const indicator = indicatorRef.current;
+      const nav = navRef.current;
+      if (!indicator || !nav) return;
+      const r = indicator.getBoundingClientRect();
+      const midY = r.top + r.height / 2;
+      nav.querySelectorAll("a").forEach((el) => {
+        const er = el.getBoundingClientRect();
+        el.classList.toggle("passing", midY >= er.top && midY < er.bottom && el.getAttribute("aria-current") !== "page");
+      });
+      rafRef.current = requestAnimationFrame(step);
+    };
+    rafRef.current = requestAnimationFrame(step);
+  };
+
+  // Berhenti melacak saat luncuran selesai.
+  useEffect(() => {
+    if (!isAdminSidebar) return;
+    const indicator = indicatorRef.current;
+    if (!indicator) return;
+    const onEnd = (e) => {
+      if (e.propertyName !== "transform") return;
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      navRef.current?.querySelectorAll("a.passing").forEach((el) => el.classList.remove("passing"));
+    };
+    indicator.addEventListener("transitionend", onEnd);
+    return () => indicator.removeEventListener("transitionend", onEnd);
+  }, [isAdminSidebar]);
+
+  // Pindah halaman (atau menu bertambah/berkurang) → posisikan ulang
+  // indikator. Luncur hanya saat ganti halaman; saat buka pertama /
+  // resize / menu berubah, langsung pasang tanpa animasi.
+  useEffect(() => {
+    if (!isAdminSidebar) return;
+    const animate = lastPathRef.current !== null && lastPathRef.current !== location.pathname;
+    lastPathRef.current = location.pathname;
+    if (positionIndicator(animate)) startPassingTracker();
+  }, [location.pathname, payrollOn, userRole, isAdminSidebar]);
+
+  useEffect(() => {
+    if (!isAdminSidebar) return;
+    const onResize = () => positionIndicator(false);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [isAdminSidebar]);
 
   // Modul Gaji (opsional per instansi) — menu admin hanya bila aktif
   useEffect(() => {
@@ -107,8 +186,13 @@ export default function Sidebar({ menuOpen = false, setMenuOpen = () => {} }) {
 
   return (
     <>
+      {/* Backdrop drawer (admin, di bawah xl): ketuk untuk menutup. */}
+      {menuOpen && isAdminSidebar && (
+        <div className="fixed inset-0 bg-black/50 z-30 xl:hidden" onClick={() => setMenuOpen(false)} aria-hidden="true" />
+      )}
       <aside
         className={`fixed top-0 left-0 h-full w-[260px] sidebar-gradient flex flex-col z-40 border-r border-white/15 shadow-2xl shadow-blue-950/20 transition-transform duration-300
+        ${isAdminSidebar ? "overflow-y-auto" : ""}
         ${menuOpen ? "translate-x-0" : "-translate-x-full xl:translate-x-0"}`}
         style={{ paddingTop: "env(safe-area-inset-top)" }}
       >
@@ -119,31 +203,17 @@ export default function Sidebar({ menuOpen = false, setMenuOpen = () => {} }) {
           </button>
         </div>
 
-        {/* Brand — admin: wordmark putih seperti welcome screen, tanpa ikon.
-            Pegawai: tetap mark + teks seperti sebelumnya. */}
+        {/* Brand — admin: lingkaran putih "e" + nama aplikasi (sesuai
+            panduan inverted border radius). Pegawai: tetap seperti sebelumnya. */}
         {userRole === "pegawai" ? (
           <div className="flex items-center gap-2.5 px-4 pt-4 pb-1">
             <div className="w-8 h-8 rounded-[9px] bg-white grid place-items-center text-[#2F8BF8] font-extrabold text-sm shrink-0 shadow-sm ring-1 ring-black/5">e</div>
             <div className="text-[18px] font-extrabold text-pure-white tracking-tight leading-none">e-Hadir</div>
           </div>
         ) : (
-          <div className="px-4 pt-4 pb-1">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 260" role="img" aria-label="e-Hadir" className="w-[148px] h-auto block overflow-visible">
-              <path fill="#ffffff" fillRule="evenodd" d="M 102 68 C 60 68, 30 98, 30 139 C 30 176, 61 213, 102 246 C 138 217, 167 183, 173 149 L 124 149 C 120 156, 112 160, 102 160 C 86 160, 74 150, 73 136 L 174 136 C 173 96, 143 68, 102 68 Z M 74 119 C 77 104, 88 95, 102 95 C 116 95, 127 104, 130 119 Z" />
-              <rect x="193" y="139" width="44" height="21" rx="1.5" fill="#ffffff" />
-              <g fill="#ffffff">
-                <path d="M 260 72 H 294 V 122 H 346 V 72 H 380 V 194 H 346 V 150 H 294 V 194 H 260 Z" />
-                <path fillRule="evenodd" d="M 442 99 C 472 99, 491 116, 491 146 V 194 H 460 V 182 C 453 191, 442 196, 428 196 C 405 196, 391 182, 391 163 C 391 142, 408 131, 439 131 H 459 V 128 C 459 119, 452 114, 439 114 C 427 114, 417 118, 409 124 L 397 107 C 409 101, 424 99, 442 99 Z M 437 175 C 450 175, 459 168, 459 158 V 150 H 441 C 427 150, 421 154, 421 162 C 421 170, 427 175, 437 175 Z" />
-                <path fillRule="evenodd" d="M 573 66 H 605 V 194 H 574 V 182 C 567 191, 556 196, 543 196 C 517 196, 500 176, 500 147 C 500 118, 517 99, 543 99 C 556 99, 566 104, 573 112 Z M 553 171 C 566 171, 574 161, 574 147 C 574 133, 566 124, 553 124 C 540 124, 532 133, 532 147 C 532 161, 540 171, 553 171 Z" />
-                <rect x="625" y="101" width="32" height="93" rx="1" />
-                <path d="M 677 101 H 708 V 117 C 714 105, 725 99, 739 99 C 744 99, 748 100, 751 101 V 129 C 747 128, 742 127, 736 127 C 718 127, 709 137, 709 156 V 194 H 677 Z" />
-              </g>
-              <g fill="#ffffff">
-                <path d="M 615 70 C 619 66, 625 66, 629 70 L 641 81 C 654 64, 672 49, 691 41 C 695 39, 699 42, 697 46 C 679 60, 661 78, 646 97 C 643 101, 638 101, 635 97 L 615 77 C 612 74, 612 72, 615 70 Z" />
-                <path fill="none" stroke="#ffffff" strokeWidth="6.5" strokeLinecap="round" d="M 617 44 C 629 33, 648 33, 660 44" />
-                <path fill="none" stroke="#ffffff" strokeWidth="6.5" strokeLinecap="round" d="M 626 54 C 633 48, 644 48, 651 54" />
-              </g>
-            </svg>
+          <div className="flex items-center gap-2.5 px-4 pt-4 pb-1">
+            <div className="w-10 h-10 rounded-full bg-white grid place-items-center text-[#2F8BF8] font-extrabold text-[21px] shrink-0 shadow-sm">e</div>
+            <div className="text-[20px] font-extrabold text-pure-white tracking-tight leading-none">e-Hadir</div>
           </div>
         )}
 
@@ -193,8 +263,13 @@ export default function Sidebar({ menuOpen = false, setMenuOpen = () => {} }) {
           )}
         </div>
 
-        {/* Menu */}
-        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+        {/* Menu — admin: padding kanan 0 agar indikator aktif menempel
+            ke tepi sidebar; scroll pindah ke aside supaya lengkungan
+            cekung indikator tidak terpotong. Pegawai: tidak berubah. */}
+        <nav ref={navRef} className={isAdminSidebar ? "flex-1 pl-3 pr-0 py-4 space-y-1 relative" : "flex-1 px-3 py-4 space-y-1 overflow-y-auto"}>
+          {isAdminSidebar && (
+            <div ref={indicatorRef} className="sidebar-indicator" style={{ opacity: 0 }} aria-hidden="true" />
+          )}
           <p className="text-[11px] font-bold text-slate-mist/60 px-3 mb-2">Menu Utama</p>
           {menus.map((item) => {
             const Icon = item.icon;
@@ -205,11 +280,16 @@ export default function Sidebar({ menuOpen = false, setMenuOpen = () => {} }) {
                 end={item.end}
                 onClick={() => setMenuOpen(false)}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 px-3 py-3 rounded-xl transition-all text-sm ${
-                    isActive
-                      ? "border-gradient bg-transparent text-white font-semibold"
-                      : "hover:bg-white/10"
-                  }`
+                  isAdminSidebar
+                    // Admin: tanpa background sendiri — background +
+                    // lengkungan disediakan indikator yang meluncur.
+                    // Teks aktif gelap diatur di CSS (aria-current).
+                    ? "relative flex items-center gap-3 px-3 py-3 text-sm transition-colors"
+                    : `flex items-center gap-3 px-3 py-3 rounded-xl transition-all text-sm ${
+                        isActive
+                          ? "border-gradient bg-transparent text-white font-semibold"
+                          : "hover:bg-white/10"
+                      }`
                 }
               >
                 <Icon size={18} className="shrink-0" />

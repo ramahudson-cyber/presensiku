@@ -2,7 +2,7 @@ import Sidebar from "../components/Sidebar";
 import Header from "../components/Header";
 import BottomNav from "../components/BottomNav";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { toast } from "react-toastify";
 import { toUserMessage } from "../lib/userMessage";
@@ -44,6 +44,9 @@ function OrgSwitchBanner({ isAttendancePath }) {
 function AdminLayout() {
   const location = useLocation();
   const layoutRef = useRef(null);
+  // Drawer sidebar admin (di bawah xl): dibuka lewat hamburger di Header,
+  // ditutup lewat tombol X / backdrop / pindah menu. Pegawai: selalu tertutup.
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const isEmployeePath = location.pathname === "/employee" || location.pathname.startsWith("/employee/");
   const isAttendancePath = location.pathname === "/employee/attendance" || location.pathname === "/admin/attendance";
   const isAdminPath = location.pathname.startsWith("/admin");
@@ -54,10 +57,11 @@ function AdminLayout() {
   // ini posisi scroll halaman sebelumnya "nyangkut" di halaman baru.
   useEffect(() => {
     if (layoutRef.current) layoutRef.current.scrollTop = 0;
+    setSidebarOpen(false);
   }, [location.pathname]);
 
   return (
-    <div ref={layoutRef} className={`min-h-screen relative overflow-x-hidden transition-colors duration-500 ${isAdminPath ? "admin-light bg-[#F4F2FB]" : "bg-slate-50"}`}>
+    <div ref={layoutRef} className={`min-h-screen relative overflow-x-hidden transition-colors duration-500 ${isAdminPath ? "admin-light bg-[#2F8BF8]" : "bg-slate-50"}`}>
       {/* Admin = light ambient (soft violet-tinted canvas, DESIGN.md) */}
       <div className="fixed inset-0 pointer-events-none professional-ambient-bg hidden-only-admin"></div>
       <div className="fixed inset-0 pointer-events-none professional-grid-bg opacity-60 hidden-only-admin"></div>
@@ -70,12 +74,15 @@ function AdminLayout() {
       ></div>
       <div className="fixed inset-0 professional-grid-bg opacity-45 pointer-events-none hidden-only-employee"></div>
 
-      <Sidebar menuOpen={false} />
+      <Sidebar menuOpen={isAdminPath ? sidebarOpen : false} setMenuOpen={setSidebarOpen} />
 
       <OrgSwitchBanner isAttendancePath={isAttendancePath} />
 
-      <div className="relative z-10 w-full xl:w-[calc(100%-260px)] xl:ml-[260px] min-h-screen flex flex-col min-w-0">
-        {!isEmployeePath && <Header />}
+      {/* Area konten admin: bg #F4F2FB (SAMA PERSIS dengan indikator menu
+          aktif) + lekukan besar 35px di kiri atas & bawah, di atas
+          background biru layout. Pegawai: tidak berubah. */}
+      <div className={`relative z-10 w-full xl:w-[calc(100%-260px)] xl:ml-[260px] min-h-screen flex flex-col min-w-0 ${isAdminPath ? "bg-[#F4F2FB] xl:rounded-tl-[35px] xl:rounded-bl-[35px]" : ""}`}>
+        {!isEmployeePath && <Header onMenuClick={() => setSidebarOpen(true)} />}
         {/* Halaman pegawai mengatur layout & paddingnya sendiri (app bar biru
             wajib menempel tepi atas layar), jadi main tanpa padding.
             Halaman admin tetap memakai padding konten bawaan.

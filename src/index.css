@@ -683,15 +683,65 @@ button.bg-gradient-to-r.from-electric-violet,
 .admin-light .sidebar-gradient a.hover\:bg-white\/10:hover { background-color: rgba(255,255,255,0.12); }
 .admin-light .sidebar-gradient a svg { transition: transform 0.28s ease, color 0.28s ease; }
 .admin-light .sidebar-gradient a:active { transform: scale(0.97); }
-/* Menu aktif: pil putih solid + teks/ikon biru */
-.admin-light .sidebar-gradient a.border-gradient,
+/* Menu aktif (admin): inverted border radius + indikator meluncur.
+   Menu sendiri transparan — background #F4F2FB (SAMA PERSIS dengan area
+   konten) + lengkungan cekung disediakan .sidebar-indicator yang
+   diposisikan via JS ke menu aktif. Teks aktif gelap + bold. */
+.admin-light .sidebar-gradient nav a[aria-current="page"] {
+  color: #1E1E2D;
+  font-weight: 700;
+}
+.admin-light .sidebar-gradient nav a[aria-current="page"] svg {
+  color: #1E1E2D;
+  transform: scale(1.1);
+}
+/* Hover menu (admin): hanya teks jadi putih, tanpa background. */
+.admin-light .sidebar-gradient nav a:hover { background-color: transparent; }
+/* Saat indikator meluncur melewati sebuah menu, teks menu itu ikut jadi
+   gelap selama indikator di atasnya — masuk instan, keluar fade halus. */
+.admin-light .sidebar-gradient nav a.passing { color: #1E1E2D; transition: none; }
+.admin-light .sidebar-gradient nav a.passing svg { color: #1E1E2D; transition: none; }
+/* Indikator menu aktif (admin): pil + lengkungan cekung yang meluncur
+   mulus ke menu yang dipilih (transform, bukan top). */
+.admin-light .sidebar-gradient .sidebar-indicator {
+  position: absolute;
+  left: 12px;
+  right: 0;
+  top: 0;
+  height: 48px;
+  background: #F4F2FB;
+  border-radius: 30px 0 0 30px;
+  z-index: 0;
+  pointer-events: none;
+  transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1), height 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+  will-change: transform;
+}
+.admin-light .sidebar-gradient .sidebar-indicator::before,
+.admin-light .sidebar-gradient .sidebar-indicator::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  width: 30px;
+  height: 30px;
+  pointer-events: none;
+}
+/* Lengkungan cekung via radial-gradient (bukan box-shadow). Pseudo
+   menempel 1px (-29px) + gradasi 1px (29px→30px) supaya tidak ada
+   celah sub-pixel saat di-zoom. */
+.admin-light .sidebar-gradient .sidebar-indicator::before {
+  top: -29px;
+  background: radial-gradient(circle at 0 0, transparent 29px, #F4F2FB 30px);
+}
+.admin-light .sidebar-gradient .sidebar-indicator::after {
+  bottom: -29px;
+  background: radial-gradient(circle at 0 100%, transparent 29px, #F4F2FB 30px);
+}
 .admin-light .sidebar-gradient button.border-gradient.text-pure-white {
   background-color: #ffffff !important;
   color: #1F74E0 !important;
   border-radius: 12px !important;
   box-shadow: 0 8px 20px rgba(8,30,66,0.28);
 }
-.admin-light .sidebar-gradient a.border-gradient svg { color: #2F8BF8; transform: scale(1.1); }
 .admin-light .sidebar-gradient .border-white\/10,
 .admin-light .sidebar-gradient .border-white\/15 { border-color: rgba(255,255,255,0.16); }
 /* Dropdown akun sidebar: link di dalamnya harus gelap (latar dropdown putih),
