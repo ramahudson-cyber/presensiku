@@ -1,5 +1,8 @@
 import { useState, useEffect } from "react";
-import { getLeaveRequestsPage, getLeaveCounts, approveLeaveRequest, rejectLeaveRequest, countLeaveDays } from "../../services/leaveService";
+import { getLeaveRequestsPage, getLeaveRequests, getLeaveCounts, getLeaveTypeCounts, approveLeaveRequest, rejectLeaveRequest, countLeaveDays } from "../../services/leaveService";
+import { useAuth } from "../../context/AuthContext";
+import { exportExcelWorkbook, DATE_FMT } from "../../services/excelExport";
+import { getWitaMonthKey } from "../../lib/shiftTime";
 import { toast } from "react-toastify";
 import { toUserMessage } from "../../lib/userMessage";
 import usePullToRefresh from "../../hooks/usePullToRefresh";
@@ -14,22 +17,97 @@ const STATUS = {
   rejected:  { label: "Ditolak",  color: "#e11d48", bg: "rgba(225,29,72,0.08)", border: "rgba(225,29,72,0.22)" },
 };
 
-/* ═══ Inline Phosphor-style SVG icons ═══ */
-const IconClipboard = () => <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="7" y="4" width="10" height="16" rx="2"/><path d="M10 9h4M10 13h4M10 17h4"/></svg>;
-const IconChart = () => <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5z"/><path d="M10 15l-2-2 2-2"/><path d="M14 13l2 2-2 2"/></svg>;
-const IconClock = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>;
-const IconCheck = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5"/></svg>;
-const IconX = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>;
-const IconCalendar = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 2v4M16 2v4M4 10h16"/></svg>;
-const IconCheckCircle = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a9 9 0 1 0-9 9"/><path d="M9 12l2 2 4-4"/></svg>;
-const IconWarning = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>;
-const IconPaperclip = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21.4 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>;
+/* ═══ Inline Phosphor-style SVG icons (size bisa diatur) ═══ */
+const IconClipboard = ({ size = 28 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="7" y="4" width="10" height="16" rx="2"/><path d="M10 9h4M10 13h4M10 17h4"/></svg>;
+const IconClipboardCheck = ({ size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg>;
+const IconChart = ({ size = 28 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5z"/><path d="M10 15l-2-2 2-2"/><path d="M14 13l2 2-2 2"/></svg>;
+const IconClock = ({ size = 24 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>;
+const IconCheck = ({ size = 24 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5"/></svg>;
+const IconX = ({ size = 24 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>;
+const IconCalendar = ({ size = 22 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 2v4M16 2v4M4 10h16"/></svg>;
+const IconCheckCircle = ({ size = 22 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a9 9 0 1 0-9 9"/><path d="M9 12l2 2 4-4"/></svg>;
+const IconWarning = ({ size = 18 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>;
+const IconPaperclip = ({ size = 14 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21.4 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>;
+const IconDownload = ({ size = 14 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>;
+const IconChevronDown = ({ size = 14 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9"/></svg>;
+const IconArrowLeft = ({ size = 14 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>;
 
-/* ═══ Editor-style date label ═══ */
-const monthLabel = new Date().toLocaleDateString("id-ID", { month: "long", year: "numeric" });
+/* ═══ Bulan (WITA) — pemilih bulan memfilter data per bulan pengajuan ═══ */
+const monthLabelFor = (m) => new Date(m + "-01T00:00:00").toLocaleDateString("id-ID", { month: "long", year: "numeric" });
+const monthOptions = (() => {
+  const out = [];
+  const [y, mo] = getWitaMonthKey().split("-").map(Number);
+  for (let i = 0; i < 12; i++) {
+    const d = new Date(y, mo - 1 - i, 1);
+    const v = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    out.push({ value: v, label: monthLabelFor(v) });
+  }
+  return out;
+})();
+
+const TYPE_TABS = [
+  { value: "all", label: "Semua" },
+  { value: "izin", label: "Izin" },
+  { value: "sakit", label: "Sakit" },
+  { value: "cuti", label: "Cuti" },
+];
 
 function fmtDate(d) {
   return d ? new Date(d).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "—";
+}
+
+/* ═══ Kartu KPI horizontal ringkas ═══ */
+function KpiCard({ label, value, caption, badgeClass, icon }) {
+  return (
+    <div className="bg-white rounded-2xl border border-slate-200/80 p-5 flex items-start justify-between">
+      <div className="min-w-0">
+        <p className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">{label}</p>
+        <p className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">{value}</p>
+        <p className="text-xs text-slate-400 mt-1">{caption}</p>
+      </div>
+      <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${badgeClass}`}>{icon}</div>
+    </div>
+  );
+}
+
+/* ═══ Donut chart SVG — segmen Menunggu/Disetujui/Ditolak;
+ *  total 0 = track abu-abu utuh, tanpa segmen warna. ═══ */
+function DonutChart({ pending, approved, rejected }) {
+  const total = pending + approved + rejected;
+  const R = 50, C = 2 * Math.PI * R;
+  let acc = 0;
+  const segs = [
+    { value: pending, color: "#7C3AED" },
+    { value: approved, color: "#10B981" },
+    { value: rejected, color: "#F43F5E" },
+  ]
+    .filter((s) => total > 0 && s.value > 0)
+    .map((s) => {
+      const len = (s.value / total) * C;
+      const off = acc;
+      acc += len;
+      return { ...s, len, off };
+    });
+  return (
+    <div className="relative w-[130px] h-[130px]">
+      <svg width="130" height="130" viewBox="0 0 120 120" className="block -rotate-90" role="img"
+        aria-label={`Total ${total} permohonan: ${pending} menunggu, ${approved} disetujui, ${rejected} ditolak`}>
+        <circle cx="60" cy="60" r={R} fill="none" stroke="#F1F5F9" strokeWidth="16" />
+        {segs.map((s) =>
+          s.value === total ? (
+            <circle key={s.color} cx="60" cy="60" r={R} fill="none" stroke={s.color} strokeWidth="16" />
+          ) : (
+            <circle key={s.color} cx="60" cy="60" r={R} fill="none" stroke={s.color} strokeWidth="16"
+              strokeDasharray={`${s.len} ${C - s.len}`} strokeDashoffset={-s.off} />
+          )
+        )}
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="text-2xl font-bold text-slate-900 tabular-nums leading-none">{total}</span>
+        <span className="text-xs text-slate-500 mt-1">Total</span>
+      </div>
+    </div>
+  );
 }
 
 function LeaveItemCard({ item, profile, onApprove, onRejectClick, processing, onOpenAttachment }) {
@@ -201,12 +279,16 @@ function LeaveItemCard({ item, profile, onApprove, onRejectClick, processing, on
 }
 
 export default function LeaveManagementPage() {
+  const { user } = useAuth();
   const [activeTab, setActiveTab] = useState("pending");
+  const [typeFilter, setTypeFilter] = useState("all");
+  const [month, setMonth] = useState(() => getWitaMonthKey());
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [rejectModal, setRejectModal] = useState(null);
   const [rejectionReason, setRejectionReason] = useState("");
   const [processing, setProcessing] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [successToast, setSuccessToast] = useState("");
   // Lampiran yang sedang dipratinjau. Foto hanya diunduh saat sheet dibuka.
   const [attachmentView, setAttachmentView] = useState(null);
@@ -214,18 +296,22 @@ export default function LeaveManagementPage() {
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [counts, setCounts] = useState({ pending: 0, approved: 0, rejected: 0, total: 0 });
+  const [typeCounts, setTypeCounts] = useState({ izin: 0, sakit: 0, cuti: 0 });
   const PAGE_SIZE = 50;
 
   const load = async () => {
     try {
       setLoading(true);
-      const [{ rows, total }, c] = await Promise.all([
-        getLeaveRequestsPage({ status: activeTab === "pending" ? "pending" : null, page, pageSize: PAGE_SIZE }),
-        getLeaveCounts(),
+      const status = activeTab === "pending" ? "pending" : null;
+      const [{ rows, total: t }, c, tc] = await Promise.all([
+        getLeaveRequestsPage({ status, page, pageSize: PAGE_SIZE, month, type: typeFilter === "all" ? null : typeFilter }),
+        getLeaveCounts(month),
+        getLeaveTypeCounts({ month, status }),
       ]);
       setItems(rows || []);
-      setTotal(total);
+      setTotal(t);
       setCounts(c);
+      setTypeCounts(tc);
     } catch {
       // silent — keep existing state
     } finally {
@@ -233,7 +319,7 @@ export default function LeaveManagementPage() {
     }
   };
 
-  useEffect(() => { load(); }, [activeTab, page]);
+  useEffect(() => { load(); }, [activeTab, page, month, typeFilter]);
 
   const { pullDistance, isRefreshing } = usePullToRefresh(load);
 
@@ -242,9 +328,14 @@ export default function LeaveManagementPage() {
   const approvedCount = counts.approved;
   const rejectedCount = counts.rejected;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const tabCounts = { all: activeTab === "pending" ? pendingCount : counts.total, ...typeCounts };
 
   // Setelah approve/tolak, total bisa menyusut di bawah halaman aktif.
   useEffect(() => { if (page > totalPages) setPage(totalPages); }, [totalPages]);
+
+  // Pindah tab/bulan/jenis: kembali ke halaman 1.
+  const goPending = () => { setActiveTab("pending"); setPage(1); };
+  const goHistory = () => { setActiveTab("all"); setTypeFilter("all"); setPage(1); };
 
   const handleApprove = async (id) => {
     if (!confirm("Setujui permohonan ini?")) return;
@@ -281,6 +372,47 @@ export default function LeaveManagementPage() {
     }
   };
 
+  const handleExport = async () => {
+    try {
+      setExporting(true);
+      const rows = await getLeaveRequests(null, month);
+      if (rows.length === 0) {
+        toast.info("Tidak ada data untuk diekspor pada bulan ini");
+        return;
+      }
+      const typeLabel = (t) => (t === "izin" ? "Izin" : t === "sakit" ? "Sakit" : t === "cuti" ? "Cuti" : t || "-");
+      await exportExcelWorkbook({
+        filename: `rekap-izin-sakit-cuti-${month}.xlsx`,
+        sheetName: "Rekap Izin",
+        orgName: user?.override_org?.name || user?.organization?.name,
+        docTitle: `Rekap Izin, Sakit, Cuti — ${monthLabelFor(month)}`,
+        header: ["Tanggal Pengajuan", "Nama", "Jenis", "Periode Mulai", "Periode Selesai", "Jumlah Hari", "Status", "Alasan"],
+        columnMeta: [
+          { align: "center", numFmt: DATE_FMT }, { align: "left" }, { align: "center" },
+          { align: "center", numFmt: DATE_FMT }, { align: "center", numFmt: DATE_FMT },
+          { align: "right" }, { align: "center" }, { align: "left", wrap: true },
+        ],
+        rows: rows.map((r) => [
+          r.created_at ? new Date(r.created_at) : null,
+          r.profiles?.full_name || r.profiles?.username || "-",
+          typeLabel(r.leave_type),
+          // Suffix Z: parse UTC midnight — tanpa ini tanggal tengah malam lokal
+          // (UTC+8) jadi serial Excel pukul 16:00 hari sebelumnya (tanggal -1).
+          r.start_date ? new Date(r.start_date + "T00:00:00Z") : null,
+          r.end_date ? new Date(r.end_date + "T00:00:00Z") : null,
+          Number(r.total_days ?? countLeaveDays(r.start_date, r.end_date)),
+          STATUS[r.status]?.label || r.status || "-",
+          r.reason || "-",
+        ]),
+      });
+      toast.success(`${rows.length} baris berhasil diekspor`);
+    } catch (e) {
+      toast.error(toUserMessage(e, "Gagal mengekspor"), { position: "bottom-center" });
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <div
       style={{
@@ -289,200 +421,199 @@ export default function LeaveManagementPage() {
     >
       <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
 
-      {/* ═══ Header — ringkasan; judul tampil di header violet ═══ */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+      {/* ═══ Header — judul + sub-teks di kiri, pemilih bulan + Export di kanan ═══ */}
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div className="min-w-0">
-          <p className="text-slate-mist text-sm flex items-center gap-1.5">
-            {monthLabel} · {total} pengajuan masuk · {pendingCount > 0 ? `${pendingCount} butuh keputusan` : "semua sudah diproses"}
+          <h1 className="text-xl font-bold tracking-tight text-slate-900">Izin, Sakit, Cuti</h1>
+          <p className="text-xs text-slate-500 mt-0.5">
+            {monthLabelFor(month)} · {counts.total} pengajuan masuk · {pendingCount > 0 ? `${pendingCount} butuh keputusan` : "semua sudah diproses"}
           </p>
+        </div>
+        <div className="flex items-center gap-2.5 shrink-0">
+          <div className="relative">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"><IconCalendar size={14} /></span>
+            <select
+              value={month}
+              onChange={(e) => { setMonth(e.target.value); setPage(1); }}
+              aria-label="Pilih bulan"
+              className="bg-white border border-slate-200 rounded-lg pl-8 pr-8 py-2 text-xs font-medium text-slate-700 appearance-none focus:outline-none focus:ring-2 focus:ring-blue-500/30 cursor-pointer"
+            >
+              {monthOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            </select>
+            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"><IconChevronDown size={14} /></span>
+          </div>
+          <button
+            type="button" onClick={handleExport} disabled={exporting}
+            className="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium px-3.5 py-2 rounded-lg shadow-2xs transition inline-flex items-center gap-2 whitespace-nowrap disabled:opacity-60"
+          >
+            <IconDownload size={14} /> {exporting ? "Mengekspor..." : "Export Rekap"}
+          </button>
         </div>
       </div>
 
-      {/* ═══ Bento Stats — gapless, white ═══ */}
-      <section id="stats" aria-label="Status overview" style={{ marginBottom: 36 }}>
-        <div className="leave-stats" style={{ display: "grid", gridTemplateColumns: "repeat(4,minmax(0,1fr))", gap: "14px" }}>
-          <article
-            style={{ padding: "32px 26px", background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 20, boxShadow: "0 2px 4px rgba(0,0,0,0.04)", transition: "all .4s cubic-bezier(0.32,0.72,0,1)" }}
-            onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-3px)"; e.currentTarget.style.borderColor = "rgba(124,58,237,0.3)"; }}
-            onMouseLeave={(e) => { e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.borderColor = "#e2e8f0"; }}
-          >
-            <div style={{ fontSize: 64, fontWeight: 800, letterSpacing: "-0.04em", lineHeight: 1, fontVariantNumeric: "tabular-nums", color: "#6d28d9" }}>{pendingCount}</div>
-            <div style={{ fontSize: 13, textTransform: "uppercase", letterSpacing: "0.14em", color: "#64748b", fontWeight: 700, marginTop: 14, display: "flex", alignItems: "center", gap: 9 }}>
-              <span style={{ color: "#c7d2fe" }}><IconClock /></span> Menunggu
-            </div>
-            <div style={{ fontSize: 13.5, color: "#94a3b8", marginTop: 6, fontVariantNumeric: "tabular-nums" }}>butuh keputusan</div>
-          </article>
+      {/* ═══ Kartu KPI ═══ */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
+        <KpiCard label="Menunggu" value={pendingCount} caption="Butuh keputusan" badgeClass="bg-indigo-50 text-indigo-600" icon={<IconClock size={20} />} />
+        <KpiCard label="Disetujui" value={approvedCount} caption="Bulan ini" badgeClass="bg-emerald-50 text-emerald-600" icon={<IconCheck size={20} />} />
+        <KpiCard label="Ditolak" value={rejectedCount} caption="Bulan ini" badgeClass="bg-rose-50 text-rose-600" icon={<IconX size={20} />} />
+        <KpiCard label="Total Pengajuan" value={counts.total} caption="Pengajuan masuk" badgeClass="bg-amber-50 text-amber-600" icon={<IconClipboard size={20} />} />
+      </div>
 
-          <article style={{ padding: "32px 26px", background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 20, boxShadow: "0 2px 4px rgba(0,0,0,0.04)", transition: "all .4s cubic-bezier(0.32,0.72,0,1)" }} onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-3px)"; e.currentTarget.style.borderColor = "rgba(5,150,105,0.3)"; }} onMouseLeave={(e) => { e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.borderColor = "#e2e8f0"; }}>
-            <div style={{ fontSize: 64, fontWeight: 800, letterSpacing: "-0.04em", lineHeight: 1, fontVariantNumeric: "tabular-nums", color: "#059669" }}>{approvedCount}</div>
-            <div style={{ fontSize: 13, textTransform: "uppercase", letterSpacing: "0.14em", color: "#64748b", fontWeight: 700, marginTop: 14, display: "flex", alignItems: "center", gap: 9 }}>
-              <span style={{ color: "#a7f3d0" }}><IconCheck /></span> Disetujui
-            </div>
-            <div style={{ fontSize: 13.5, color: "#94a3b8", marginTop: 6, fontVariantNumeric: "tabular-nums" }}>bulan ini</div>
-          </article>
+      {/* ═══ Grid bawah 8:4 — daftar permohonan + ringkasan ═══ */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
-          <article style={{ padding: "32px 26px", background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 20, boxShadow: "0 2px 4px rgba(0,0,0,0.04)", transition: "all .4s cubic-bezier(0.32,0.72,0,1)" }} onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-3px)"; e.currentTarget.style.borderColor = "rgba(225,29,72,0.3)"; }} onMouseLeave={(e) => { e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.borderColor = "#e2e8f0"; }}>
-            <div style={{ fontSize: 64, fontWeight: 800, letterSpacing: "-0.04em", lineHeight: 1, fontVariantNumeric: "tabular-nums", color: "#e11d48" }}>{rejectedCount}</div>
-            <div style={{ fontSize: 13, textTransform: "uppercase", letterSpacing: "0.14em", color: "#64748b", fontWeight: 700, marginTop: 14, display: "flex", alignItems: "center", gap: 9 }}>
-              <span style={{ color: "#fecdd3" }}><IconX /></span> Ditolak
-            </div>
-            <div style={{ fontSize: 13.5, color: "#94a3b8", marginTop: 6, fontVariantNumeric: "tabular-nums" }}>bulan ini</div>
-          </article>
-
-          <article style={{ padding: "32px 26px", background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 20, boxShadow: "0 2px 4px rgba(0,0,0,0.04)", transition: "all .4s cubic-bezier(0.32,0.72,0,1)" }} onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-3px)"; e.currentTarget.style.borderColor = "rgba(245,158,11,0.35)"; }} onMouseLeave={(e) => { e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.borderColor = "#e2e8f0"; }}>
-            <div style={{ fontSize: 64, fontWeight: 800, letterSpacing: "-0.04em", lineHeight: 1, fontVariantNumeric: "tabular-nums", color: "#d97706" }}>{counts.total}</div>
-            <div style={{ fontSize: 13, textTransform: "uppercase", letterSpacing: "0.14em", color: "#64748b", fontWeight: 700, marginTop: 14, display: "flex", alignItems: "center", gap: 9 }}>
-              <span style={{ color: "#fde68a" }}><IconCalendar /></span> Total
-            </div>
-            <div style={{ fontSize: 13.5, color: "#94a3b8", marginTop: 6, fontVariantNumeric: "tabular-nums" }}>pengajuan</div>
-          </article>
-        </div>
-      </section>
-
-      {/* ═══ Ledger Workbench (laptop-split: wide list + summary) ═══ */}
-      <div id="workbench" className="leave-workbench" style={{ display: "grid", gridTemplateColumns: "minmax(0,1.7fr) minmax(300px,480px)", gap: 32, alignItems: "start" }}>
-
-        {/* LEFT: Ledger list */}
-        <section aria-label="Permohonan menunggu" style={{
-          background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 32,
-          padding: 20, boxShadow: "0 2px 4px rgba(0,0,0,0.04)", overflow: "hidden",
-        }}>
-          <div style={{
-            background: "#fbfaff",
-            borderRadius: 24, boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06)", overflow: "hidden",
-          }}>
-            <header style={{ display: "flex", alignItems: "center", gap: 16, padding: "28px 32px 22px", borderBottom: "1px solid #eef2f7" }}>
-              <div style={{ width: 48, height: 48, borderRadius: 14, background: "#f4f2fb", border: "1px solid #e2e8f0", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, color: "#0f172a", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06)" }}>
-                <IconClipboard />
-              </div>
-              <div>
-                <b style={{ fontSize: 20, fontWeight: 800, letterSpacing: "-0.01em", lineHeight: 1.2, color: "#0f172a" }}>
-                  {activeTab === "pending" ? "Permohonan Menunggu" : "Semua Permohonan"}
-                </b>
-                <p style={{ fontSize: 13, color: "#94a3b8", fontWeight: 500, marginTop: 4 }}>Menampilkan {items.length === 0 ? 0 : (page - 1) * PAGE_SIZE + 1}–{(page - 1) * PAGE_SIZE + items.length} dari {total} permohonan</p>
-              </div>
-              <span style={{ marginLeft: "auto", fontSize: 14, fontWeight: 700, color: "#64748b", fontVariantNumeric: "tabular-nums", letterSpacing: "0.02em" }}>
-                {pendingCount > 0 ? `${pendingCount} / ${total}` : total}
-              </span>
-            </header>
-
-            <div style={{ padding: "4px 32px 16px" }}>
-              {loading ? (
-                <div style={{ display: "grid", gap: 12, paddingTop: 12 }}>
-                  {[0, 1, 2, 3].map((i) => (
-                    <div key={i} style={{
-                      background: "#fff", border: "1px solid #eef2f7", borderRadius: 18,
-                      padding: "14px 16px", display: "flex", alignItems: "center", gap: 14,
-                    }}>
-                      <Skeleton width={42} height={42} radius={999} />
-                      <div style={{ flex: 1, minWidth: 0, display: "grid", gap: 8 }}>
-                        <Skeleton width="38%" height={12} />
-                        <Skeleton width="58%" height={9} />
-                      </div>
-                      <Skeleton width={78} height={24} radius={999} />
-                    </div>
-                  ))}
-                </div>
-              ) : items.length === 0 ? (
-                <div style={{ textAlign: "center", padding: "72px 24px", display: "flex", flexDirection: "column", alignItems: "center" }}>
-                  <div style={{ width: 100, height: 100, borderRadius: "50%", background: "#f8fafc", border: "1px solid #e2e8f0", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 40, color: "#94a3b8", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06)", marginBottom: 24 }}>
-                    <IconClipboard />
-                  </div>
-                  <b style={{ fontSize: 17, fontWeight: 800, color: "#0f172a", letterSpacing: "-0.01em" }}>Tidak ada permohonan</b>
-                  <p style={{ fontSize: 14, color: "#94a3b8", marginTop: 8, maxWidth: "32ch", lineHeight: 1.55 }}>
-                    {activeTab === "pending" ? "Tidak ada permohonan pending saat ini." : "Belum ada permohonan."}
-                  </p>
-                </div>
-              ) : (
-                <>
-                  {items.map((item) => {
-                    const profile = item.profiles;
-                    return (
-                      <LeaveItemCard
-                        key={item.id}
-                        item={item}
-                        profile={profile}
-                        onApprove={handleApprove}
-                        onRejectClick={(id) => { setRejectModal({ id, name: profile?.full_name || "Pegawai" }); setRejectionReason(""); }}
-                        processing={processing}
-                        onOpenAttachment={setAttachmentView}
-                      />
-                    );
-                  })}
-                </>
+        {/* Kiri: Permohonan Menunggu */}
+        <section aria-label="Permohonan menunggu" className="bg-white rounded-2xl border border-slate-200/80 p-5 lg:col-span-8">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div className="flex items-center gap-2.5 min-w-0">
+              {activeTab === "all" && (
+                <button
+                  type="button" onClick={goPending} aria-label="Kembali ke permohonan menunggu"
+                  className="w-7 h-7 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 flex items-center justify-center shrink-0"
+                >
+                  <IconArrowLeft size={14} />
+                </button>
               )}
-              {totalPages > 1 && (
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "16px 32px 20px", borderTop: "1px solid #eef2f7" }}>
-                  <span style={{ fontSize: 13, color: "#64748b" }}>Halaman {page} dari {totalPages}</span>
-                  <div style={{ display: "flex", gap: 8 }}>
-                    <button type="button" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}
-                      aria-label="Halaman sebelumnya"
-                      style={{ minWidth: 44, minHeight: 44, padding: "10px 18px", borderRadius: 9999, border: "1px solid #e2e8f0", background: "#fff", color: "#334155", fontSize: 13, fontWeight: 600, cursor: page === 1 ? "not-allowed" : "pointer", opacity: page === 1 ? 0.4 : 1 }}>
-                      Sebelumnya
-                    </button>
-                    <button type="button" onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages}
-                      aria-label="Halaman berikutnya"
-                      style={{ minWidth: 44, minHeight: 44, padding: "10px 18px", borderRadius: 9999, border: "1px solid #e2e8f0", background: "#fff", color: "#334155", fontSize: 13, fontWeight: 600, cursor: page === totalPages ? "not-allowed" : "pointer", opacity: page === totalPages ? 0.4 : 1 }}>
-                      Berikutnya
-                    </button>
-                  </div>
-                </div>
-              )}
+              <span className="text-blue-600 shrink-0"><IconClipboard size={18} /></span>
+              <h2 className="text-[15px] font-semibold text-slate-900 whitespace-nowrap">
+                {activeTab === "pending" ? "Permohonan Menunggu" : "Semua Permohonan"}
+              </h2>
+              <span className="bg-slate-100 text-slate-700 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums">{total}</span>
+            </div>
+            <div className="bg-slate-100 p-1 rounded-lg text-xs flex items-center gap-0.5">
+              {TYPE_TABS.map((t) => (
+                <button
+                  key={t.value} type="button"
+                  onClick={() => { setTypeFilter(t.value); setPage(1); }}
+                  aria-pressed={typeFilter === t.value}
+                  className={`px-3 py-1.5 rounded-md transition whitespace-nowrap ${typeFilter === t.value ? "bg-white shadow-2xs text-slate-900 font-medium" : "text-slate-500 hover:text-slate-700"}`}
+                >
+                  {t.label} ({tabCounts[t.value]})
+                </button>
+              ))}
             </div>
           </div>
+
+          {loading ? (
+            <div className="grid gap-3">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="bg-white border border-slate-200/80 rounded-2xl px-4 py-3.5 flex items-center gap-3.5">
+                  <Skeleton width={42} height={42} radius={999} />
+                  <div className="flex-1 min-w-0 grid gap-2">
+                    <Skeleton width="38%" height={12} />
+                    <Skeleton width="58%" height={9} />
+                  </div>
+                  <Skeleton width={78} height={24} radius={999} />
+                </div>
+              ))}
+            </div>
+          ) : items.length === 0 ? (
+            <div
+              className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 py-12 px-6 text-center"
+              style={{ backgroundImage: "radial-gradient(#cbd5e1 1px, transparent 1px)", backgroundSize: "16px 16px" }}
+            >
+              <div className="w-11 h-11 rounded-xl bg-white border border-slate-200/80 shadow-xs text-blue-600 mx-auto mb-3 flex items-center justify-center">
+                <IconClipboardCheck size={20} />
+              </div>
+              <p className="text-sm font-semibold text-slate-900">
+                {activeTab === "pending" ? "Semua permohonan telah ditinjau" : "Belum ada permohonan"}
+              </p>
+              <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1">
+                {activeTab === "pending"
+                  ? "Belum ada pengajuan izin, sakit, atau cuti baru dari pegawai yang perlu diproses."
+                  : `Belum ada permohonan pada ${monthLabelFor(month)}.`}
+              </p>
+              <button
+                type="button"
+                onClick={activeTab === "pending" ? goHistory : goPending}
+                className="mt-4 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium px-3.5 py-2 rounded-lg"
+              >
+                {activeTab === "pending" ? "Lihat Riwayat Keputusan" : "Kembali ke Menunggu"}
+              </button>
+            </div>
+          ) : (
+            <>
+              {items.map((item) => {
+                const profile = item.profiles;
+                return (
+                  <LeaveItemCard
+                    key={item.id}
+                    item={item}
+                    profile={profile}
+                    onApprove={handleApprove}
+                    onRejectClick={(id) => { setRejectModal({ id, name: profile?.full_name || "Pegawai" }); setRejectionReason(""); }}
+                    processing={processing}
+                    onOpenAttachment={setAttachmentView}
+                  />
+                );
+              })}
+            </>
+          )}
+
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between gap-3 pt-4 mt-1 border-t border-slate-100">
+              <span className="text-xs text-slate-500">Halaman {page} dari {totalPages}</span>
+              <div className="flex gap-2">
+                <button
+                  type="button" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}
+                  aria-label="Halaman sebelumnya"
+                  className="min-w-11 min-h-11 px-4 py-2.5 rounded-full border border-slate-200 bg-white text-slate-700 text-xs font-semibold disabled:opacity-40"
+                >
+                  Sebelumnya
+                </button>
+                <button
+                  type="button" onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages}
+                  aria-label="Halaman berikutnya"
+                  className="min-w-11 min-h-11 px-4 py-2.5 rounded-full border border-slate-200 bg-white text-slate-700 text-xs font-semibold disabled:opacity-40"
+                >
+                  Berikutnya
+                </button>
+              </div>
+            </div>
+          )}
         </section>
 
-        {/* RIGHT: Sticky summary */}
-        <aside id="summary" aria-label="Ringkasan panel" style={{
-          position: "sticky", top: 28,
-          background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 32, padding: 14,
-          boxShadow: "0 2px 4px rgba(0,0,0,0.04)", overflow: "hidden",
-        }}>
-          <div style={{ background: "#fbfcfe", borderRadius: 24, padding: 28, boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06)" }}>
-            <header style={{ display: "flex", alignItems: "center", gap: 16, paddingBottom: 22, borderBottom: "1px solid #eef2f7" }}>
-              <div style={{ width: 48, height: 48, borderRadius: 14, background: "#f4f2fb", border: "1px solid #e2e8f0", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, color: "#0f172a", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06)" }}>
-                <IconChart />
-              </div>
-              <div>
-                <b style={{ fontSize: 20, fontWeight: 800, letterSpacing: "-0.01em", lineHeight: 1.2, color: "#0f172a" }}>Ringkasan</b>
-                <p style={{ fontSize: 13, color: "#94a3b8", fontWeight: 500, marginTop: 4 }}>Status bulan ini</p>
-              </div>
-            </header>
-
-            <div style={{ display: "flex", alignItems: "center", gap: 28, marginTop: 18 }}>
-              <div
-                style={{ width: 130, height: 130, borderRadius: "50%", flexShrink: 0,
-                  background: "conic-gradient(#f59e0b 0 22%,#7c3aed 22% 43%,#e2e8f0 43% 73%,#e2e8f0 73% 100%)",
-                  display: "flex", alignItems: "center", justifyContent: "center", position: "relative", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06)" }}
-                aria-label={`Total ${total} permohonan: ${pendingCount} menunggu, ${approvedCount} disetujui, ${rejectedCount} ditolak`}
-                role="img"
-              >
-                <div style={{ position: "absolute", inset: 12, borderRadius: "50%", background: "#ffffff", boxShadow: "inset 0 1px 3px rgba(15,23,42,0.06)" }} />
-                <b style={{ position: "relative", zIndex: 1, fontSize: 28, fontWeight: 800, letterSpacing: "-0.025em", color: "#0f172a", fontVariantNumeric: "tabular-nums" }}>{total}</b>
-              </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 16, flex: 1 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 16, color: "#475569" }}>
-                  <span style={{ width: 8, height: 8, borderRadius: "50%", flexShrink: 0, background: "#7c3aed" }} />
-                  Menunggu <span style={{ marginLeft: "auto", fontWeight: 800, fontSize: 20, color: "#0f172a", fontVariantNumeric: "tabular-nums", letterSpacing: "-0.01em" }}>{pendingCount}</span>
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 16, color: "#475569" }}>
-                  <span style={{ width: 8, height: 8, borderRadius: "50%", flexShrink: 0, background: "#059669" }} />
-                  Disetujui <span style={{ marginLeft: "auto", fontWeight: 800, fontSize: 20, color: "#0f172a", fontVariantNumeric: "tabular-nums", letterSpacing: "-0.01em" }}>{approvedCount}</span>
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 16, color: "#475569" }}>
-                  <span style={{ width: 8, height: 8, borderRadius: "50%", flexShrink: 0, background: "#e11d48" }} />
-                  Ditolak <span style={{ marginLeft: "auto", fontWeight: 800, fontSize: 20, color: "#0f172a", fontVariantNumeric: "tabular-nums", letterSpacing: "-0.01em" }}>{rejectedCount}</span>
-                </div>
-              </div>
+        {/* Kanan: Ringkasan */}
+        <aside aria-label="Ringkasan panel" className="bg-white rounded-2xl border border-slate-200/80 p-5 flex flex-col justify-between lg:col-span-4">
+          <div className="flex items-center gap-2.5">
+            <span className="text-blue-600 shrink-0"><IconChart size={18} /></span>
+            <div>
+              <h2 className="text-[15px] font-semibold text-slate-900 leading-tight">Ringkasan</h2>
+              <p className="text-xs text-slate-500">Status bulan ini</p>
             </div>
-
-            <div style={{ marginTop: 26, paddingTop: 20, borderTop: "1px solid #eef2f7", display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
-              <span style={{ fontSize: 12.5, color: "#94a3b8", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 700 }}>Total pengajuan</span>
-              <span style={{ fontSize: 34, fontWeight: 800, color: "#d97706", fontVariantNumeric: "tabular-nums", letterSpacing: "-0.025em" }}>{counts.total}</span>
+          </div>
+          <div className="flex items-center justify-center py-6">
+            <DonutChart pending={pendingCount} approved={approvedCount} rejected={rejectedCount} />
+          </div>
+          <div className="divide-y divide-slate-100 text-xs">
+            <div className="flex items-center gap-2 py-2.5 text-slate-600">
+              <span className="w-2 h-2 rounded-full shrink-0" style={{ background: "#7C3AED" }} />
+              Menunggu
+              <span className="ml-auto font-bold text-slate-900 tabular-nums">{pendingCount}</span>
             </div>
-            {pendingCount === 0 && activeTab === "pending" && (
-              <div style={{ marginTop: 22, padding: "16px 18px", borderRadius: 18, fontSize: 14, fontWeight: 600, color: "#059669", background: "rgba(5,150,105,0.06)", border: "1px solid rgba(5,150,105,0.18)", display: "flex", alignItems: "center", gap: 12 }}>
-                <IconCheck /> Semua permohonan sudah diproses
+            <div className="flex items-center gap-2 py-2.5 text-slate-600">
+              <span className="w-2 h-2 rounded-full shrink-0" style={{ background: "#10B981" }} />
+              Disetujui
+              <span className="ml-auto font-bold text-slate-900 tabular-nums">{approvedCount}</span>
+            </div>
+            <div className="flex items-center gap-2 py-2.5 text-slate-600">
+              <span className="w-2 h-2 rounded-full shrink-0" style={{ background: "#F43F5E" }} />
+              Ditolak
+              <span className="ml-auto font-bold text-slate-900 tabular-nums">{rejectedCount}</span>
+            </div>
+          </div>
+          <div className="mt-4 pt-4 border-t border-slate-100">
+            <div className="flex items-baseline justify-between">
+              <span className="text-xs text-slate-500">Total Pengajuan</span>
+              <span className="text-lg font-bold text-slate-900 tabular-nums">{counts.total}</span>
+            </div>
+            {pendingCount === 0 ? (
+              <div className="mt-3 bg-emerald-50/80 border border-emerald-200/60 text-emerald-700 rounded-xl px-3.5 py-2.5 text-xs font-medium flex items-center justify-center gap-2">
+                <IconCheck size={16} /> Semua permohonan sudah diproses
+              </div>
+            ) : (
+              <div className="mt-3 bg-indigo-50/80 border border-indigo-200/60 text-indigo-700 rounded-xl px-3.5 py-2.5 text-xs font-medium flex items-center justify-center gap-2">
+                <IconClock size={16} /> {pendingCount} permohonan butuh keputusan
               </div>
             )}
           </div>
@@ -581,13 +712,6 @@ export default function LeaveManagementPage() {
         @keyframes pulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:0.45;transform:scale(1.3);} }
         @keyframes rise { from{opacity:0;transform:translateY(16px) scale(0.985);filter:blur(8px);} to{opacity:1;transform:translateY(0) scale(1);filter:blur(0);} }
         @media(prefers-reduced-motion:reduce){ *,*::before,*::after{animation:none!important;transition:none!important;} }
-        @media(max-width:1100px){
-          .leave-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
-          .leave-workbench{grid-template-columns:minmax(0,1fr)!important;}
-        }
-        @media(max-width:640px){
-          .leave-stats{grid-template-columns:minmax(0,1fr)!important;}
-        }
       `}</style>
 
       {/* Pratinjau surat dokter. Isi (img) baru dirender saat sheet terbuka,

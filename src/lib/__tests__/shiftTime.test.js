@@ -11,6 +11,8 @@ import assert from "node:assert/strict";
 import {
   getWitaParts,
   getWitaDateKey,
+  getWitaMonthKey,
+  monthRange,
   getMondayFirstDayOfWeek,
   addCalendarDays,
   getShiftDefinition,
@@ -145,4 +147,21 @@ test("time guard: pesan tamper sesuai penyebab", () => {
   assert.match(timeTamperMessage({ autoTimeOn: false }), /otomatis/);
   assert.match(timeTamperMessage({}), /tidak wajar/);
   assert.match(timeTamperMessage(null), /tidak wajar/);
+});
+
+test("bulan WITA: 1 Des 00:30 WITA masih Desember (bukan November UTC)", () => {
+  assert.equal(getWitaMonthKey(wita(2026, 12, 1, 0, 30)), "2026-12");
+  assert.equal(getWitaMonthKey(wita(2026, 11, 30, 23, 30)), "2026-11");
+});
+
+test("monthRange: Desember 2026 = 1 Des 00:00 WITA s/d 1 Jan 00:00 WITA (dalam UTC)", () => {
+  const { from, to } = monthRange("2026-12");
+  assert.equal(from, "2026-11-30T16:00:00.000Z");
+  assert.equal(to, "2026-12-31T16:00:00.000Z");
+});
+
+test("monthRange: pergantian tahun (Januari 2027)", () => {
+  const { from, to } = monthRange("2027-01");
+  assert.equal(from, "2026-12-31T16:00:00.000Z");
+  assert.equal(to, "2027-01-31T16:00:00.000Z");
 });

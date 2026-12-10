@@ -38,6 +38,22 @@ export function getWitaDateKey(value = new Date()) {
   return getWitaParts(value)?.dateKey || null;
 }
 
+/** Return a YYYY-MM key for an instant in WITA. */
+export function getWitaMonthKey(value = new Date()) {
+  const parts = getWitaParts(value);
+  return parts ? `${parts.year}-${String(parts.month).padStart(2, "0")}` : null;
+}
+
+/** Rentang created_at untuk satu bulan "YYYY-MM" dalam WITA (UTC+8).
+ *  created_at adalah timestamptz, jadi batasnya dihitung sebagai ISO UTC:
+ *  awal bulan WITA = 16:00 UTC di hari terakhir bulan sebelumnya. */
+export function monthRange(month) {
+  const [y, m] = month.split("-").map(Number);
+  const from = new Date(Date.UTC(y, m - 1, 1) - 8 * 60 * 60 * 1000).toISOString();
+  const to = new Date(Date.UTC(y, m, 1) - 8 * 60 * 60 * 1000).toISOString();
+  return { from, to };
+}
+
 /** Return Monday=0 ... Sunday=6 for a date-only YYYY-MM-DD key. */
 export function getMondayFirstDayOfWeek(dateKey) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey || "")) return null;

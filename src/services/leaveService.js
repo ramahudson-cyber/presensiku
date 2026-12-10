@@ -1,4 +1,5 @@
 import { supabase } from "../lib/supabase";
+import { monthRange } from "../lib/shiftTime";
 import { compressImage } from "../lib/imageCompress";
 import { runSupabaseRequest } from "../lib/supabaseRequest";
 
@@ -77,8 +78,14 @@ export async function getMyLeaveRequests(userId) {
 
 const LEAVE_SELECT = "id, leave_type, start_date, end_date, total_days, reason, attachment_url, status, rejection_reason, created_at, profiles!leave_requests_user_id_fkey(full_name, username, department)";
 
+const withMonth = (query, month) => {
+  if (!month) return query;
+  const { from, to } = monthRange(month);
+  return query.gte("created_at", from).lt("created_at", to);
+};
+
 /** Satu halaman permohonan izin/sakit (admin), terbaru dulu. */
-export async function getLeaveRequestsPage({ status = null, page = 1, pageSize = 50 } = {}) {
+export async function getLeaveRequestsPage({ status = null, page = 1, pageSize = 50, month = null, type = null } = {}) {
   const from = Math.max(0, (page - 1) * pageSize);
   let query = supabase
     .from("leave_requests")
@@ -86,16 +93,18 @@ export async function getLeaveRequestsPage({ status = null, page = 1, pageSize =
     .order("created_at", { ascending: false })
     .range(from, from + pageSize - 1);
   if (status) query = query.eq("status", status);
+  if (type) query = query.eq("leave_type", type);
+  query = withMonth(query, month);
   const { data, count, error } = await query;
   if (error) throw error;
   return { rows: data || [], total: count ?? 0 };
 }
 
 /** Jumlah permohonan per status — untuk kartu statistik (tidak ikut halaman). */
-export async function getLeaveCounts() {
+export async function getLeaveCounts(month = null) {
   const results = await Promise.all(
     ["pending", "approved", "rejected"].map((st) =>
-      supabase.from("leave_requests").select("id", { count: "exact", head: true }).eq("status", st)
+      withMonth(supabase.from("leave_requests").select("id", { count: "exact", head: true }).eq("status", st), month)
     )
   );
   const counts = {};
@@ -108,12 +117,31 @@ export async function getLeaveCounts() {
   return counts;
 }
 
-export async function getLeaveRequests(status) {
+/** Jumlah permohonan per jenis (izin/sakit/cuti) untuk satu status + bulan —
+ *  dipakai label tab tersegmentasi. `status` null = semua status. */
+export async function getLeaveTypeCounts({ month = null, status = "pending" } = {}) {
+  const results = await Promise.all(
+    ["izin", "sakit", "cuti"].map((t) => {
+      let q = supabase.from("leave_requests").select("id", { count: "exact", head: true }).eq("leave_type", t);
+      if (status) q = q.eq("status", status);
+      return withMonth(q, month);
+    })
+  );
+  const counts = {};
+  ["izin", "sakit", "cuti"].forEach((t, i) => {
+    const { count, error } = results[i];
+    if (error) throw error;
+    counts[t] = count ?? 0;
+  });
+  return counts;
+}
+
+export async function getLeaveRequests(status, month = null) {
   const all = [];
   let page = 1;
   let total = Infinity;
   while (all.length < total) {
-    const { rows, total: t } = await getLeaveRequestsPage({ status, page, pageSize: 200 });
+    const { rows, total: t } = await getLeaveRequestsPage({ status, page, pageSize: 200, month });
     total = t;
     all.push(...rows);
     if (rows.length === 0) break;
