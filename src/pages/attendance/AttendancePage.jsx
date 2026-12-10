@@ -1627,7 +1627,8 @@ export default function AttendancePage() {
 	
 	          {/* ── Panel kesiapan absen — data dari DB, sidik jari di tepi atas ── */}
           {initialLoading ? (
-            <div className="relative z-20 mx-4 mb-4 rounded-[24px] bg-white p-5 shadow-lg" role="status" aria-label="Memuat status absensi">
+            <div className="absolute inset-x-4 bottom-5 z-20 rounded-[24px] bg-white px-5 pb-5 pt-5" role="status" aria-label="Memuat status absensi"
+              style={{ border: "1px solid rgba(31,41,55,0.08)", boxShadow: "0 8px 30px -14px rgba(15,23,42,0.35)" }}>
               <div className="flex items-center gap-3">
                 <Skeleton width={44} height={44} radius={999} />
                 <div className="flex-1" style={{ display: "grid", gap: 8 }}>
