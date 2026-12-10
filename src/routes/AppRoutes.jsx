@@ -43,6 +43,7 @@ const EmployeeEditProfile = lazy(() => import("../pages/employee/EmployeeEditPro
 const FaceEnrollmentPage = lazy(() => import("../pages/employee/FaceEnrollmentPage"));
 const SchedulingPage = lazy(() => import("../pages/admin/SchedulingPage"));
 const LeaveManagementPage = lazy(() => import("../pages/admin/LeaveManagementPage"));
+const FieldAttendancePage = lazy(() => import("../pages/admin/FieldAttendancePage"));
 const LeaveRequestPage = lazy(() => import("../pages/employee/LeaveRequestPage"));
 const SanggahanPage = lazy(() => import("../pages/admin/SanggahanPage"));
 const SanggahPage = lazy(() => import("../pages/employee/SanggahPage"));
@@ -94,6 +95,7 @@ function AppRoutes() {
             /admin/attendance dialihkan ke Riwayat Absensi agar tidak dead-end. */}
         <Route path="attendance" element={<Navigate to="/admin/attendance-history" replace />} />
         <Route path="attendance-history" element={<AttendanceHistoryPage />} />
+        <Route path="field-attendance" element={<FieldAttendancePage />} />
         <Route path="keamanan-absensi" element={
           <ProtectedRoute allowedRoles={["super_admin", "admin", "admin_puskesmas"]}>
             <SecurityAttendancePage />

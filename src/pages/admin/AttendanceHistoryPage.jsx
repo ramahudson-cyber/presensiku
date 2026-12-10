@@ -165,6 +165,29 @@ function OfflineBadge({ row }) {
   );
 }
 
+// Badge untuk absen luar (di luar radius lokasi admin) + status reviewnya.
+// Baris turunan alpha (tanpa record) tidak punya flag ini → tidak tampil.
+function FieldBadge({ row }) {
+  if (!row?.is_field_attendance) return null;
+  const review = row.field_review_status || "pending";
+  // Warna teks GELAP seperti FaceBadge/OfflineBadge — kartu riwayat ini
+  // .design-card (putih), teks terang tidak terbaca di atasnya.
+  const style = {
+    pending: { background: "rgba(109,40,217,0.12)", color: "#6D28D9", borderColor: "rgba(109,40,217,0.3)", label: "LUAR · MENUNGGU" },
+    approved: { background: "rgba(16,185,129,0.12)", color: "#059669", borderColor: "rgba(16,185,129,0.3)", label: "LUAR · DISETUJUI" },
+    rejected: { background: "rgba(239,68,68,0.12)", color: "#B91C1C", borderColor: "rgba(239,68,68,0.3)", label: "LUAR · DITOLAK" },
+  }[review] || { background: "rgba(109,40,217,0.12)", color: "#6D28D9", borderColor: "rgba(109,40,217,0.3)", label: "LUAR" };
+  return (
+    <span
+      title={`Absen dari lokasi lain — review ${review}`}
+      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ring-1 shrink-0"
+      style={{ background: style.background, color: style.color, borderColor: style.borderColor }}
+    >
+      {style.label}
+    </span>
+  );
+}
+
 function SummaryCard({ label, value, accent, icon: Icon }) {
   return (
     <div className={`${cardBase} p-4 flex items-center gap-3 hover:scale-[1.02]`}>
@@ -241,6 +264,8 @@ function TodayMonitorPanel() {
             faceVerified: att.face_verified,
             faceDistance: att.face_distance,
             faceFailReason: att.face_fail_reason,
+            is_field_attendance: att.is_field_attendance,
+            field_review_status: att.field_review_status,
             sub,
             // Data lokasi absen (dari JSONB location_in). Fallback aman: data
             // lama tanpa lokasi -> null, ditampilkan sebagai "–".
@@ -413,6 +438,7 @@ function TodayMonitorPanel() {
                         <StatusBadge status={isSanggahRow(r) ? "sanggah" : r.status} />
                         <FaceBadge row={r} />
                         <OfflineBadge row={r.raw || r} />
+                        <FieldBadge row={r} />
                       </div>
                       <p className="text-[10px] text-slate-mist mt-1 tabular-nums">
                         {showTimes(r.status)
@@ -854,7 +880,10 @@ export default function AttendanceHistoryPage() {
                         {clockDisplay(r.clock_out_time, r.attendance_status)}
                       </td>
                       <td className="py-3 px-4">
-                        <StatusBadge status={isSanggahRow(r) ? "sanggah" : r.attendance_status} />
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <StatusBadge status={isSanggahRow(r) ? "sanggah" : r.attendance_status} />
+                          <FieldBadge row={r} />
+                        </div>
                         {r.early_leave ? (
                           <div className="text-[9px] font-semibold text-cyan-300 mt-1">
                             ⚡ Pulang Cepat {formatDuration(r.early_leave)}
@@ -899,7 +928,10 @@ export default function AttendanceHistoryPage() {
                         <div className="min-w-0">
                           <p className="font-semibold text-pure-white truncate">{r.profiles?.full_name ?? "–"}</p>
                         </div>
-                        <StatusBadge status={isSanggahRow(r) ? "sanggah" : r.attendance_status} />
+                        <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+                          <StatusBadge status={isSanggahRow(r) ? "sanggah" : r.attendance_status} />
+                          <FieldBadge row={r} />
+                        </div>
                       </div>
                       <div className="flex items-center gap-2 mt-2 text-xs text-slate-mist">
                         <Calendar size={11} />

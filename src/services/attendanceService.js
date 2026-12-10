@@ -296,7 +296,7 @@ export async function clockOut(userId, location) {
 export async function getAttendanceHistory(userId, limit = 30, dateFrom, dateTo) {
   let query = supabase
     .from("attendance")
-    .select("id, date, attendance_status, is_late, late_minutes, shift_code, clock_in_time, clock_out_time, notes, location_in")
+    .select("id, date, attendance_status, is_late, late_minutes, shift_code, clock_in_time, clock_out_time, notes, location_in, is_field_attendance, field_reason, field_review_status, field_latitude, field_longitude")
     .eq("user_id", userId)
     .order("date", { ascending: false });
 
@@ -389,7 +389,7 @@ export async function getAttendancePage({ dateFrom, dateTo, page = 1, pageSize =
   const from = Math.max(0, (page - 1) * pageSize);
   let query = supabase
     .from("attendance")
-    .select("id, user_id, date, attendance_status, is_late, late_minutes, clock_in_time, clock_out_time, notes, shift_code, location_in, offline_recorded, synced_at, profiles(full_name, position, avatar_url)", { count: "exact" })
+    .select("id, user_id, date, attendance_status, is_late, late_minutes, clock_in_time, clock_out_time, notes, shift_code, location_in, offline_recorded, synced_at, is_field_attendance, field_reason, field_review_status, field_latitude, field_longitude, field_accuracy, field_reviewed_at, field_review_note, profiles(full_name, position, avatar_url)", { count: "exact" })
     .gte("date", dateFrom)
     .lte("date", dateTo)
     .order("date", { ascending: false })
@@ -423,7 +423,7 @@ export async function getAttendanceRange(dateFrom, dateTo) {
 export async function getTodayAttendanceDetailed(date) {
   const { data, error } = await supabase
     .from("attendance")
-    .select("user_id, attendance_status, clock_in_time, clock_out_time, notes, location_in, face_verified, face_distance, face_fail_reason, profiles(full_name, position, avatar_url)")
+    .select("user_id, attendance_status, clock_in_time, clock_out_time, notes, location_in, face_verified, face_distance, face_fail_reason, is_field_attendance, field_review_status, profiles(full_name, position, avatar_url)")
     .eq("date", date);
   if (error) throw error;
   return data || [];
@@ -538,6 +538,64 @@ export async function verifyLocationServer(latitude, longitude, accuracy) {
     console.error("Server location verification failed:", err);
     return null;
   }
+}
+
+// ── Absen luar (Model 1) — tinjauan admin ──────────────────────────────────
+// Kolom field di-select eksplisit di atas (getAttendanceHistory /
+// getAttendancePage) supaya riwayat pegawai & admin bisa menampilkan badge
+// "Luar" + status review tanpa query tambahan.
+
+const FIELD_SELECT = "id, user_id, date, clock_in_time, clock_out_time, attendance_status, is_late, late_minutes, shift_code, location_in, location_out, selfie_in_url, selfie_out_url, face_verified, face_distance, is_field_attendance, field_reason, field_latitude, field_longitude, field_accuracy, field_review_status, field_reviewed_at, field_review_note, profiles(full_name, position, avatar_url)";
+
+/** Satu halaman absen luar (admin), pending dulu, terbaru dulu. */
+export async function getFieldAttendancePage({ status = "pending", page = 1, pageSize = 50 } = {}) {
+  const from = Math.max(0, (page - 1) * pageSize);
+  let query = supabase
+    .from("attendance")
+    .select(FIELD_SELECT, { count: "exact" })
+    .eq("is_field_attendance", true)
+    .order("date", { ascending: false })
+    .order("clock_in_time", { ascending: false })
+    .range(from, from + pageSize - 1);
+  if (status) query = query.eq("field_review_status", status);
+  const { data, count, error } = await query;
+  if (error) throw error;
+  return { rows: data || [], total: count ?? 0 };
+}
+
+/** Jumlah absen luar per status review — untuk kartu KPI admin. */
+export async function getFieldAttendanceCounts() {
+  const results = await Promise.all(
+    ["pending", "approved", "rejected"].map((st) =>
+      supabase.from("attendance").select("id", { count: "exact", head: true })
+        .eq("is_field_attendance", true).eq("field_review_status", st)
+    )
+  );
+  const counts = {};
+  ["pending", "approved", "rejected"].forEach((st, i) => {
+    const { count, error } = results[i];
+    if (error) throw error;
+    counts[st] = count ?? 0;
+  });
+  counts.total = counts.pending + counts.approved + counts.rejected;
+  return counts;
+}
+
+// RPC mengembalikan { success, error?, message? } (pola callLeaveRpc).
+export async function reviewFieldAttendance(id, { status, note = null } = {}) {
+  if (!id || typeof id !== "string") throw new Error("ID absensi tidak valid");
+  if (!["approved", "rejected"].includes(status)) throw new Error("Status review tidak valid");
+  if (status === "rejected" && !(note || "").trim()) throw new Error("Alasan penolakan wajib diisi");
+  const { data, error } = await runSupabaseRequest((signal) => supabase
+    .rpc("review_field_attendance", {
+      p_attendance_id: id,
+      p_status: status,
+      p_note: (note || "").trim() || null,
+    })
+    .abortSignal(signal));
+  if (error) throw error;
+  if (!data?.success) throw new Error(data?.error || "Gagal meninjau absen luar");
+  return data;
 }
 
 // ✅ Export untuk kompatibilitas

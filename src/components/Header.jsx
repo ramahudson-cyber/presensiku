@@ -12,6 +12,7 @@ const PAGES = {
   "/admin": { title: "Dashboard" },
   "/admin/employees": { title: "Pegawai" },
   "/admin/attendance-history": { title: "Riwayat Absensi" },
+  "/admin/field-attendance": { title: "Absensi Luar" },
   "/admin/schedules": { title: "Jadwal Kerja" },
   "/admin/leave": { title: "Izin, Sakit, Cuti" },
   "/admin/announcements": { title: "Pengumuman" },

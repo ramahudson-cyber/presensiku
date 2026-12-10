@@ -6,7 +6,7 @@ import { getUnreadAnnouncementCount } from "../services/announcementService";
 import {
   LayoutDashboard, Users, CalendarCheck, CalendarDays,
   FileText, Megaphone, Settings,
-  History, X, ClipboardList, Building2, Wallet, Bell, MessageSquareWarning, ShieldAlert, Clock, MessageCircle
+  History, X, ClipboardList, Building2, Wallet, Bell, MessageSquareWarning, ShieldAlert, Clock, MessageCircle, MapPin
 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 
@@ -148,6 +148,7 @@ export default function Sidebar({ menuOpen = false, setMenuOpen = () => {} }) {
     // Tidak ada menu "Absensi" di sisi admin: admin mengelola, bukan
     // melakukan presensi. Pemantauan kehadiran lewat Riwayat Absensi.
     { path: "/admin/attendance-history", label: "Riwayat Absensi", icon: History },
+    { path: "/admin/field-attendance", label: "Absensi Luar", icon: MapPin },
     // Pantauan kecurangan: hanya admin instansi & platform admin (sesuai RLS
     // attendance_security_events — kepala_unit tidak diberi akses).
     ...(["super_admin", "admin", "admin_puskesmas"].includes(userRole)

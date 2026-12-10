@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { getAttendanceHistory, getServerTime, getMySchedules, getShiftSchedules } from "../../services/attendanceService";
+import { fieldReviewLabel } from "../../lib/fieldAttendance";
 import {
   getShiftDefinition, getWitaParts, isShiftEnded, formatDuration, getEarlyLeaveInfo,
 } from "../../lib/shiftTime";
@@ -172,6 +173,12 @@ export default function EmployeeHistoryAll() {
       } else if (st === "izin") { label = "Izin"; badge = "Izin"; }
       else if (st === "sakit") { label = "Sakit"; badge = "Sakit"; }
       else if (st === "terlambat") { label = "Terlambat"; badge = "Terlambat"; }
+
+      // Absen luar: tampilkan status reviewnya di badge agar pegawai tahu
+      // apakah absennya sudah disetujui admin atau masih menunggu.
+      if (item.is_field_attendance) {
+        badge = `${badge} · Luar (${fieldReviewLabel(item.field_review_status) || "Menunggu"})`;
+      }
 
       const styleKey = isSanggah ? "hadir" : isLate ? "terlambat" : isHadir ? "hadir" : isAlpha ? "alpha" : st;
 

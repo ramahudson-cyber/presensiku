@@ -31,6 +31,7 @@ import Skeleton from "../../components/Skeleton";
 import OfflineNoticeDialog from "../../components/OfflineNoticeDialog";
 import FaceVerifySheet from "../../components/FaceVerifySheet";
 import { getSetting } from "../../lib/settings";
+import { validateFieldReason, validateFieldCoords } from "../../lib/fieldAttendance";
 
 const SHIFT_NAMES = { PG: "Pagi", SR: "Sore", SI: "Siang", ML: "Malam" };
 
@@ -89,6 +90,10 @@ export default function AttendancePage() {
   // Apakah jam server pernah tersinkron (syarat absen offline).
   const [hasServerOffset, setHasServerOffset] = useState(() => getServerOffset() !== null);
   const [showCheckoutConfirm, setShowCheckoutConfirm] = useState(false);
+  // Absen luar (Model 1): sheet form + alasan wajib saat di luar radius.
+  const [fieldSheetOpen, setFieldSheetOpen] = useState(false);
+  const [fieldReason, setFieldReason] = useState("");
+  const [fieldError, setFieldError] = useState("");
   // Verifikasi wajah (opsional per instansi). Selama flag mati, state ini
   // tidak pernah dipakai sehingga alur absen lama berjalan apa adanya.
   const [faceGate, setFaceGate] = useState(null); // null | { mode, storedDesc }
@@ -228,7 +233,7 @@ export default function AttendancePage() {
         .from("attendance")
         // Kolom eksplisit: location_in/location_out tetap diambil karena
         // dipakai AttendanceResultSheet; client_integrity & device_* tidak.
-        .select("id, date, clock_in_time, clock_out_time, attendance_status, is_late, late_minutes, shift_code, notes, location_in, location_out")
+        .select("id, date, clock_in_time, clock_out_time, attendance_status, is_late, late_minutes, shift_code, notes, location_in, location_out, is_field_attendance, field_reason, field_review_status")
         .eq("user_id", user.id)
         .eq("date", today)
         .maybeSingle();
@@ -242,7 +247,7 @@ export default function AttendancePage() {
         const yesterday = new Date(new Date(witaMs).getTime() - 86400000).toISOString().split("T")[0];
         const { data: openNight } = await supabase
           .from("attendance")
-          .select("id, date, clock_in_time, clock_out_time, attendance_status, is_late, late_minutes, shift_code, notes, location_in, location_out")
+          .select("id, date, clock_in_time, clock_out_time, attendance_status, is_late, late_minutes, shift_code, notes, location_in, location_out, is_field_attendance, field_reason, field_review_status")
           .eq("user_id", user.id)
           .eq("date", yesterday)
           .not("clock_in_time", "is", null)
@@ -472,6 +477,20 @@ export default function AttendancePage() {
     && !todayAttendance?.clock_in_time
     && (todayAttendance?.notes || "").toLowerCase().includes("dikoreksi via sanggahan");
 
+  // Baris absen luar yang belum pulang: pulang tidak diblokir hanya karena
+  // di luar radius (GPS pulang tetap dicatat & wajah diverifikasi).
+  // Didefinisikan di sini (sebelum sheetBlockedReason) karena dipakai di sana.
+  const isFieldCheckout = !!todayAttendance && !todayAttendance.clock_out_time
+    && todayAttendance.attendance_status !== "izin"
+    && todayAttendance.attendance_status !== "sakit"
+    && !isSanggahCorrected
+    && todayAttendance.is_field_attendance === true;
+
+  // Opsi absen luar: di luar semua lokasi admin, tapi jendela absen terbuka
+  // dan bukan fake GPS — jalan buntu diganti tombol "Absen dari Lokasi Lain".
+  const showFieldOption = !todayAttendance && locationStatus === "invalid"
+    && !isFakeGPS && checkInGate.open && !isAlphaLocked && !!serverTime;
+
   // ── Batas absen pulang 1 jam + kompensasi telat ──
   // endAt = jam selesai shift (baris malam kemarin: besok pagi);
   // deadline = endAt + 1 jam; target kompensasi = endAt + menit telat.
@@ -600,7 +619,10 @@ export default function AttendancePage() {
     if (!serverTime) return "Menunggu sinkronisasi jam server. Tombol aktif setelah waktu server terbaca.";
     if (isAlphaLocked) return "Absensi ditutup karena jadwal hari ini sudah berstatus Alpha.";
     if (locationStatus === "error") return "Lokasi belum terbaca. Aktifkan GPS lalu muat ulang halaman.";
-    if (locationStatus === "invalid") return `Anda di luar radius ${radiusM ? radiusM + " m" : ""} dari ${locName}. Mendekat ke titik absensi untuk mengaktifkan tombol.`;
+    if (locationStatus === "invalid" && !isFieldCheckout) {
+      if (showFieldOption) return "Anda di luar radius lokasi presensi. Gunakan tombol \"Absen dari Lokasi Lain\" di bawah untuk tetap absen.";
+      return `Anda di luar radius ${radiusM ? radiusM + " m" : ""} dari ${locName}. Mendekat ke titik absensi untuk mengaktifkan tombol.`;
+    }
     if (!todayAttendance && !shiftDefinition) return "Tidak ada jadwal shift hari ini.";
     if (!checkInGate.open) return `Waktu absen belum dibuka. Tombol aktif pukul ${gateOpensAt} Wita (${checkInGate.minutesUntil} menit lagi).`;
     if (checkoutLateBlocked) return "Batas absen pulang sudah lewat, sehingga absen pulang tidak bisa dicatat lagi.";
@@ -880,12 +902,19 @@ export default function AttendancePage() {
     });
   };
 
-  const handleCheckIn = async () => {
+  // Absen luar (isField): lewati validasi radius server — GPS + alasan
+  // dicatat sebagai bukti dan masuk antrean review admin (pending).
+  // Perhitungan telat/status hadir tetap sama seperti absen biasa.
+  const handleCheckIn = async ({ isField = false, fieldReason: reason = "", onFieldSuccess } = {}) => {
     setError("");
     setSuccessMsg("");
     if (isAlphaLocked) {
       setError("Absensi ditutup. Jadwal hari ini sudah berstatus Alpha.");
       return;
+    }
+    if (isField) {
+      const reasonErr = validateFieldReason(reason);
+      if (reasonErr) { setFieldError(reasonErr); return; }
     }
     // Gerbang wajah: dijalankan di DEPAN, sebelum validasi & penyimpanan lama.
     // Kalau flag mati, fungsi ini langsung meloloskan tanpa efek samping.
@@ -961,25 +990,42 @@ export default function AttendancePage() {
         return;
       }
 
-      // Validasi SERVER sebelum absen
-      const serverCheck = await validateLocationOnServer(freshLoc.latitude, freshLoc.longitude, freshLoc.accuracy);
-      if (!serverCheck.valid) {
-        setError(serverCheck.error || "Anda di luar radius absen. Silakan mendekat ke titik absensi.");
-        setIsFakeGPS(!!serverCheck.suspicious_accuracy);
-        if (serverCheck.suspicious_accuracy) {
-          logSecurityEvent("SUSPICIOUS_ACCURACY", {
-            severity: "warning",
-            location: { ...freshLoc, device_visitor_id: deviceVisitorId },
-            violations: ["suspicious_accuracy"],
-          });
+      // Validasi SERVER sebelum absen — dilewati untuk absen luar (itulah
+      // inti fitur ini): GPS + alasan sudah dicatat sebagai bukti, dan
+      // admin meninjau belakangan. Pemeriksaan fake GPS & integritas waktu
+      // di atas tetap berjalan untuk kedua jalur.
+      let locCheck;
+      if (isField) {
+        // Jarak ke lokasi terdekat hanya info — tanpa lokasi aktif pun absen
+        // luar tetap jalan (itulah inti fitur ini). getNearestLocation
+        // melempar bila tidak ada lokasi aktif, jadi tangkap di sini.
+        let dist = null;
+        try {
+          const { distance } = await getNearestLocation(freshLoc.latitude, freshLoc.longitude);
+          dist = Math.round(distance);
+        } catch { /* tanpa lokasi aktif: jarak tidak diketahui */ }
+        locCheck = { distance: dist };
+      } else {
+        const serverCheck = await validateLocationOnServer(freshLoc.latitude, freshLoc.longitude, freshLoc.accuracy);
+        if (!serverCheck.valid) {
+          setError(serverCheck.error || "Anda di luar radius absen. Silakan mendekat ke titik absensi.");
+          setIsFakeGPS(!!serverCheck.suspicious_accuracy);
+          if (serverCheck.suspicious_accuracy) {
+            logSecurityEvent("SUSPICIOUS_ACCURACY", {
+              severity: "warning",
+              location: { ...freshLoc, device_visitor_id: deviceVisitorId },
+              violations: ["suspicious_accuracy"],
+            });
+          }
+          setSaving(false);
+          return;
         }
-        setSaving(false);
-        return;
+        locCheck = serverCheck;
       }
 
       setCurrentCoords(freshLoc);
-      setDistance(serverCheck.distance);
-      setLocationStatus("valid");
+      setDistance(locCheck.distance);
+      if (!isField) setLocationStatus("valid");
 
       const deviceName = getDeviceInfoLite();
 
@@ -992,6 +1038,13 @@ export default function AttendancePage() {
         if (timeErr) throw timeErr;
         now = new Date(serverNow);
       } catch {
+        // Absen luar butuh koneksi: bukti GPS + alasan harus tercatat dengan
+        // jam server, jadi tidak boleh masuk antrean offline.
+        if (isField) {
+          setError("Absen dari lokasi lain membutuhkan koneksi internet. Coba lagi saat ada sinyal.");
+          setSaving(false);
+          return;
+        }
         // Tanpa offset tersimpan, jam perangkat belum terkalibrasi sama sekali
         // → jangan mencatat absen dengan jam yang tidak bisa dipercaya.
         const estimated = getEstimatedServerNow();
@@ -1011,7 +1064,7 @@ export default function AttendancePage() {
           longitude: freshLoc.longitude,
           accuracy: freshLoc.accuracy,
           altitude: freshLoc.altitude,
-          distance_from_puskesmas: serverCheck.distance,
+          distance_from_puskesmas: locCheck.distance,
           device_visitor_id: deviceVisitorId,
           device_name: deviceName,
           queued_at: new Date().toISOString(),
@@ -1112,7 +1165,7 @@ export default function AttendancePage() {
           longitude: freshLoc.longitude,
           accuracy: freshLoc.accuracy,
           altitude: freshLoc.altitude,
-          distance_from_puskesmas: serverCheck.distance,
+          distance_from_puskesmas: locCheck.distance,
           // Sinyal waktu perangkat — dibaca server lewat evaluate_time_integrity.
           ...timeSignals.signal,
         }, integritySignal),
@@ -1121,6 +1174,16 @@ export default function AttendancePage() {
         selfie_out_url: null,
         attendance_status: status,
         shift_code: shiftCode,
+        // Absen luar: bukti GPS + alasan, status review pending sampai admin
+        // meninjau. Telat/status hadir di atas tetap dihitung dari shift.
+        ...(isField ? {
+          is_field_attendance: true,
+          field_reason: reason.trim(),
+          field_latitude: freshLoc.latitude,
+          field_longitude: freshLoc.longitude,
+          field_accuracy: freshLoc.accuracy,
+          field_review_status: "pending",
+        } : {}),
         // Jalur lembur tanpa jadwal: schedule_match=false. Nilai is_late/status
         // di atas hanya default — server menimpanya dengan telat vs jam mulai
         // lembur terawal (migration 20261129000000).
@@ -1146,6 +1209,7 @@ export default function AttendancePage() {
       setResultData(inserted);
       setResultType("in");
       setResultSheetOpen(true);
+      if (isField && onFieldSuccess) onFieldSuccess();
       // Sudah absen masuk → pengingat masuk yang mungkin sudah terjadwal
       // (mis. absen 10 menit lebih awal) tidak boleh muncul.
       cancelCheckInReminder(now, inserted?.shift_code || "OT").catch(() => {});
@@ -1163,6 +1227,24 @@ export default function AttendancePage() {
     } finally {
       setSaving(false);
     }
+  };
+
+  // Sheet "Absen dari Lokasi Lain" → validasi alasan + GPS, lalu jalankan
+  // handleCheckIn jalur luar. Sheet hanya tertutup bila absen berhasil
+  // (onFieldSuccess); bila gagal, sheet tetap terbuka dan error tampil di
+  // dalam sheet (state `error` yang sama).
+  const handleFieldCheckIn = async () => {
+    const coordsErr = validateFieldCoords(currentCoords);
+    if (coordsErr) { setFieldError(coordsErr); return; }
+    const reasonErr = validateFieldReason(fieldReason);
+    if (reasonErr) { setFieldError(reasonErr); return; }
+    setFieldError("");
+    setError("");
+    await handleCheckIn({
+      isField: true,
+      fieldReason,
+      onFieldSuccess: () => { setFieldSheetOpen(false); setFieldReason(""); },
+    });
   };
 
   const handleCheckOut = async () => {
@@ -1211,25 +1293,40 @@ export default function AttendancePage() {
         return;
       }
 
-      // Validasi SERVER sebelum absen pulang
-      const serverCheck = await validateLocationOnServer(freshLoc.latitude, freshLoc.longitude, freshLoc.accuracy);
-      if (!serverCheck.valid) {
-        setError(serverCheck.error || "Anda di luar radius absen. Tidak bisa absen pulang.");
-        setIsFakeGPS(!!serverCheck.suspicious_accuracy);
-        if (serverCheck.suspicious_accuracy) {
-          logSecurityEvent("SUSPICIOUS_ACCURACY", {
-            severity: "warning",
-            location: { ...freshLoc, device_visitor_id: deviceVisitorId },
-            violations: ["suspicious_accuracy"],
-          });
+      // Validasi SERVER sebelum absen pulang — dilewati bila baris hari ini
+      // adalah absen luar (GPS pulang tetap dicatat di location_out).
+      const isFieldCheckout = !!todayAttendance?.is_field_attendance;
+      let locCheck;
+      if (isFieldCheckout) {
+        // Sama seperti absen masuk luar: jarak hanya info, tanpa lokasi aktif
+        // pun pulang tetap jalan.
+        let dist = null;
+        try {
+          const { distance } = await getNearestLocation(freshLoc.latitude, freshLoc.longitude);
+          dist = Math.round(distance);
+        } catch { /* tanpa lokasi aktif: jarak tidak diketahui */ }
+        locCheck = { distance: dist };
+      } else {
+        const serverCheck = await validateLocationOnServer(freshLoc.latitude, freshLoc.longitude, freshLoc.accuracy);
+        if (!serverCheck.valid) {
+          setError(serverCheck.error || "Anda di luar radius absen. Tidak bisa absen pulang.");
+          setIsFakeGPS(!!serverCheck.suspicious_accuracy);
+          if (serverCheck.suspicious_accuracy) {
+            logSecurityEvent("SUSPICIOUS_ACCURACY", {
+              severity: "warning",
+              location: { ...freshLoc, device_visitor_id: deviceVisitorId },
+              violations: ["suspicious_accuracy"],
+            });
+          }
+          setSaving(false);
+          return;
         }
-        setSaving(false);
-        return;
+        locCheck = serverCheck;
       }
 
       setCurrentCoords(freshLoc);
-      setDistance(serverCheck.distance);
-      setLocationStatus("valid");
+      setDistance(locCheck.distance);
+      if (!isFieldCheckout) setLocationStatus("valid");
 
       const deviceName = getDeviceInfoLite();
 
@@ -1246,7 +1343,7 @@ export default function AttendancePage() {
             longitude: freshLoc.longitude,
             accuracy: freshLoc.accuracy,
             altitude: freshLoc.altitude,
-            distance_from_puskesmas: serverCheck.distance,
+            distance_from_puskesmas: locCheck.distance,
           }, integritySignal),
           selfie_out_url: null,
           device_visitor_id: deviceVisitorId,
@@ -1492,6 +1589,24 @@ export default function AttendancePage() {
               <p className="text-[11px] text-red-600 font-medium">Terdeteksi Fake GPS! Absen ditolak.</p>
             </div>
           )}
+
+          {/* Opsi absen luar: di luar radius, tapi tetap bisa absen dari sini */}
+          {showFieldOption && (
+            <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-3.5">
+              <p className="text-[13px] font-extrabold text-slate-900">Anda di luar lokasi presensi</p>
+              <p className="text-[12px] text-slate-500 leading-relaxed mt-1">
+                Absen dari lokasi lain tetap bisa — GPS dan alasan Anda dicatat, lalu admin meninjau. Bila ditolak, status berubah menjadi Alpha.
+              </p>
+              <button
+                type="button"
+                onClick={() => { setError(""); setFieldError(""); setFieldSheetOpen(true); }}
+                className="mt-3 w-full min-h-11 py-3 rounded-full text-white text-sm font-bold transition-all active:scale-[0.98] cursor-pointer"
+                style={{ background: "linear-gradient(145deg, #32ACFB 0%, #2F8BF8 50%, #1F74E0 100%)", boxShadow: "0 1px 2px rgba(47,139,248,0.12)" }}
+              >
+                Absen dari Lokasi Lain
+              </button>
+            </div>
+          )}
 	        </div>
 
 
@@ -1553,7 +1668,7 @@ export default function AttendancePage() {
               saving={saving}
               fabLabel={isCheckoutMode ? "Absen pulang sekarang" : "Absen masuk sekarang"}
               onAction={isCheckoutMode ? () => setShowCheckoutConfirm(true) : handleCheckIn}
-              disabled={isAlphaLocked || !checkInGate.open || checkoutLateBlocked || locationStatus !== "valid" || isFakeGPS || !serverTime}
+              disabled={isAlphaLocked || !checkInGate.open || checkoutLateBlocked || (locationStatus !== "valid" && !isFieldCheckout) || isFakeGPS || !serverTime}
             />
           )}
 
@@ -1601,7 +1716,7 @@ export default function AttendancePage() {
             <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3 text-center">
               <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Lokasi</p>
               <p className={`text-sm font-bold mt-0.5 ${isFakeGPS ? "text-red-500" : locationStatus === "valid" ? "text-emerald-600" : "text-amber-600"}`}>
-                {isFakeGPS ? "Fake GPS!" : locationStatus === "valid" ? "Dalam Radius" : "Periksa Lokasi"}
+                {isFakeGPS ? "Fake GPS!" : locationStatus === "valid" ? "Dalam Radius" : isFieldCheckout ? "Luar · absen luar" : "Periksa Lokasi"}
               </p>
             </div>
           </div>
@@ -1624,6 +1739,73 @@ export default function AttendancePage() {
           </div>
         </div>
       </BottomSheet>
+      {/* ── SHEET ABSEN LUAR — di luar radius lokasi presensi ── */}
+      <BottomSheet
+        open={fieldSheetOpen}
+        onClose={() => { if (!saving) setFieldSheetOpen(false); }}
+        title="Absen dari Lokasi Lain"
+        subtitle="GPS + alasan dicatat sebagai bukti dan menunggu tinjauan admin"
+        dismissible={!saving}
+      >
+        <div className="pb-2">
+          <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3.5">
+            <p className="text-[11px] font-bold tracking-wider text-slate-500">LOKASI SAAT INI</p>
+            {currentCoords ? (
+              <>
+                <p className="text-sm font-bold text-slate-900 mt-1 tabular-nums">
+                  {currentCoords.latitude.toFixed(5)}, {currentCoords.longitude.toFixed(5)}
+                </p>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Akurasi ±{accuracyM != null ? accuracyM : "—"} m
+                  {distance != null ? ` · ${formatDistance(distance)} dari ${locName}` : ""}
+                </p>
+              </>
+            ) : (
+              <p className="text-sm font-semibold text-slate-500 mt-1">GPS belum terbaca. Aktifkan GPS lalu coba lagi.</p>
+            )}
+          </div>
+
+          <label htmlFor="field-reason" className="block text-[11px] font-bold tracking-wider text-slate-500 mt-4 mb-1.5">
+            KEPERLUAN / TUJUAN <span className="text-red-500">*</span>
+          </label>
+          <textarea
+            id="field-reason"
+            value={fieldReason}
+            onChange={(e) => setFieldReason(e.target.value)}
+            maxLength={500}
+            rows={3}
+            placeholder="Contoh: Kunjungan posyandu di Desa Senggigi"
+            className="w-full rounded-2xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 resize-none"
+          />
+          <p className="text-[11px] text-slate-400 mt-1 text-right">{fieldReason.trim().length}/500</p>
+
+          {(fieldError || error) && (
+            <p className="text-[12px] text-red-600 font-medium mt-2">{fieldError || error}</p>
+          )}
+          <p className="text-[11px] text-slate-500 leading-relaxed mt-3">
+            Absen tercatat sebagai hadir dan menunggu tinjauan admin. Bila ditolak, status berubah menjadi Alpha.
+          </p>
+
+          <div className="flex gap-3 mt-4">
+            <button
+              aria-label="Batalkan absen dari lokasi lain"
+              onClick={() => setFieldSheetOpen(false)}
+              disabled={saving}
+              className="flex-1 py-3 rounded-full border border-gray-300 text-gray-600 text-sm font-semibold transition-all active:scale-95 hover:bg-gray-50 disabled:opacity-50"
+            >Batal</button>
+            <button
+              aria-label="Ya, absen masuk dari lokasi lain"
+              onClick={handleFieldCheckIn}
+              disabled={saving || !currentCoords}
+              className="flex-1 py-3 rounded-full text-white text-sm font-bold transition-all active:scale-95 disabled:opacity-50"
+              style={{ background: "linear-gradient(145deg, #32ACFB 0%, #2F8BF8 50%, #1F74E0 100%)", boxShadow: "0 1px 2px rgba(47,139,248,0.12)" }}
+            >
+              {saving ? "Menyimpan..." : "Ya, Absen Masuk"}
+            </button>
+          </div>
+        </div>
+      </BottomSheet>
+
 	      <BottomNav hidden={true} />
 
       {/* ── SHEET AKTIFKAN LOKASI — GPS/layanan lokasi mati ── */}
