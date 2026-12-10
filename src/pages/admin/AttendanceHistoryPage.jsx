@@ -1,5 +1,6 @@
 // src/pages/admin/AttendanceHistoryPage.jsx
 import { useState, useEffect, useMemo, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { getServerTime, getSchedulesInRange, getTodayAttendanceDetailed, getShiftSchedules, getShiftsMaster, getProfilesBasic, getAttendanceRange } from "../../services/attendanceService";
 import { useAuth } from "../../context/AuthContext";
 import { toast } from "react-toastify";
@@ -184,6 +185,7 @@ function SummaryCard({ label, value, accent, icon: Icon }) {
 // datanya mandiri (tidak terpengaruh filter tanggal halaman) dan auto-refresh
 // tiap 60 detik. Tanpa filter org manual — RLS yang membatasi, pola fetch utama.
 function TodayMonitorPanel() {
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [today, setToday] = useState(null);
   const [scheduledCount, setScheduledCount] = useState(0);
@@ -299,13 +301,28 @@ function TodayMonitorPanel() {
   const showTimes = (status) => status === "hadir" || status === "terlambat";
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-2.5 flex-wrap">
-        <div className="w-1 h-4 rounded-full bg-electric-violet" />
-        <h3 className="text-sm font-bold text-pure-white">Pantauan Hari Ini</h3>
-        <span className="text-[10px] text-slate-mist">
-          {today ? fmtDate(today) : ""} · diperbarui otomatis tiap 1 menit
-        </span>
+    <div className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.03)] p-5">
+      {/* Header: judul + badge Live di kiri, tanggal + Lihat Jadwal di kanan.
+          flex-wrap supaya di HP tanggal/tombol turun ke baris kedua. */}
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <Calendar size={16} className="text-blue-600 shrink-0" />
+          <h3 className="text-[15px] font-semibold text-slate-900 whitespace-nowrap">Pantauan Hari Ini</h3>
+          <span className="bg-emerald-50 text-emerald-700 border border-emerald-200/60 rounded-full px-2.5 py-0.5 text-[11px] font-medium inline-flex items-center gap-1.5 whitespace-nowrap">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />Live • 1m
+          </span>
+        </div>
+        <div className="flex items-center gap-3 shrink-0">
+          <span className="text-xs text-slate-500 whitespace-nowrap">{today ? fmtDate(today) : ""}</span>
+          <span className="h-3.5 w-[1px] bg-slate-200" />
+          <button
+            type="button"
+            onClick={() => navigate("/admin/schedules")}
+            className="text-xs font-medium text-slate-700 hover:text-blue-600 bg-white border border-slate-200 hover:border-slate-300 px-3 py-1.5 rounded-lg transition whitespace-nowrap"
+          >
+            Lihat Jadwal
+          </button>
+        </div>
       </div>
 
       {loading ? (
@@ -313,25 +330,45 @@ function TodayMonitorPanel() {
           {[0, 1].map((i) => (
             <div key={i} className={`${cardBase} p-4`} style={{ display: "grid", gap: 12 }}>
               <div className="flex items-center justify-between">
-                <Skeleton dark width={110} height={11} />
-                <Skeleton dark width={40} height={18} radius={999} />
+                <Skeleton width={110} height={11} />
+                <Skeleton width={40} height={18} radius={999} />
               </div>
               {[0, 1, 2].map((j) => (
                 <div key={j} className="flex items-center gap-3">
-                  <Skeleton dark width={28} height={28} radius={999} />
+                  <Skeleton width={28} height={28} radius={999} />
                   <div className="flex-1" style={{ display: "grid", gap: 6 }}>
-                    <Skeleton dark width="52%" height={9} />
-                    <Skeleton dark width="34%" height={8} />
+                    <Skeleton width="52%" height={9} />
+                    <Skeleton width="34%" height={8} />
                   </div>
-                  <Skeleton dark width={44} height={18} radius={999} />
+                  <Skeleton width={44} height={18} radius={999} />
                 </div>
               ))}
             </div>
           ))}
         </div>
       ) : scheduledCount === 0 ? (
-        <div className={`${cardBase} p-6 text-center text-xs text-slate-mist`}>
-          Belum ada jadwal kerja hari ini — isi jadwal pegawai di menu <b className="text-pure-white">Jadwal Kerja</b> untuk mulai dipantau.
+        <div
+          className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+          style={{ backgroundImage: "radial-gradient(#cbd5e1 1px, transparent 1px)", backgroundSize: "16px 16px" }}
+        >
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="w-11 h-11 rounded-xl bg-white border border-slate-200/80 shadow-xs flex items-center justify-center text-blue-600 shrink-0">
+              <Calendar size={20} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-slate-900">Belum ada jadwal shift hari ini</p>
+              <p className="text-xs text-slate-500 mt-0.5">Buat jadwal kerja pegawai agar kehadiran dan keterlambatan terpantau otomatis.</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => navigate("/admin/schedules")}
+              className="px-4 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-xs transition whitespace-nowrap"
+            >
+              + Buat Jadwal Kerja
+            </button>
+          </div>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -703,7 +740,7 @@ export default function AttendanceHistoryPage() {
               <select
                 value={statusFilter}
                 onChange={e => setStatus(e.target.value)}
-                className={`pl-9 pr-4 py-2 ${inputBase} appearance-none w-full sm:w-[140px]`}
+                className={`pl-9 pr-4 py-2 ${inputBase} appearance-none w-full sm:w-auto sm:min-w-[160px]`}
               >
                 {STATUS_OPTIONS.map(o => (
                   <option key={o.value} value={o.value} className="bg-obsidian">{o.label}</option>
