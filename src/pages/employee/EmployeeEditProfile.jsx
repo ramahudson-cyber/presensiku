@@ -7,6 +7,7 @@ import { toUserMessage } from "../../lib/userMessage";
 import EmployeeAppBar from "../../components/EmployeeAppBar";
 import { updateMyProfile } from "../../services/employeeService";
 import { compressImage } from "../../lib/imageCompress";
+import AvatarCropEditor from "../../components/AvatarCropEditor";
 
 // Light-mode tokens — per DESIGN.md
 const T = {
@@ -42,6 +43,25 @@ export default function EmployeeEditProfile() {
   // Detail kegagalan foto (nama/tipe/ukuran/pesan) — ditampilkan di layar
   // karena toast terlalu cepat hilang untuk dibaca/dilaporkan.
   const [avatarError, setAvatarError] = useState(null);
+  // Editor atur posisi foto: URL gambar (JPEG ≤1024px hasil normalisasi)
+  // yang sedang diatur, atau null bila editor tertutup. Info file disimpan
+  // terpisah agar diagnostik gagal decode tetap bisa menyebut file aslinya.
+  const [cropSrc, setCropSrc] = useState(null);
+  const [cropOpen, setCropOpen] = useState(false);
+  const [cropFileInfo, setCropFileInfo] = useState(null);
+
+  // Layout desktop KHUSUS admin (md+): kartu putih dua kolom + bar biru
+  // disembunyikan karena judul sudah ada di topbar. String ekstra kosong
+  // untuk pegawai & HP, jadi tampilan mereka tidak berubah sama sekali.
+  const isPegawai = user?.role === "pegawai";
+  const appBarWrap = isPegawai ? "" : "md:hidden";
+  const formWrapExtra = isPegawai ? "" : " md:max-w-3xl";
+  const cardExtra = isPegawai
+    ? ""
+    : " md:bg-white md:rounded-3xl md:border md:border-[rgba(31,41,55,0.08)] md:shadow-[0_1px_2px_rgba(0,0,0,0.05)] md:p-8 md:grid md:grid-cols-[200px_1fr] md:gap-10";
+  const avatarExtra = isPegawai ? "" : " md:mb-0";
+  const saveWrapExtra = isPegawai ? "" : " md:flex md:justify-end";
+  const saveBtnExtra = isPegawai ? "" : " md:w-auto md:px-12";
 
   // Sinkron ulang saat user tiba (misal refresh langsung di halaman edit)
   useEffect(() => {
@@ -52,6 +72,16 @@ export default function EmployeeEditProfile() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id, user?.avatar_url]);
 
+  // Satu tempat untuk kegagalan foto: kotak diagnostik + toast yang sama.
+  // (Toast biasa terlalu cepat hilang untuk dilaporkan, jadi detail teknis
+  // ini juga disimpan di state agar terlihat di layar sampai ditutup.)
+  const reportAvatarFailure = (info, err) => {
+    setAvatarFile(null);
+    setAvatarError({ ...info, pesan: err?.message || String(err) });
+    toast.error(
+      err?.message || "Foto tidak dapat dibaca. Coba pilih foto JPG/PNG lain."
+    );
+  };
   // Pakai helper kompresi bersama (src/lib/imageCompress.js), bukan rantai
   // FileReader → Image → toBlob sendiri. Versi lama tidak punya img.onerror:
   // bila gambar gagal di-decode (mis. HEIC iPhone di Chrome) rantainya berhenti
@@ -73,8 +103,43 @@ export default function EmployeeEditProfile() {
     setPreparing(true);
     setAvatarError(null);
     try {
+      // Normalisasi dulu (HEIC → JPEG, sisi terpanjang 1024px) agar editor
+      // selalu mendapat gambar yang bisa di-decode browser; posisi & zoom
+      // diatur pengguna di editor, hasil crop diolah di handleCropApply.
       // maxBytes selaras dengan batas bucket avatars (2 MB).
-      const compressed = await compressImage(file, {
+      const normalized = await compressImage(file, {
+        maxSize: 1024,
+        quality: 0.85,
+        maxBytes: 2 * 1024 * 1024,
+      });
+      setCropFileInfo({
+        nama: file.name,
+        tipe: file.type || "(kosong)",
+        ukuran: Math.round(file.size / 1024) + " KB",
+      });
+      setCropSrc(URL.createObjectURL(normalized));
+      setCropOpen(true);
+    } catch (err) {
+      reportAvatarFailure({
+        nama: file.name,
+        tipe: file.type || "(kosong)",
+        ukuran: Math.round(file.size / 1024) + " KB",
+      }, err);
+    } finally {
+      setPreparing(false);
+    }
+  };
+
+  // Hasil crop editor (JPEG 512×512) → kompres ke 256px seperti sebelumnya,
+  // lalu masuk alur simpan yang lama (upload saat Simpan Perubahan ditekan).
+  const handleCropApply = async (croppedFile) => {
+    setCropOpen(false);
+    if (cropSrc) URL.revokeObjectURL(cropSrc);
+    setCropSrc(null);
+    setPreparing(true);
+    setAvatarError(null);
+    try {
+      const compressed = await compressImage(croppedFile, {
         maxSize: 256,
         quality: 0.82,
         maxBytes: 2 * 1024 * 1024,
@@ -82,22 +147,32 @@ export default function EmployeeEditProfile() {
       setAvatarFile(compressed);
       setPreview(URL.createObjectURL(compressed));
     } catch (err) {
-      setAvatarFile(null);
-      // Diagnostik: tampilkan detail file & error apa adanya. Toast biasa
-      // terlalu cepat hilang untuk dilaporkan, jadi detail teknis ini juga
-      // disimpan di state agar terlihat di layar sampai pengguna menutupnya.
-      setAvatarError({
-        nama: file.name,
-        tipe: file.type || "(kosong)",
-        ukuran: Math.round(file.size / 1024) + " KB",
-        pesan: err?.message || String(err),
-      });
-      toast.error(
-        err?.message || "Foto tidak dapat dibaca. Coba pilih foto JPG/PNG lain."
-      );
+      reportAvatarFailure({
+        nama: croppedFile.name,
+        tipe: croppedFile.type || "(kosong)",
+        ukuran: Math.round(croppedFile.size / 1024) + " KB",
+      }, err);
     } finally {
       setPreparing(false);
     }
+  };
+
+  const handleCropClose = () => {
+    setCropOpen(false);
+    if (cropSrc) URL.revokeObjectURL(cropSrc);
+    setCropSrc(null);
+  };
+
+  // Gambar gagal di-decode di editor (mis. file rusak): tutup editor,
+  // tampilkan diagnostik seperti kegagalan kompresi sebelumnya.
+  const handleCropImageError = () => {
+    setCropOpen(false);
+    if (cropSrc) URL.revokeObjectURL(cropSrc);
+    setCropSrc(null);
+    reportAvatarFailure(
+      cropFileInfo || { nama: "(foto pilihan)", tipe: "(tidak dapat dibaca)", ukuran: "-" },
+      new Error("Gambar tidak dapat dibuka di perangkat ini. Coba pilih foto JPG/PNG lain.")
+    );
   };
 
   const uploadAvatar = async (file) => {
@@ -212,13 +287,17 @@ export default function EmployeeEditProfile() {
 
   return (
     <div className="min-h-screen w-full font-sans absolute top-0 left-0 right-0 pb-24" style={{ background: T.bg, color: T.text }}>
-      {/* ── HEADER — app bar biru ── */}
-      <EmployeeAppBar title="Edit Profil" />
+      {/* ── HEADER — app bar biru ──
+          Desktop admin: disembunyikan, judul "Edit Profil" sudah ada di topbar. */}
+      <div className={appBarWrap}>
+        <EmployeeAppBar title="Edit Profil" />
+      </div>
 
       {/* Form */}
-      <div className="max-w-md mx-auto px-4 mt-6">
+      <div className={"max-w-md mx-auto px-4 mt-6" + formWrapExtra}>
+        <div className={cardExtra}>
         {/* Avatar */}
-        <div className="text-center mb-8">
+        <div className={"text-center mb-8" + avatarExtra}>
           <div
             className="relative w-24 h-24 mx-auto rounded-full p-[3px]"
             style={{ background: "linear-gradient(135deg, #2F8BF8, #1F74E0)" }}
@@ -249,6 +328,13 @@ export default function EmployeeEditProfile() {
               accept="image/*"
               onChange={handleAvatarChange}
               className="hidden"
+            />
+            <AvatarCropEditor
+              open={cropOpen}
+              imageUrl={cropSrc}
+              onApply={handleCropApply}
+              onClose={handleCropClose}
+              onImageError={handleCropImageError}
             />
             <p className="text-[9px] mt-1.5" style={{ color: T.sub }}>
               Upload foto dari galeri atau kamera
@@ -344,11 +430,11 @@ export default function EmployeeEditProfile() {
           </div>
 
           {/* Save Button */}
-          <div className="pt-4">
+          <div className={"pt-4" + saveWrapExtra}>
             <button
               type="submit"
               disabled={saving || preparing}
-              className="w-full py-3.5 rounded-2xl text-sm font-semibold text-pure-white transition-all duration-200 active:scale-[0.98]"
+              className={"w-full py-3.5 rounded-2xl text-sm font-semibold text-pure-white transition-all duration-200 active:scale-[0.98]" + saveBtnExtra}
               style={{
                 background: "linear-gradient(135deg, #2F8BF8, #1F74E0)",
                 color: "#ffffff",
@@ -367,6 +453,7 @@ export default function EmployeeEditProfile() {
             </button>
           </div>
         </form>
+        </div>
       </div>
     </div>
   );
