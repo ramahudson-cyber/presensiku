@@ -1,6 +1,29 @@
 import { Component } from "react";
 import { reportError } from "../lib/errorReporting";
 
+// Chunk lama yang sudah dihapus server (habis deploy) membuat dynamic import
+// gagal — ini bukan bug aplikasi, tapi tab basi. Reload otomatis sekali
+// (dengan cache-bust) supaya user langsung dapat bundle baru, bukan
+// halaman error buntu.
+const CHUNK_LOAD_RE = /Failed to fetch dynamically imported module|Loading chunk|ChunkLoadError|Importing a module script failed/i;
+const RELOAD_FLAG = "chunk-reload-attempted";
+
+function isChunkLoadError(error) {
+  return CHUNK_LOAD_RE.test(error?.message || "");
+}
+
+async function reloadForNewBundle() {
+  try {
+    if ("serviceWorker" in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map((r) => r.update().catch(() => {})));
+    }
+  } catch { /* SW opsional — tetap lanjut reload */ }
+  const url = new URL(window.location.href);
+  url.searchParams.set("_v", String(Date.now()));
+  window.location.replace(url.toString());
+}
+
 export default class ErrorBoundary extends Component {
   constructor(props) {
     super(props);
@@ -14,6 +37,17 @@ export default class ErrorBoundary extends Component {
   componentDidCatch(error, info) {
     console.error("ErrorBoundary caught:", error, info);
     reportError(error, { componentStack: info?.componentStack });
+    if (isChunkLoadError(error)) {
+      try {
+        const last = Number(sessionStorage.getItem(RELOAD_FLAG) || 0);
+        // Jangan reload berulang bila reload sebelumnya tidak menyelesaikan
+        // masalah (mis. bundle baru pun rusak) — tampilkan halaman error.
+        if (Date.now() - last > 30000) {
+          sessionStorage.setItem(RELOAD_FLAG, String(Date.now()));
+          reloadForNewBundle();
+        }
+      } catch { /* sessionStorage tidak tersedia — biarkan halaman error tampil */ }
+    }
   }
 
   handleReset = () => {
