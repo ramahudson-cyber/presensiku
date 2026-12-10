@@ -53,7 +53,7 @@ export function PremiumStatCard({ title, sub, value, users, trendValue, trendDir
   }
 
   if (loading) {
-    return <div className="min-h-[178px] rounded-none border border-[rgba(31,41,55,0.08)] bg-white p-5 shadow-[0_4px_16px_rgba(15,23,42,0.06)]">
+    return <div className="min-h-[178px] rounded-xl border border-[rgba(31,41,55,0.08)] bg-white p-5 shadow-[0_4px_16px_rgba(15,23,42,0.06)]">
       <Skeleton width={120} height={12} />
       <Skeleton width={64} height={12} style={{ marginTop: 8 }} />
       <Skeleton width={64} height={44} style={{ marginTop: 20 }} />
@@ -74,7 +74,7 @@ export function PremiumStatCard({ title, sub, value, users, trendValue, trendDir
       aria-label={clickable ? `Lihat daftar ${title.toLowerCase()}` : undefined}
       onClick={clickable ? onClick : undefined}
       onKeyDown={handleKeyDown}
-      className={`relative min-h-[178px] rounded-none border border-[rgba(31,41,55,0.08)] bg-white p-5 shadow-[0_4px_16px_rgba(15,23,42,0.06)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#2F8BF8]/30 hover:shadow-[0_10px_24px_rgba(15,23,42,0.10)] font-['Inter',ui-sans-serif,system-ui] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F8BF8] focus-visible:ring-offset-2 ${clickable ? "cursor-pointer" : ""}`}
+      className={`relative min-h-[178px] rounded-xl border border-[rgba(31,41,55,0.08)] bg-white p-5 shadow-[0_4px_16px_rgba(15,23,42,0.06)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#2F8BF8]/30 hover:shadow-[0_10px_24px_rgba(15,23,42,0.10)] font-['Inter',ui-sans-serif,system-ui] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F8BF8] focus-visible:ring-offset-2 ${clickable ? "cursor-pointer" : ""}`}
     >
       <div className="flex items-center gap-2">
         <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: meta.dot }} aria-hidden="true" />
