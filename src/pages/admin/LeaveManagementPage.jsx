@@ -444,7 +444,7 @@ export default function LeaveManagementPage() {
           </div>
           <button
             type="button" onClick={handleExport} disabled={exporting}
-            className="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium px-3.5 py-2 rounded-lg shadow-2xs transition inline-flex items-center gap-2 whitespace-nowrap disabled:opacity-60"
+            className="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium px-3.5 py-2 rounded-lg shadow-2xs transition inline-flex items-center gap-2 whitespace-nowrap cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
           >
             <IconDownload size={14} /> {exporting ? "Mengekspor..." : "Export Rekap"}
           </button>
@@ -469,7 +469,7 @@ export default function LeaveManagementPage() {
               {activeTab === "all" && (
                 <button
                   type="button" onClick={goPending} aria-label="Kembali ke permohonan menunggu"
-                  className="w-7 h-7 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 flex items-center justify-center shrink-0"
+                  className="w-7 h-7 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 flex items-center justify-center shrink-0 cursor-pointer"
                 >
                   <IconArrowLeft size={14} />
                 </button>
@@ -486,7 +486,7 @@ export default function LeaveManagementPage() {
                   key={t.value} type="button"
                   onClick={() => { setTypeFilter(t.value); setPage(1); }}
                   aria-pressed={typeFilter === t.value}
-                  className={`px-3 py-1.5 rounded-md transition whitespace-nowrap ${typeFilter === t.value ? "bg-white shadow-2xs text-slate-900 font-medium" : "text-slate-500 hover:text-slate-700"}`}
+                  className={`px-3 py-1.5 rounded-md transition whitespace-nowrap cursor-pointer ${typeFilter === t.value ? "bg-white shadow-2xs text-slate-900 font-medium" : "text-slate-500 hover:text-slate-700"}`}
                 >
                   {t.label} ({tabCounts[t.value]})
                 </button>
@@ -526,7 +526,7 @@ export default function LeaveManagementPage() {
               <button
                 type="button"
                 onClick={activeTab === "pending" ? goHistory : goPending}
-                className="mt-4 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium px-3.5 py-2 rounded-lg"
+                className="mt-4 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium px-3.5 py-2 rounded-lg cursor-pointer"
               >
                 {activeTab === "pending" ? "Lihat Riwayat Keputusan" : "Kembali ke Menunggu"}
               </button>
@@ -557,14 +557,14 @@ export default function LeaveManagementPage() {
                 <button
                   type="button" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}
                   aria-label="Halaman sebelumnya"
-                  className="min-w-11 min-h-11 px-4 py-2.5 rounded-full border border-slate-200 bg-white text-slate-700 text-xs font-semibold disabled:opacity-40"
+                  className="min-w-11 min-h-11 px-4 py-2.5 rounded-full border border-slate-200 bg-white text-slate-700 text-xs font-semibold cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Sebelumnya
                 </button>
                 <button
                   type="button" onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages}
                   aria-label="Halaman berikutnya"
-                  className="min-w-11 min-h-11 px-4 py-2.5 rounded-full border border-slate-200 bg-white text-slate-700 text-xs font-semibold disabled:opacity-40"
+                  className="min-w-11 min-h-11 px-4 py-2.5 rounded-full border border-slate-200 bg-white text-slate-700 text-xs font-semibold cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Berikutnya
                 </button>
