@@ -463,7 +463,7 @@ export default function EmployeeSchedule() {
 
 
   return (
-    <div className="min-h-screen w-full font-sans absolute top-0 left-0 right-0 pb-24 overflow-hidden"
+    <div className="min-h-screen w-full font-sans absolute top-0 left-0 right-0 pb-6 overflow-hidden"
       style={{ background: "linear-gradient(168deg, #1B54DE 0%, #2F8BF8 58%, #1F74E0 100%)", color: "#fff" }}>
       <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
 
