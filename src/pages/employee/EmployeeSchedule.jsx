@@ -343,6 +343,53 @@ export default function EmployeeSchedule() {
     if (suppressClick.current) { e.stopPropagation(); e.preventDefault(); suppressClick.current = false; }
   };
 
+  // ── Kunci arah geser kalender: geser mendatar tidak boleh memicu scroll ──
+  // touch-action pan-y membiarkan browser scroll vertikal. Saat jari menyapu
+  // diagonal, browser mengira itu scroll, mengambil alih gesture
+  // (pointercancel) dan halaman ikut naik-turun, padahal bulan tidak pindah.
+  // Kunci arah di sini: begitu gerakan mendatar jelas dominan, tahan scroll
+  // natif supaya yang bergerak kartunya, bukan halaman. Geser tegak tetap
+  // scroll halaman seperti biasa. Listener natif non-passive karena
+  // preventDefault tidak berfungsi di onTouchMove React (passive).
+  // data-no-ptr pada wrapper membuat pull-to-refresh tidak ikut campur.
+  useEffect(() => {
+    const wrap = calWrapRef.current;
+    if (!wrap) return undefined;
+    let startX = null;
+    let startY = null;
+    let locked = null; // null | "x" | "y"
+    const onTouchStart = (e) => {
+      if (e.touches.length !== 1) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      locked = null;
+    };
+    const onTouchMove = (e) => {
+      if (startX === null || startY === null || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - startX;
+      const dy = e.touches[0].clientY - startY;
+      if (locked === null) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; // belum jelas
+        // Bias ke mendatar: kartu ini memang untuk digeser kiri-kanan, jadi
+        // sapuan diagonal sampai ~53° dari horizontal tetap dianggap geser
+        // bulan, bukan scroll. Baru di atas itu dianggap scroll vertikal.
+        locked = Math.abs(dx) >= Math.abs(dy) * 0.75 ? "x" : "y";
+      }
+      if (locked === "x" && e.cancelable) e.preventDefault();
+    };
+    const reset = () => { startX = null; startY = null; locked = null; };
+    wrap.addEventListener("touchstart", onTouchStart, { passive: true });
+    wrap.addEventListener("touchmove", onTouchMove, { passive: false });
+    wrap.addEventListener("touchend", reset, { passive: true });
+    wrap.addEventListener("touchcancel", reset, { passive: true });
+    return () => {
+      wrap.removeEventListener("touchstart", onTouchStart);
+      wrap.removeEventListener("touchmove", onTouchMove);
+      wrap.removeEventListener("touchend", reset);
+      wrap.removeEventListener("touchcancel", reset);
+    };
+  }, []);
+
   // ── Bottom sheet detail tanggal ──
   const now = new Date();
   const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
@@ -434,6 +481,7 @@ export default function EmployeeSchedule() {
 
       {/* ── KALENDER TUMPUK ── */}
       <div ref={calWrapRef}
+        data-no-ptr
         onPointerDown={onWrapPointerDown}
         onPointerMove={onWrapPointerMove}
         onPointerUp={onWrapPointerUp}
