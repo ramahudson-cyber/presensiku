@@ -1786,7 +1786,7 @@ export default function AttendancePage() {
             onChange={(e) => setFieldReason(e.target.value)}
             maxLength={500}
             rows={3}
-            placeholder="Contoh: Kunjungan posyandu di Desa Senggigi"
+            placeholder="Contoh: Kunjungan klien di Jakarta"
             className="w-full rounded-2xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 resize-none"
           />
           <p className="text-[11px] text-slate-400 mt-1 text-right">{fieldReason.trim().length}/500</p>
