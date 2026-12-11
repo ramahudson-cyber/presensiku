@@ -61,6 +61,21 @@ export default defineConfig({
           /^\/registerSW\.js$/,
         ],
         runtimeCaching: [
+          // Model wajah face-api.js (~7 MB): CacheFirst — diunduh sekali lalu
+          // dipakai dari cache. Tanpa ini, PWA mengunduh ulang model setiap
+          // kali sheet verifikasi dibuka (terasa lama di iPhone lama + LTE),
+          // karena file model bukan script/style/document sehingga tidak
+          // tercakup aturan di bawah. Model terikat face-api.js 0.22.2;
+          // bila model diganti, naikkan versi cacheName ini.
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith("/models/"),
+            handler: "CacheFirst",
+            options: {
+              cacheName: "face-models-cache-v1",
+              cacheableResponse: { statuses: [200] },
+              expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 30, purgeOnQuotaError: true },
+            },
+          },
           // JS/CSS: NetworkFirst, tapi JANGAN pernah cache respons HTML (bisa terjadi
           // saat SPA-fallback menelan 404 aset lama) — MIME text/html bikin module gagal
           // dieksekusi = white screen permanen.

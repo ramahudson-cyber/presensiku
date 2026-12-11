@@ -49,37 +49,15 @@ export default function FaceCameraView({ onReady, hint, busy = false, videoRef: 
     };
 
     (async () => {
+      // Kamera dulu: tampilkan preview secepat mungkin. Model wajah (~7 MB)
+      // di iPhone lama + LTE bisa makan puluhan detik; kalau kamera menunggu
+      // model, pengguna hanya melihat spinner "Menyiapkan kamera...".
+      let stream;
       try {
-        // Model dulu: kalau model gagal, tidak perlu menyalakan kamera.
-        await loadFaceModels();
-        if (cancelled) return;
-
-        const stream = await navigator.mediaDevices.getUserMedia({
+        stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 640 } },
           audio: false,
         });
-        if (cancelled) {
-          stream.getTracks().forEach((t) => t.stop());
-          return;
-        }
-        streamRef.current = stream;
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-          await videoRef.current.play().catch(() => {});
-        }
-        if (cancelled) return;
-        setState("none");
-        onReady?.(true);
-
-        // Indikator live: hanya menghitung wajah, tidak menghitung descriptor.
-        timerRef.current = setInterval(async () => {
-          if (!videoRef.current || cancelled) return;
-          try {
-            const n = await countFaces(videoRef.current);
-            if (cancelled) return;
-            setState(n === 0 ? "none" : n === 1 ? "ready" : "multiple");
-          } catch { /* frame sesekali gagal dihitung — abaikan */ }
-        }, 400);
       } catch (err) {
         if (cancelled) return;
         const msg = String(err?.name);
@@ -92,7 +70,44 @@ export default function FaceCameraView({ onReady, hint, busy = false, videoRef: 
         );
         setState("error");
         onReady?.(false);
+        return;
       }
+      if (cancelled) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play().catch(() => {});
+      }
+      if (cancelled) return;
+      setState("none");
+      onReady?.(true);
+
+      // Model dimuat di latar belakang setelah kamera tampil. Indikator
+      // wajah (countFaces) baru jalan setelah model siap; verifikasi
+      // (checkPassiveLiveness/captureDescriptor) menunggu model bila perlu.
+      try {
+        await loadFaceModels();
+      } catch {
+        if (cancelled) return;
+        setErrMsg("Model wajah gagal dimuat. Periksa koneksi lalu coba lagi.");
+        setState("error");
+        onReady?.(false);
+        return;
+      }
+      if (cancelled) return;
+
+      // Indikator live: hanya menghitung wajah, tidak menghitung descriptor.
+      timerRef.current = setInterval(async () => {
+        if (!videoRef.current || cancelled) return;
+        try {
+          const n = await countFaces(videoRef.current);
+          if (cancelled) return;
+          setState(n === 0 ? "none" : n === 1 ? "ready" : "multiple");
+        } catch { /* frame sesekali gagal dihitung — abaikan */ }
+      }, 400);
     })();
 
     return () => {

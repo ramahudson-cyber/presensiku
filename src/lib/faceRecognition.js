@@ -65,6 +65,7 @@ const DETECTOR_OPTS = (api) => new api.TinyFaceDetectorOptions({ inputSize: 320,
  */
 export async function captureDescriptor(videoEl) {
   if (!videoEl || videoEl.readyState < 2) return { ok: false, reason: "none" };
+  await loadFaceModels();
   const api = await getFaceApi();
 
   const results = await api
@@ -84,6 +85,7 @@ export async function captureDescriptor(videoEl) {
  */
 export async function countFaces(videoEl) {
   if (!videoEl || videoEl.readyState < 2) return 0;
+  await loadFaceModels();
   const api = await getFaceApi();
   const res = await api.detectAllFaces(videoEl, DETECTOR_OPTS(api));
   return res.length;
@@ -194,6 +196,7 @@ export function analyzeLivenessSamples(samples) {
  */
 export async function checkPassiveLiveness(videoEl, { durationMs = LIVENESS_DURATION_MS } = {}) {
   if (!videoEl || videoEl.readyState < 2) return { ok: false, reason: "none", moveNorm: 0 };
+  await loadFaceModels();
   const api = await getFaceApi();
   const started = Date.now();
   const samples = [];
