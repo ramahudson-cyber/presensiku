@@ -1104,9 +1104,11 @@ export default function AttendancePage() {
 
 	        if (!otRows?.length) {
 	          setError("Tidak ada jadwal kerja hari ini");
-	          // Absen luar: jangan tampilkan popup layar penuh — sheet sudah
-	          // menampilkan error ini di dalam (merah). Popup hanya menutupi halaman.
-	          if (!isField) setShowScheduleAlert(true);
+	          // Absen luar: tutup sheet supaya popup jadwal tampil di depan
+	          // dan tidak tertutup sheet pengisian alasan (sheet z-9999,
+	          // popup z-50). Popup HARUS tampil — itu penjelasannya.
+	          if (isField) setFieldSheetOpen(false);
+	          setShowScheduleAlert(true);
 	          setSaving(false);
 	          return;
 	        }
