@@ -1465,33 +1465,38 @@ export default function AttendancePage() {
 
       {/* Overlay Content */}
       <div className="absolute inset-0 z-10 flex flex-col pt-8 sm:pt-12 px-4 pb-4 pointer-events-none">
-        {/* Top: Server Time + Location Card */}
-        {/* Back + Presensi Title */}
-        <div className="pointer-events-auto flex items-center gap-3 mb-3">
-          <button onClick={() => navigate(-1)} aria-label="Kembali" className="active:scale-90 transition-transform min-w-11 min-h-11 flex items-center justify-center">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="text-black"><path d="M15 19l-7-7 7-7" /></svg>
-          </button>
-          <h1 className="text-xl font-bold text-black">Presensi</h1>
-        </div>
-        <div className="pointer-events-auto space-y-2">
-          {/* Location Card — ungu + jam server */}
-          <div className="hero-card-bg rounded-[18px] p-3.5 border border-white/20 shadow-[0_2px_4px_rgba(138,0,204,0.08)] text-white"
-            style={{ background: "linear-gradient(135deg, #2F8BF8 0%, #1F74E0 100%)" }}>
+        {/* Header biru — seperti header home, sudut bawah 100px, busur Varian D */}
+        <div className="pointer-events-auto -mx-4 -mt-8 sm:-mt-12">
+          <div className="hero-card-bg text-white relative overflow-hidden px-4 pt-8 sm:pt-12 pb-7"
+            style={{ background: "#2F8BF8", borderRadius: "0 0 100px 100px" }}>
+            {/* Busur Varian D — dua busur lingkaran tipis di sudut kanan atas */}
+            <svg className="absolute inset-0 pointer-events-none" viewBox="0 0 390 260" preserveAspectRatio="none" aria-hidden="true">
+              <circle cx="368" cy="2" r="140" fill="none" stroke="#FFFFFF" strokeOpacity="0.28" strokeWidth="1.6" />
+              <circle cx="368" cy="2" r="102" fill="none" stroke="#FFFFFF" strokeOpacity="0.16" strokeWidth="1.4" />
+            </svg>
+            <div className="relative">
+              {/* Back + Presensi Title (putih, di dalam kartu biru) */}
+              <div className="flex items-center gap-3 mb-3">
+                <button onClick={() => navigate(-1)} aria-label="Kembali" className="active:scale-90 transition-transform min-w-11 min-h-11 flex items-center justify-center">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="text-white"><path d="M15 19l-7-7 7-7" /></svg>
+                </button>
+                <h1 className="text-xl font-bold text-white">Presensi</h1>
+              </div>
             {/* Row 1: Location + Status Pill */}
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
                 <div className="w-8 h-8 rounded-[10px] bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round">
                     <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/>
                     <circle cx="12" cy="10" r="3"/>
                   </svg>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <p className="text-[13px] font-extrabold text-white tracking-tight leading-tight">{matchedLocation?.name || puskesmasLocation.name || "Lokasi Presensi"}</p>
                   <p className="text-[11px] font-semibold text-white/70 uppercase tracking-[0.5px]">Lokasi Presensi</p>
                 </div>
               </div>
-              <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full ${
+              <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full shrink-0 whitespace-nowrap ${
                 locationStatus === "valid"
                   ? "bg-white border border-white"
                   : locationStatus === "invalid"
@@ -1537,7 +1542,10 @@ export default function AttendancePage() {
                 </div>
               </div>
             </div>
+            </div>
           </div>
+        </div>
+        <div className="pointer-events-auto space-y-2">
 
           {/* Status IZIN/SAKIT — pengganti fingerprint saat cuti khusus */}
           {todayAttendance && (todayAttendance.attendance_status === "izin" || todayAttendance.attendance_status === "sakit") && (
