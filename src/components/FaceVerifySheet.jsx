@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Loader2, CheckCircle2, XCircle } from "lucide-react";
 import BottomSheet from "./BottomSheet";
 import FaceCameraView from "./FaceCameraView";
-import { captureDescriptor, evaluateMatch, waitForBlink } from "../lib/faceRecognition";
+import { captureDescriptor, evaluateMatch, checkPassiveLiveness } from "../lib/faceRecognition";
 
 // Light-mode only — per DESIGN.md
 const T = {
@@ -43,19 +43,20 @@ export default function FaceVerifySheet({ open, onClose, storedDesc, mode = "che
     cancelledRef.current = false;
     setPhase("checking");
     try {
-      // Liveness dulu: minta berkedip supaya foto diam tidak bisa lolos.
-      // Wajah baru diambil setelah kedipan terdeteksi.
-      const blink = await waitForBlink(videoRef.current);
+      // Liveness pasif: cukup tatap kamera ±1,5 detik. Wajah asli selalu
+      // bergerak sedikit (napas/goyangan); foto diam tidak bergerak.
+      // Wajah baru diambil setelah liveness lolos.
+      const live = await checkPassiveLiveness(videoRef.current);
       if (cancelledRef.current) return; // sheet ditutup saat menunggu
-      if (!blink.ok) {
+      if (!live.ok) {
         setResult({
           match: false,
           distance: null,
           reason:
-            blink.reason === "none"
+            live.reason === "none"
               ? "Wajah tidak terdeteksi. Dekatkan wajah ke kamera."
-              : blink.reason === "timeout"
-                ? "Kedipan tidak terdeteksi. Kedipkan mata Anda lalu coba lagi — foto diam tidak diterima."
+              : live.reason === "static"
+                ? "Wajah terdeteksi tapi tidak ada gerakan. Pastikan Anda yang di depan kamera, bukan foto — lalu coba lagi."
                 : "Pemeriksaan gagal. Coba lagi.",
         });
         setPhase("fail");
@@ -135,7 +136,7 @@ export default function FaceVerifySheet({ open, onClose, storedDesc, mode = "che
               busy={active}
               hint={
                 active
-                  ? "Kedipkan mata Anda sekali di depan kamera"
+                  ? "Tatap kamera dan tahan sebentar"
                   : phase === "fail"
                     ? undefined
                     : "Posisikan wajah di dalam lingkaran lalu tekan tombol"
@@ -157,7 +158,7 @@ export default function FaceVerifySheet({ open, onClose, storedDesc, mode = "che
               style={{ background: T.blue }}
             >
               {active ? <Loader2 size={16} className="animate-spin" /> : null}
-              {active ? "Menunggu kedipan mata..." : phase === "fail" ? "Coba lagi" : "Verifikasi wajah"}
+              {active ? "Memeriksa wajah..." : phase === "fail" ? "Coba lagi" : "Verifikasi wajah"}
             </button>
 
             <button

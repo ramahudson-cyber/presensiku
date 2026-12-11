@@ -102,64 +102,121 @@ export function faceDistance(a, b) {
   return Math.sqrt(sum);
 }
 
-// ── Liveness: deteksi kedipan ──
-// Foto diam (termasuk foto di layar HP lain) tidak bisa berkedip. Syarat
-// kedipan memaksa subjek nyata di depan kamera.
-const EAR_CLOSED = 0.19;  // di bawah ini mata dianggap tertutup
-const EAR_OPEN = 0.24;    // di atas ini mata dianggap terbuka
-const BLINK_TIMEOUT_MS = 12000;
+// ── Liveness pasif: gerakan alami wajah ──
+// Foto diam (dicetak atau di layar HP lain) tidak bergerak. Wajah asli,
+// sekalipun ditahan diam, selalu bergeser sedikit karena napas dan goyangan
+// tubuh. Jadi: amati landmark wajah selama ±1,5 detik; kalau titik tengah
+// wajah bergerak melebihi ambang, anggap orang nyata.
+// Alasan mengganti deteksi kedipan (2026-12-11): kedipan butuh sampling
+// ~10 frame/detik, tapi face-api.js di HP murah hanya ~2–3 frame/detik,
+// sehingga kedipan (100–300 ms) sering lolos di antara dua frame dan
+// pengguna menunggu sampai timeout 12 detik lalu terlambat absen.
+// shortcut: foto yang sengaja digoyang-goyangkan di depan kamera bisa lolos
+// (gerak kaku); upgrade ke model liveness ML bila perlu perlindungan lebih.
+// Yang dicegah di sini adalah foto diam — serangan paling umum untuk titip
+// absen. Pencocokan descriptor + GPS + HP terdaftar tetap menjadi lapisan identitas.
+const LIVENESS_DURATION_MS = 1500;  // lama pengamatan
+const LIVENESS_SAMPLE_GAP_MS = 100; // jeda antar sampel (deteksi sendiri sudah makan waktu)
+const LIVENESS_MIN_SAMPLES = 3;     // sampel valid minimal agar dinilai
+const MOVE_THRESHOLD = 0.02;        // perpindahan titik tengah / jarak antar mata
 
-/** Eye Aspect Ratio dari 6 titik mata face-landmark-68.
- *  titik: [kiri, atas1, atas2, kanan, bawah2, bawah1] — jarak vertikal
- *  dibagi jarak horizontal; turun drastis saat mata menutup. */
-function eyeAspectRatio(pts) {
-  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-  const vertical = dist(pts[1], pts[5]) + dist(pts[2], pts[4]);
-  const horizontal = dist(pts[0], pts[3]) * 2;
-  return horizontal === 0 ? 1 : vertical / horizontal;
+/** Satu sampel: titik tengah 68 landmark + jarak antar mata (skala). */
+function sampleFace(landmarks) {
+  const pos = landmarks.positions;
+  if (!pos || pos.length === 0) return null;
+  let cx = 0;
+  let cy = 0;
+  for (const p of pos) {
+    cx += p.x;
+    cy += p.y;
+  }
+  cx /= pos.length;
+  cy /= pos.length;
+  const eyeDist = eyeDistance(landmarks);
+  if (!Number.isFinite(eyeDist) || eyeDist <= 0) return null;
+  return { cx, cy, eyeDist };
+}
+
+/** Jarak antara titik tengah mata kiri dan kanan. */
+function eyeDistance(landmarks) {
+  const center = (pts) => {
+    let x = 0;
+    let y = 0;
+    for (const p of pts) {
+      x += p.x;
+      y += p.y;
+    }
+    return { x: x / pts.length, y: y / pts.length };
+  };
+  const l = center(landmarks.getLeftEye());
+  const r = center(landmarks.getRightEye());
+  return Math.hypot(l.x - r.x, l.y - r.y);
 }
 
 /**
- * Tunggu subjek berkedip di depan kamera.
+ * Nilai sampel liveness (fungsi murni, bisa diuji tanpa kamera).
+ * moveNorm = rentang gerak titik tengah dibagi jarak antar mata.
  *
- * @returns {Promise<{ok: true} | {ok: false, reason: string}>}
- *   reason: "timeout" (tidak berkedip) | "none" (wajah hilang) | "error"
+ * @returns {{ok: boolean, reason: string|null, moveNorm: number}}
+ *   reason: "none" (wajah kurang terdeteksi) | "static" (wajah diam) | null
  */
-export async function waitForBlink(videoEl, { timeoutMs = BLINK_TIMEOUT_MS } = {}) {
-  if (!videoEl || videoEl.readyState < 2) return { ok: false, reason: "none" };
+export function analyzeLivenessSamples(samples) {
+  const valid = (samples || []).filter(
+    (s) =>
+      s &&
+      Number.isFinite(s.cx) &&
+      Number.isFinite(s.cy) &&
+      Number.isFinite(s.eyeDist) &&
+      s.eyeDist > 0
+  );
+  if (valid.length < LIVENESS_MIN_SAMPLES) return { ok: false, reason: "none", moveNorm: 0 };
+  const scale = valid[0].eyeDist;
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const s of valid) {
+    if (s.cx < minX) minX = s.cx;
+    if (s.cx > maxX) maxX = s.cx;
+    if (s.cy < minY) minY = s.cy;
+    if (s.cy > maxY) maxY = s.cy;
+  }
+  const moveNorm = Math.max(maxX - minX, maxY - minY) / scale;
+  if (moveNorm > MOVE_THRESHOLD) return { ok: true, reason: null, moveNorm };
+  return { ok: false, reason: "static", moveNorm };
+}
+
+/**
+ * Amati wajah sebentar lalu nilai apakah ada gerakan alami.
+ *
+ * @returns {Promise<{ok: boolean, reason: string|null, moveNorm: number}>}
+ *   reason: "none" | "static" | "error"
+ */
+export async function checkPassiveLiveness(videoEl, { durationMs = LIVENESS_DURATION_MS } = {}) {
+  if (!videoEl || videoEl.readyState < 2) return { ok: false, reason: "none", moveNorm: 0 };
   const api = await getFaceApi();
   const started = Date.now();
-  let sawOpen = false;
+  const samples = [];
 
-  while (Date.now() - started < timeoutMs) {
-    let results;
+  while (Date.now() - started < durationMs) {
+    let result;
     try {
-      results = await api
+      result = await api
         .detectSingleFace(videoEl, DETECTOR_OPTS(api))
         .withFaceLandmarks();
     } catch {
-      return { ok: false, reason: "error" };
+      return { ok: false, reason: "error", moveNorm: 0 };
     }
-
-    if (!results) {
-      await new Promise((r) => setTimeout(r, 120));
-      continue;
+    if (result) {
+      const s = sampleFace(result.landmarks);
+      if (s) samples.push(s);
     }
-
-    const pts = results.landmarks.getLeftEye();
-    const rightPts = results.landmarks.getRightEye();
-    const ear = (eyeAspectRatio(pts) + eyeAspectRatio(rightPts)) / 2;
-
-    // Urutan wajib: terbuka dulu, baru tertutup. Kalau langsung "tertutup"
-    // tanpa pernah terlihat terbuka, kemungkinan frame awal blur — bukan
-    // kedipan sungguhan.
-    if (ear > EAR_OPEN) sawOpen = true;
-    else if (sawOpen && ear < EAR_CLOSED) return { ok: true };
-
-    await new Promise((r) => setTimeout(r, 120));
+    if (Date.now() - started < durationMs) {
+      await new Promise((r) => setTimeout(r, LIVENESS_SAMPLE_GAP_MS));
+    }
   }
 
-  return { ok: false, reason: "timeout" };
+  return analyzeLivenessSamples(samples);
 }
 
 /**
