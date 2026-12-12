@@ -38,31 +38,30 @@ export default async function handler(req, res) {
     },
   });
 
-  // Email tema terang sesuai DESIGN.md (biru brand #2F8BF8, kartu putih).
-  // meta color-scheme "light" mencegah aplikasi email menginversi warna;
-  // semua warna hex solid + bgcolor attribute agar konsisten di semua client.
+  // Desain simple (disetujui Rama 2026-12-12, disamakan dengan email pegawai
+  // baru): tanpa blok hero & gradien — wordmark biru solid di atas putih,
+  // kartu radius 16px, kode OTP tetap besar di kotak biru muda.
   const html = `<!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"></head>
 <body style="margin:0; padding:0; background-color:#F4F2FB;">
     <div style="font-family: Inter, Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px 16px;">
-      <div style="background-color: #FFFFFF; border-radius: 24px; overflow: hidden; border: 1px solid #E9EDF4;">
-        <div bgcolor="#2F8BF8" style="padding: 32px 24px; text-align: center; background-color: #2F8BF8; background-image: linear-gradient(160deg, #39C0DF 0%, #32ACFB 30%, #3F93FD 62%, #4A7CFB 100%);">
-          <h1 style="color: #ffffff; font-size: 22px; margin: 0 0 4px;">e-Hadir</h1>
-          <p style="color: #dbeafe; font-size: 13px; margin: 0;">Verifikasi Perangkat</p>
+      <div style="background-color: #FFFFFF; border-radius: 16px; overflow: hidden; border: 1px solid #E9EDF4;">
+        <div style="padding: 24px 24px 0; text-align: center; background-color: #FFFFFF;">
+          <p style="color: #2F8BF8; font-size: 22px; font-weight: 800; margin: 0;">e-Hadir</p>
         </div>
         <div style="padding: 24px; background-color: #FFFFFF;">
-          <p style="color: #0F172A; font-size: 14px; margin: 0 0 6px;">Yth. <strong>${safeName || email}</strong>,</p>
-          <p style="color: #475569; font-size: 13px; margin: 0 0 20px; line-height: 1.6;">
+          <p style="color: #0F172A; font-size: 14px; margin: 0 0 8px;">Halo, <strong>${safeName || email}</strong>,</p>
+          <p style="color: #475569; font-size: 13px; margin: 0 0 16px; line-height: 1.6;">
             Masukkan kode OTP berikut untuk memverifikasi perangkat Anda:
           </p>
-          <div bgcolor="#EEF6FF" style="background-color: #EEF6FF; border: 1px solid #C9E3FC; border-radius: 16px; padding: 24px; text-align: center; margin-bottom: 20px;">
+          <div bgcolor="#EEF6FF" style="background-color: #EEF6FF; border: 1px solid #C9E3FC; border-radius: 12px; padding: 24px; text-align: center; margin-bottom: 16px;">
             <span style="font-size: 36px; font-weight: 800; color: #1F74E0; letter-spacing: 8px;">${otp}</span>
           </div>
-          <p style="color: #94A3B8; font-size: 11px; margin: 0; line-height: 1.5;">
+          <p style="color: #94A3B8; font-size: 12px; margin: 0; line-height: 1.5; text-align: center;">
             Kode OTP berlaku selama 5 menit. Jangan bagikan kode ini kepada siapa pun.
           </p>
         </div>
-        <div bgcolor="#F4F2FB" style="padding: 16px 24px; text-align: center; background-color: #F4F2FB; border-top: 1px solid #E9EDF4;">
+        <div bgcolor="#FFFFFF" style="padding: 0 24px 16px; text-align: center; background-color: #FFFFFF;">
           <p style="color: #94A3B8; font-size: 10px; margin: 0;">e-Hadir &copy; ${new Date().getFullYear()}</p>
         </div>
       </div>

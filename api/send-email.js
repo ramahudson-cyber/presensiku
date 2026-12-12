@@ -51,45 +51,41 @@ export default async function handler(req, res) {
     },
   });
 
-  // Email tema terang sesuai DESIGN.md (biru brand #2F8BF8, kartu putih).
-  // meta color-scheme "light" mencegah aplikasi email menginversi warna;
-  // semua warna hex solid + bgcolor attribute agar konsisten di semua client.
+  // Desain simple (disetujui Rama 2026-12-12): tanpa blok hero biru & gradien —
+  // wordmark biru solid di atas putih, kartu radius 16px, tombol solid #2F8BF8.
   const html = `<!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"></head>
 <body style="margin:0; padding:0; background-color:#F4F2FB;">
     <div style="font-family: Inter, Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px 16px;">
-      <div style="background-color: #FFFFFF; border-radius: 24px; overflow: hidden; border: 1px solid #E9EDF4;">
-        <div bgcolor="#2F8BF8" style="padding: 32px 24px; text-align: center; background-color: #2F8BF8; background-image: linear-gradient(160deg, #39C0DF 0%, #32ACFB 30%, #3F93FD 62%, #4A7CFB 100%);">
-          <h1 style="color: #ffffff; font-size: 22px; margin: 0 0 4px;">${ORG_LABEL}</h1>
-          <p style="color: #dbeafe; font-size: 13px; margin: 0;">Sistem Informasi Administrasi & Presensi</p>
+      <div style="background-color: #FFFFFF; border-radius: 16px; overflow: hidden; border: 1px solid #E9EDF4;">
+        <div style="padding: 24px 24px 0; text-align: center; background-color: #FFFFFF;">
+          <p style="color: #2F8BF8; font-size: 22px; font-weight: 800; margin: 0;">${ORG_LABEL}</p>
         </div>
         <div style="padding: 24px; background-color: #FFFFFF;">
-          <p style="color: #0F172A; font-size: 14px; margin: 0 0 6px;">Yth. <strong>${safeFullName}</strong>,</p>
-          <p style="color: #475569; font-size: 13px; margin: 0 0 20px; line-height: 1.6;">
-            Akun e-Hadir Anda telah dibuat. Silakan login dengan kredensial berikut:
+          <p style="color: #0F172A; font-size: 14px; margin: 0 0 8px;">Halo, <strong>${safeFullName}</strong>,</p>
+          <p style="color: #475569; font-size: 13px; margin: 0 0 16px; line-height: 1.6;">
+            Akun ${ORG_LABEL} Anda sudah dibuat. Berikut detail login Anda:
           </p>
-          <div bgcolor="#F8FAFD" style="background-color: #F8FAFD; border: 1px solid #E9EDF4; border-radius: 16px; padding: 16px; margin-bottom: 20px;">
+          <div bgcolor="#F8FAFD" style="background-color: #F8FAFD; border: 1px solid #E9EDF4; border-radius: 12px; padding: 16px; margin-bottom: 16px;">
             <table style="width: 100%; border-collapse: collapse;">
               <tr>
-                <td style="color: #94A3B8; font-size: 12px; padding: 6px 0;">Username</td>
-                <td style="color: #0F172A; font-size: 14px; padding: 6px 0; text-align: right; font-weight: 700;">${safeUsername}</td>
+                <td style="color: #94A3B8; font-size: 12px; padding: 4px 0;">Username</td>
+                <td style="color: #0F172A; font-size: 14px; padding: 4px 0; text-align: right; font-weight: 700;">${safeUsername}</td>
               </tr>
               <tr>
-                <td style="color: #94A3B8; font-size: 12px; padding: 6px 0; border-top: 1px solid #E9EDF4;">Password</td>
-                <td style="color: #1F74E0; font-size: 14px; padding: 6px 0; text-align: right; font-weight: 700; border-top: 1px solid #E9EDF4;">${safePassword || 'Puskesmas@123'}</td>
+                <td style="color: #94A3B8; font-size: 12px; padding: 4px 0; border-top: 1px solid #E9EDF4;">Password</td>
+                <td style="color: #1F74E0; font-size: 14px; padding: 4px 0; text-align: right; font-weight: 700; border-top: 1px solid #E9EDF4;">${safePassword || 'Puskesmas@123'}</td>
               </tr>
             </table>
           </div>
-          <a href="${APP_URL}" bgcolor="#2F8BF8" style="display: block; text-align: center; background-color: #2F8BF8; background-image: linear-gradient(135deg, #2F8BF8 0%, #1F74E0 100%); color: #ffffff; text-decoration: none; padding: 14px; border-radius: 16px; font-size: 14px; font-weight: 700; margin-bottom: 16px;">
+          <a href="${APP_URL}" bgcolor="#2F8BF8" style="display: block; text-align: center; background-color: #2F8BF8; color: #ffffff; text-decoration: none; padding: 14px; border-radius: 12px; font-size: 14px; font-weight: 700; margin-bottom: 16px;">
             Buka ${ORG_LABEL}
           </a>
-          <div bgcolor="#FFFBEB" style="background-color: #FFFBEB; border: 1px solid #FEF3C7; border-radius: 14px; padding: 12px 14px;">
-            <p style="color: #92400E; font-size: 11.5px; margin: 0; line-height: 1.55;">
-              <strong style="color: #0F172A;">Penting:</strong> setelah login pertama, Anda akan diminta mengganti password untuk keamanan akun Anda.
-            </p>
-          </div>
+          <p style="color: #94A3B8; font-size: 12px; margin: 0; line-height: 1.5; text-align: center;">
+            Saat login pertama, Anda akan diminta mengganti password.
+          </p>
         </div>
-        <div bgcolor="#F4F2FB" style="padding: 16px 24px; text-align: center; background-color: #F4F2FB; border-top: 1px solid #E9EDF4;">
+        <div bgcolor="#FFFFFF" style="padding: 0 24px 16px; text-align: center; background-color: #FFFFFF;">
           <p style="color: #94A3B8; font-size: 10px; margin: 0;">${ORG_LABEL} &copy; ${new Date().getFullYear()}</p>
         </div>
       </div>
