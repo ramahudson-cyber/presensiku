@@ -140,7 +140,10 @@ export default function FaceCameraView({ onReady, hint, busy = false, videoRef: 
           ref={setVideo}
           muted
           playsInline
-          className="absolute inset-0 h-full w-full object-cover"
+          className="absolute inset-0 h-full w-full object-contain"
+          // contain (bukan cover): feed kamera persegi ditampilkan utuh
+          // tanpa crop, jadi wajah muat di lingkaran seperti desain lama.
+          // cover di layar portrait memotong sisi feed (~1,8x zoom).
           style={{ transform: "scaleX(-1)" }}
         />
         {state === "loading" && (
@@ -156,13 +159,13 @@ export default function FaceCameraView({ onReady, hint, busy = false, videoRef: 
 
         {/* Lingkaran pemindai + pill status + instruksi (di antara header & tombol) */}
         <div className="absolute inset-x-0 top-24 bottom-32 z-10 flex flex-col items-center justify-center px-6">
-          <div className="relative" style={{ width: "calc(min(264px, 72vw) + 32px)", height: "calc(min(264px, 72vw) + 32px)" }}>
+          <div className="relative" style={{ width: "calc(min(240px, 72vw) + 32px)", height: "calc(min(240px, 72vw) + 32px)" }}>
             {/* Lingkaran: border tegas + cutout gelap di luarnya */}
             <div
               className="absolute rounded-full"
               style={{
-                width: "min(264px, 72vw)",
-                height: "min(264px, 72vw)",
+                width: "min(240px, 72vw)",
+                height: "min(240px, 72vw)",
                 left: 16,
                 top: 16,
                 border: `3px solid ${state === "ready" ? T.blue : "#FFFFFF"}`,
