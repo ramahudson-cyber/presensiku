@@ -140,7 +140,7 @@ const WELCOME_STYLES = `
     text-shadow: 0 2px 12px rgba(0,0,0,.35);
   }
 
-  .ehadir-logo { width: 170px; margin-top: 12px; display: block; }
+  .ehadir-logo { width: 150px; margin-top: 6px; display: block; }
   .ehadir-logo svg { width: 100%; height: auto; display: block; overflow: visible; }
 
   /* Logo di atas gradien gelap: biru terang #6FB3FF (biru navy asli tidak terbaca di latar gelap).
@@ -194,7 +194,7 @@ const WELCOME_STYLES = `
 
   /* ── TAGLINE ── */
   .m-tag {
-    margin: 12px 0 0;
+    margin: 6px 0 0;
     font-size: 15px;
     font-weight: 500;
     line-height: 1.55;
@@ -204,7 +204,7 @@ const WELCOME_STYLES = `
 
   /* ── CTA ── */
   .m-btn {
-    margin-top: 24px;
+    margin-top: 14px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -228,7 +228,7 @@ const WELCOME_STYLES = `
 
   /* ── VERSI ── */
   .m-ver {
-    margin: 16px 0 0;
+    margin: 10px 0 0;
     text-align: center;
     font-size: 12px;
     font-weight: 600;
