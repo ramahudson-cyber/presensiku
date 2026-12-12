@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Loader2, CheckCircle2, Camera } from "lucide-react";
 import FaceCameraView from "./FaceCameraView";
 import { captureDescriptor, evaluateMatch, checkPassiveLiveness } from "../lib/faceRecognition";
@@ -100,13 +101,14 @@ export default function FaceVerifySheet({ open, onClose, storedDesc, mode = "che
 
   const isCheckout = mode === "checkout";
 
+  // Portal ke <body> + z-10000: lepas dari stacking context wrapper z-10
+  // AdminLayout (yang menjebak z-index) dan di atas BottomSheet (portal
+  // z-9999). Tanpa portal, sheet "Absen dari Lokasi Lain" menutupi layar
+  // ini walau z-10000, karena portal body menang atas seluruh wrapper z-10.
+  // (Alasan yang sama kenapa BottomSheet sendiri memakai portal.)
   if (phase === "pass") {
-    return (
+    return createPortal(
       <div
-        // z-10000: HARUS di atas BottomSheet (portal z-9999). Saat absen luar,
-        // sheet "Absen dari Lokasi Lain" sengaja tetap terbuka selama proses
-        // (error tampil di dalamnya bila gagal); tanpa ini sheet menutupi
-        // layar verifikasi wajah karena portal body selalu menang di z sama.
         className="login-dark-bg fixed inset-x-0 top-0 z-[10000] flex flex-col items-center justify-center bg-slate-950 px-6"
         style={{ height: "100dvh" }}
       >
@@ -130,12 +132,11 @@ export default function FaceVerifySheet({ open, onClose, storedDesc, mode = "che
           Lanjutkan absen
         </button>
       </div>
-    );
+    , document.body);
   }
 
-  return (
+  return createPortal(
     <div
-      // z-10000: HARUS di atas BottomSheet (portal z-9999) — lihat komentar di atas.
       className="login-dark-bg fixed inset-x-0 top-0 z-[10000] overflow-hidden bg-slate-950"
       style={{ height: "100dvh" }}
     >
@@ -186,5 +187,5 @@ export default function FaceVerifySheet({ open, onClose, storedDesc, mode = "che
         </button>
       </div>
     </div>
-  );
+  , document.body);
 }
