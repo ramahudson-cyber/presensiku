@@ -26,8 +26,8 @@ try {
   messaging.onBackgroundMessage((payload) => {
     if (payload.notification) return; // sudah ditangani FCM otomatis
     const d = payload.data || {};
-    self.registration.showNotification(d.title || "Presensiku", {
-      body: d.body || d.message || "Ada pembaruan di Presensiku",
+    self.registration.showNotification(d.title || "e-Hadir", {
+      body: d.body || d.message || "Ada pembaruan di e-Hadir",
       icon: "/favicon.svg",
       badge: "/favicon.svg",
       data: { url: d.url || APP_URL },

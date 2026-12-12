@@ -23,6 +23,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- App Links: tautan https://presensiku-beige.vercel.app dibuka
+                 langsung oleh APK (mis. tombol di email), bukan Chrome.
+                 Verifikasi via /.well-known/assetlinks.json di website. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="presensiku-beige.vercel.app" />
+            </intent-filter>
+
         </activity>
 
         <provider

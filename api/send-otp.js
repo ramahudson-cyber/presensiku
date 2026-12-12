@@ -47,7 +47,7 @@ export default async function handler(req, res) {
     <div style="font-family: Inter, Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px 16px;">
       <div style="background-color: #FFFFFF; border-radius: 24px; overflow: hidden; border: 1px solid #E9EDF4;">
         <div bgcolor="#2F8BF8" style="padding: 32px 24px; text-align: center; background-color: #2F8BF8; background-image: linear-gradient(160deg, #39C0DF 0%, #32ACFB 30%, #3F93FD 62%, #4A7CFB 100%);">
-          <h1 style="color: #ffffff; font-size: 22px; margin: 0 0 4px;">Presensiku</h1>
+          <h1 style="color: #ffffff; font-size: 22px; margin: 0 0 4px;">e-Hadir</h1>
           <p style="color: #dbeafe; font-size: 13px; margin: 0;">Verifikasi Perangkat</p>
         </div>
         <div style="padding: 24px; background-color: #FFFFFF;">
@@ -63,7 +63,7 @@ export default async function handler(req, res) {
           </p>
         </div>
         <div bgcolor="#F4F2FB" style="padding: 16px 24px; text-align: center; background-color: #F4F2FB; border-top: 1px solid #E9EDF4;">
-          <p style="color: #94A3B8; font-size: 10px; margin: 0;">Presensiku &copy; ${new Date().getFullYear()}</p>
+          <p style="color: #94A3B8; font-size: 10px; margin: 0;">e-Hadir &copy; ${new Date().getFullYear()}</p>
         </div>
       </div>
     </div>
@@ -72,9 +72,9 @@ export default async function handler(req, res) {
 
   try {
     const info = await transporter.sendMail({
-      from: process.env.SMTP_FROM || `"Presensiku" <RAMAHUDSON@GMAIL.COM>`,
+      from: process.env.SMTP_FROM || `"e-Hadir" <RAMAHUDSON@GMAIL.COM>`,
       to: email,
-      subject: "Kode OTP - Verifikasi Perangkat Presensiku",
+      subject: "Kode OTP - Verifikasi Perangkat e-Hadir",
       html,
     });
 

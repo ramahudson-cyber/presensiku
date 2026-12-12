@@ -31,7 +31,7 @@ export default async function handler(req, res) {
   const safePassword = safeText(password, 64);
 
   // Branding multi-tenant: nama instansi dari pemanggil (fallback nama app)
-  const ORG_LABEL = safeText(org_name, 60) || "Presensiku";
+  const ORG_LABEL = safeText(org_name, 60) || "e-Hadir";
 
   // Link login: HANYA origin vercel.app resmi / dev lokal — cegah tautan
   // phishing dari origin asing. Fallback ke produksi resmi.
@@ -66,7 +66,7 @@ export default async function handler(req, res) {
         <div style="padding: 24px; background-color: #FFFFFF;">
           <p style="color: #0F172A; font-size: 14px; margin: 0 0 6px;">Yth. <strong>${safeFullName}</strong>,</p>
           <p style="color: #475569; font-size: 13px; margin: 0 0 20px; line-height: 1.6;">
-            Akun Presensiku Anda telah dibuat. Silakan login dengan kredensial berikut:
+            Akun e-Hadir Anda telah dibuat. Silakan login dengan kredensial berikut:
           </p>
           <div bgcolor="#F8FAFD" style="background-color: #F8FAFD; border: 1px solid #E9EDF4; border-radius: 16px; padding: 16px; margin-bottom: 20px;">
             <table style="width: 100%; border-collapse: collapse;">
@@ -99,7 +99,7 @@ export default async function handler(req, res) {
 
   try {
     const info = await transporter.sendMail({
-      from: process.env.SMTP_FROM || `"Presensiku" <RAMAHUDSON@GMAIL.COM>`,
+      from: process.env.SMTP_FROM || `"e-Hadir" <RAMAHUDSON@GMAIL.COM>`,
       to,
       subject: `Akun ${ORG_LABEL}`,
       html,
