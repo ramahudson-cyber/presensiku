@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Loader2, CheckCircle2, XCircle, Camera } from "lucide-react";
+import { Loader2, CheckCircle2, Camera } from "lucide-react";
 import FaceCameraView from "./FaceCameraView";
 import { captureDescriptor, evaluateMatch, checkPassiveLiveness } from "../lib/faceRecognition";
 
@@ -134,7 +134,7 @@ export default function FaceVerifySheet({ open, onClose, storedDesc, mode = "che
       className="login-dark-bg fixed inset-x-0 top-0 z-[9999] overflow-hidden bg-slate-950"
       style={{ height: "100dvh" }}
     >
-      <FaceCameraView videoRef={videoRef} busy={active} layout="fullscreen" />
+      <FaceCameraView videoRef={videoRef} busy={active} layout="fullscreen" error={phase === "fail" ? result?.reason : null} />
 
       {/* Header minimalis: badge mode + judul (tanpa ikon pojok) */}
       <div
@@ -156,23 +156,12 @@ export default function FaceVerifySheet({ open, onClose, storedDesc, mode = "che
         </h1>
       </div>
 
-      {/* Tombol aksi bawah */}
+      {/* Tombol aksi bawah — pesan error tampil di area konten (FaceCameraView),
+          bukan di sini, supaya tidak menumpuk dengan pill/instruksi. */}
       <div
         className="absolute inset-x-0 bottom-0 z-20 flex flex-col gap-3 px-6"
         style={{ paddingBottom: "max(28px, env(safe-area-inset-bottom, 0px))" }}
       >
-        {phase === "fail" && result?.reason && (
-          <div
-            className="flex items-start gap-2 rounded-xl p-3"
-            style={{ background: "rgba(239,68,68,0.15)", border: "1px solid rgba(239,68,68,0.35)" }}
-          >
-            <XCircle size={15} className="mt-0.5 shrink-0" style={{ color: "#FCA5A5" }} />
-            <p className="text-xs leading-relaxed" style={{ color: "#FECACA", margin: 0 }}>
-              {result.reason}
-            </p>
-          </div>
-        )}
-
         <button
           onClick={handleVerify}
           disabled={active}

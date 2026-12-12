@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Camera, Loader2 } from "lucide-react";
+import { Camera, Loader2, XCircle } from "lucide-react";
 import { loadFaceModels, countFaces } from "../lib/faceRecognition";
 
 // Light-mode only — per DESIGN.md
@@ -22,7 +22,7 @@ const T = {
  * Kamera selalu dimatikan saat unmount — kalau tidak, lampu kamera HP
  * menyala terus setelah pengguna menutup layar.
  */
-export default function FaceCameraView({ onReady, hint, busy = false, videoRef: outerVideoRef, layout = "circle" }) {
+export default function FaceCameraView({ onReady, hint, busy = false, videoRef: outerVideoRef, layout = "circle", error = null }) {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const timerRef = useRef(null);
@@ -182,18 +182,30 @@ export default function FaceCameraView({ onReady, hint, busy = false, videoRef: 
             <span className="absolute bottom-0 right-0 h-6 w-6" style={{ borderBottom: "2px solid #FFFFFF", borderRight: "2px solid #FFFFFF", borderBottomRightRadius: 6 }} />
           </div>
 
-          {/* Pill status — relative agar tidak tertutup box-shadow cutout lingkaran */}
-          <div className="relative mt-5 flex items-center gap-2 rounded-full px-4 py-2"
-            style={{ background: "rgba(15,23,42,0.9)", border: "1px solid rgba(255,255,255,0.15)" }}>
-            {state === "loading" ? (
-              <Loader2 size={13} className="animate-spin" style={{ color: "#94A3B8" }} />
-            ) : (
-              <span className="h-2 w-2 rounded-full" style={{ background: statusColor }} />
-            )}
-            <span className="text-[13px] font-semibold" style={{ color: "#FFFFFF" }}>
-              {busy ? "Memproses..." : statusText}
-            </span>
-          </div>
+          {/* Saat gagal: kotak error MENGGANTIKAN pill status (bukan di
+              bawah tombol) — di layar pendek, kotak error di bawah tombol
+              menumpuk dengan pill/instruksi sehingga tidak terbaca. */}
+          {error ? (
+            <div className="relative mt-5 flex w-full max-w-sm items-start gap-2 rounded-xl p-3"
+              style={{ background: "rgba(127,29,29,0.92)", border: "1px solid rgba(248,113,113,0.45)" }}>
+              <XCircle size={15} className="mt-0.5 shrink-0" style={{ color: "#FCA5A5" }} />
+              <p className="text-xs leading-relaxed" style={{ color: "#FECACA", margin: 0 }}>
+                {error}
+              </p>
+            </div>
+          ) : (
+            <div className="relative mt-5 flex items-center gap-2 rounded-full px-4 py-2"
+              style={{ background: "rgba(15,23,42,0.9)", border: "1px solid rgba(255,255,255,0.15)" }}>
+              {state === "loading" ? (
+                <Loader2 size={13} className="animate-spin" style={{ color: "#94A3B8" }} />
+              ) : (
+                <span className="h-2 w-2 rounded-full" style={{ background: statusColor }} />
+              )}
+              <span className="text-[13px] font-semibold" style={{ color: "#FFFFFF" }}>
+                {busy ? "Memproses..." : statusText}
+              </span>
+            </div>
+          )}
 
           {/* Instruksi — relative agar tidak tertutup box-shadow cutout lingkaran */}
           <p className="relative mt-3 text-center text-[13px]" style={{ color: "rgba(255,255,255,0.75)", margin: 0 }}>
