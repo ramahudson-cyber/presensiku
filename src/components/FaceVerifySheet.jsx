@@ -1,19 +1,13 @@
 import { useRef, useState } from "react";
-import { Loader2, CheckCircle2, XCircle } from "lucide-react";
-import BottomSheet from "./BottomSheet";
+import { Loader2, CheckCircle2, XCircle, Camera } from "lucide-react";
 import FaceCameraView from "./FaceCameraView";
 import { captureDescriptor, evaluateMatch, checkPassiveLiveness } from "../lib/faceRecognition";
 
 // Light-mode only — per DESIGN.md
 const T = {
-  border: "rgba(31,41,55,0.08)",
-  text: "#0F172A",
-  textSec: "#475569",
-  textMuted: "#94A3B8",
   blue: "#2F8BF8",
   blueDeep: "#1F74E0",
   ok: "#10B981",
-  bad: "#EF4444",
 };
 
 /**
@@ -100,77 +94,103 @@ export default function FaceVerifySheet({ open, onClose, storedDesc, mode = "che
 
   const active = phase === "checking";
 
-  return (
-    <BottomSheet
-      open={open}
-      onClose={handleClose}
-      title={mode === "checkout" ? "Verifikasi wajah — absen pulang" : "Verifikasi wajah — absen masuk"}
-      subtitle="Pastikan yang absen benar-benar Anda"
-      dismissible
-    >
-      <div className="pb-2">
-        {phase === "pass" ? (
-          <div className="text-center py-8">
-            <div className="w-16 h-16 rounded-full grid place-items-center mx-auto mb-3"
-              style={{ background: "rgba(16,185,129,0.12)" }}>
-              <CheckCircle2 size={32} style={{ color: T.ok }} />
-            </div>
-            <p className="text-base font-bold" style={{ color: T.text }}>Wajah cocok</p>
-            {result?.distance != null && (
-              <p className="text-xs mt-1" style={{ color: T.textMuted }}>
-                Jarak kemiripan {result.distance}
-              </p>
-            )}
-            <button
-              onClick={handleClose}
-              className="mt-6 w-full py-3 rounded-2xl text-white text-sm font-semibold active:scale-[0.98] transition"
-              style={{ background: T.blueDeep }}
-            >
-              Lanjutkan absen
-            </button>
-          </div>
-        ) : (
-          <>
-            <FaceCameraView
-              videoRef={videoRef}
-              busy={active}
-              hint={
-                active
-                  ? "Tatap kamera dan tahan sebentar"
-                  : phase === "fail"
-                    ? undefined
-                    : "Posisikan wajah di dalam lingkaran lalu tekan tombol"
-              }
-            />
+  // Full-screen (bukan BottomSheet lagi). Kamera dimatikan saat unmount —
+  // FaceCameraView tidak dirender bila open=false / phase=pass.
+  if (!open) return null;
 
-            {phase === "fail" && result?.reason && (
-              <div className="mt-4 flex items-start gap-2 rounded-xl p-3"
-                style={{ background: "rgba(239,68,68,0.08)", border: `1px solid rgba(239,68,68,0.2)` }}>
-                <XCircle size={15} className="shrink-0 mt-0.5" style={{ color: T.bad }} />
-                <p className="text-xs leading-relaxed" style={{ color: "#B91C1C" }}>{result.reason}</p>
-              </div>
-            )}
+  const isCheckout = mode === "checkout";
 
-            <button
-              onClick={phase === "fail" ? handleVerify : handleVerify}
-              disabled={active}
-              className="mt-4 w-full py-3 rounded-2xl text-white text-sm font-semibold inline-flex items-center justify-center gap-2 active:scale-[0.98] transition disabled:opacity-50"
-              style={{ background: T.blue }}
-            >
-              {active ? <Loader2 size={16} className="animate-spin" /> : null}
-              {active ? "Memeriksa wajah..." : phase === "fail" ? "Coba lagi" : "Verifikasi wajah"}
-            </button>
-
-            <button
-              onClick={handleClose}
-              className="mt-2 w-full py-2.5 rounded-2xl text-sm transition"
-              style={{ border: `1px solid ${T.border}`, color: T.textSec, background: "#FFFFFF" }}
-            >
-              Batal
-            </button>
-          </>
+  if (phase === "pass") {
+    return (
+      <div
+        className="login-dark-bg fixed inset-x-0 top-0 z-[9999] flex flex-col items-center justify-center bg-slate-950 px-6"
+        style={{ height: "100dvh" }}
+      >
+        <div
+          className="grid h-16 w-16 place-items-center rounded-full"
+          style={{ background: "rgba(16,185,129,0.15)" }}
+        >
+          <CheckCircle2 size={32} style={{ color: T.ok }} />
+        </div>
+        <p className="mt-4 text-base font-bold" style={{ color: "#FFFFFF" }}>Wajah cocok</p>
+        {result?.distance != null && (
+          <p className="mt-1 text-xs" style={{ color: "rgba(255,255,255,0.7)" }}>
+            Jarak kemiripan {result.distance}
+          </p>
         )}
+        <button
+          onClick={handleClose}
+          className="mt-8 w-full max-w-sm rounded-2xl py-3.5 text-sm font-semibold transition active:scale-[0.98]"
+          style={{ background: T.blueDeep, color: "#FFFFFF" }}
+        >
+          Lanjutkan absen
+        </button>
       </div>
-    </BottomSheet>
+    );
+  }
+
+  return (
+    <div
+      className="login-dark-bg fixed inset-x-0 top-0 z-[9999] overflow-hidden bg-slate-950"
+      style={{ height: "100dvh" }}
+    >
+      <FaceCameraView videoRef={videoRef} busy={active} layout="fullscreen" />
+
+      {/* Header minimalis: badge mode + judul (tanpa ikon pojok) */}
+      <div
+        className="absolute inset-x-0 top-0 z-20 flex flex-col items-center px-6"
+        style={{ paddingTop: "max(24px, env(safe-area-inset-top, 0px))" }}
+      >
+        <span
+          className="rounded-full px-4 py-1.5 text-xs font-bold"
+          style={{
+            background: isCheckout ? "#D97706" : "#2563EB",
+            color: "#FFFFFF",
+            letterSpacing: "0.04em",
+          }}
+        >
+          {isCheckout ? "ABSEN PULANG" : "ABSEN MASUK"}
+        </span>
+        <h1 className="mt-2 text-[22px] font-bold" style={{ color: "#FFFFFF", margin: 0 }}>
+          Verifikasi Wajah
+        </h1>
+      </div>
+
+      {/* Tombol aksi bawah */}
+      <div
+        className="absolute inset-x-0 bottom-0 z-20 flex flex-col gap-3 px-6"
+        style={{ paddingBottom: "max(28px, env(safe-area-inset-bottom, 0px))" }}
+      >
+        {phase === "fail" && result?.reason && (
+          <div
+            className="flex items-start gap-2 rounded-xl p-3"
+            style={{ background: "rgba(239,68,68,0.15)", border: "1px solid rgba(239,68,68,0.35)" }}
+          >
+            <XCircle size={15} className="mt-0.5 shrink-0" style={{ color: "#FCA5A5" }} />
+            <p className="text-xs leading-relaxed" style={{ color: "#FECACA", margin: 0 }}>
+              {result.reason}
+            </p>
+          </div>
+        )}
+
+        <button
+          onClick={handleVerify}
+          disabled={active}
+          className="inline-flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-semibold transition active:scale-[0.98] disabled:opacity-50"
+          style={{ background: T.blue, color: "#FFFFFF" }}
+        >
+          {active ? <Loader2 size={16} className="animate-spin" /> : <Camera size={16} />}
+          {active ? "Memeriksa wajah..." : phase === "fail" ? "Coba lagi" : "Ambil Foto & Verifikasi"}
+        </button>
+
+        <button
+          onClick={handleClose}
+          className="w-full rounded-2xl py-3 text-sm font-semibold transition active:scale-[0.98]"
+          style={{ background: "#0F172A", border: "1px solid rgba(255,255,255,0.2)", color: "#FFFFFF" }}
+        >
+          Batal
+        </button>
+      </div>
+    </div>
   );
 }

@@ -22,7 +22,7 @@ const T = {
  * Kamera selalu dimatikan saat unmount — kalau tidak, lampu kamera HP
  * menyala terus setelah pengguna menutup layar.
  */
-export default function FaceCameraView({ onReady, hint, busy = false, videoRef: outerVideoRef }) {
+export default function FaceCameraView({ onReady, hint, busy = false, videoRef: outerVideoRef, layout = "circle" }) {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const timerRef = useRef(null);
@@ -129,6 +129,77 @@ export default function FaceCameraView({ onReady, hint, busy = false, videoRef: 
 
   const statusColor =
     state === "ready" ? T.ok : state === "error" ? "#DC2626" : state === "loading" ? T.textMuted : T.warn;
+
+  // ── Full-screen (dipakai FaceVerifySheet): video memenuhi layar, overlay
+  // gelap di luar lingkaran via box-shadow cutout. Logika kamera di atas
+  // TIDAK berubah — hanya render yang berbeda. ──────────────────────────
+  if (layout === "fullscreen") {
+    return (
+      <div className="absolute inset-0">
+        <video
+          ref={setVideo}
+          muted
+          playsInline
+          className="absolute inset-0 h-full w-full object-cover"
+          style={{ transform: "scaleX(-1)" }}
+        />
+        {state === "loading" && (
+          <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center" style={{ color: "#FFFFFF" }}>
+            <Loader2 size={32} className="animate-spin" />
+          </div>
+        )}
+        {state === "error" && (
+          <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center" style={{ color: "#94A3B8" }}>
+            <Camera size={32} />
+          </div>
+        )}
+
+        {/* Lingkaran pemindai + pill status + instruksi (di antara header & tombol) */}
+        <div className="absolute inset-x-0 top-24 bottom-32 z-10 flex flex-col items-center justify-center px-6">
+          <div className="relative" style={{ width: "calc(min(264px, 72vw) + 32px)", height: "calc(min(264px, 72vw) + 32px)" }}>
+            {/* Lingkaran: border tegas + cutout gelap di luarnya */}
+            <div
+              className="absolute rounded-full"
+              style={{
+                width: "min(264px, 72vw)",
+                height: "min(264px, 72vw)",
+                left: 16,
+                top: 16,
+                border: `3px solid ${state === "ready" ? T.blue : "#FFFFFF"}`,
+                boxShadow: "0 0 0 9999px rgba(2,6,23,0.75)",
+              }}
+            >
+              {/* Garis putus-putus tipis di dalam lingkaran */}
+              <div className="absolute rounded-full" style={{ inset: 10, border: "1.5px dashed rgba(255,255,255,0.55)" }} />
+            </div>
+            {/* 4 penanda sudut tipis di luar lingkaran */}
+            <span className="absolute left-0 top-0 h-6 w-6" style={{ borderTop: "2px solid #FFFFFF", borderLeft: "2px solid #FFFFFF", borderTopLeftRadius: 6 }} />
+            <span className="absolute right-0 top-0 h-6 w-6" style={{ borderTop: "2px solid #FFFFFF", borderRight: "2px solid #FFFFFF", borderTopRightRadius: 6 }} />
+            <span className="absolute bottom-0 left-0 h-6 w-6" style={{ borderBottom: "2px solid #FFFFFF", borderLeft: "2px solid #FFFFFF", borderBottomLeftRadius: 6 }} />
+            <span className="absolute bottom-0 right-0 h-6 w-6" style={{ borderBottom: "2px solid #FFFFFF", borderRight: "2px solid #FFFFFF", borderBottomRightRadius: 6 }} />
+          </div>
+
+          {/* Pill status — relative agar tidak tertutup box-shadow cutout lingkaran */}
+          <div className="relative mt-5 flex items-center gap-2 rounded-full px-4 py-2"
+            style={{ background: "rgba(15,23,42,0.9)", border: "1px solid rgba(255,255,255,0.15)" }}>
+            {state === "loading" ? (
+              <Loader2 size={13} className="animate-spin" style={{ color: "#94A3B8" }} />
+            ) : (
+              <span className="h-2 w-2 rounded-full" style={{ background: statusColor }} />
+            )}
+            <span className="text-[13px] font-semibold" style={{ color: "#FFFFFF" }}>
+              {busy ? "Memproses..." : statusText}
+            </span>
+          </div>
+
+          {/* Instruksi — relative agar tidak tertutup box-shadow cutout lingkaran */}
+          <p className="relative mt-3 text-center text-[13px]" style={{ color: "rgba(255,255,255,0.75)", margin: 0 }}>
+            Pastikan wajah Anda berada di dalam lingkaran
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div style={{ display: "grid", justifyItems: "center", gap: 14 }}>
