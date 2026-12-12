@@ -103,7 +103,11 @@ export default function FaceVerifySheet({ open, onClose, storedDesc, mode = "che
   if (phase === "pass") {
     return (
       <div
-        className="login-dark-bg fixed inset-x-0 top-0 z-[9999] flex flex-col items-center justify-center bg-slate-950 px-6"
+        // z-10000: HARUS di atas BottomSheet (portal z-9999). Saat absen luar,
+        // sheet "Absen dari Lokasi Lain" sengaja tetap terbuka selama proses
+        // (error tampil di dalamnya bila gagal); tanpa ini sheet menutupi
+        // layar verifikasi wajah karena portal body selalu menang di z sama.
+        className="login-dark-bg fixed inset-x-0 top-0 z-[10000] flex flex-col items-center justify-center bg-slate-950 px-6"
         style={{ height: "100dvh" }}
       >
         <div
@@ -131,7 +135,8 @@ export default function FaceVerifySheet({ open, onClose, storedDesc, mode = "che
 
   return (
     <div
-      className="login-dark-bg fixed inset-x-0 top-0 z-[9999] overflow-hidden bg-slate-950"
+      // z-10000: HARUS di atas BottomSheet (portal z-9999) — lihat komentar di atas.
+      className="login-dark-bg fixed inset-x-0 top-0 z-[10000] overflow-hidden bg-slate-950"
       style={{ height: "100dvh" }}
     >
       <FaceCameraView videoRef={videoRef} busy={active} layout="fullscreen" error={phase === "fail" ? result?.reason : null} />
