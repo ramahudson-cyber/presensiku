@@ -222,7 +222,7 @@ export default function EmployeeHistoryAll() {
           paddingBottom: 46,
         }}
       >
-        <div className="relative flex items-center justify-between">
+        <div className="relative grid grid-cols-[2.75rem_1fr_2.75rem] items-center">
           <button type="button" onClick={() => navigate(-1)} aria-label="Kembali"
             className="w-11 h-11 rounded-full active:scale-95 transition flex items-center justify-center"
             style={{ background: "none", border: "none", cursor: "pointer" }}>
@@ -231,11 +231,11 @@ export default function EmployeeHistoryAll() {
             </svg>
           </button>
 
-          <h1 className="text-[18px] font-bold tracking-tight leading-tight text-center" style={{ color: "#FFFFFF" }}>
+          <h1 className="min-w-0 text-[18px] font-bold tracking-tight leading-tight text-center" style={{ color: "#FFFFFF" }}>
             Riwayat Absensi
           </h1>
 
-          <span className="w-10 shrink-0" />
+          <span className="w-11 shrink-0" aria-hidden="true" />
         </div>
 
         {/* SEARCH — di dalam header, selalu terlihat */}
