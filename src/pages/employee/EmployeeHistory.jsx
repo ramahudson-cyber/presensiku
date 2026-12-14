@@ -294,7 +294,7 @@ export default function EmployeeHistory() {
           <span className="absolute rounded-full pointer-events-none" style={{ width: 138, height: 138, left: -52, bottom: -66, background: "rgba(255,255,255,0.08)" }} />
           <span className="absolute rounded-full pointer-events-none" style={{ width: 86, height: 86, right: 30, top: -40, background: "rgba(255,255,255,0.10)" }} />
 
-          <div className="relative px-4 grid grid-cols-[2.75rem_1fr_2.75rem] items-start">
+          <div className="relative px-4 grid grid-cols-[2.75rem_1fr_2.75rem] items-center">
             <button type="button" onClick={() => navigate("/employee")} aria-label="Kembali"
               className="w-11 h-11 rounded-full active:scale-95 transition flex items-center justify-center shrink-0"
               style={{ background: "none", color: "#fff" }}>
@@ -303,7 +303,7 @@ export default function EmployeeHistory() {
               </svg>
             </button>
 
-            <div className="min-w-0 text-center px-1 pt-0.5">
+            <div className="min-w-0 text-center px-1">
               <h1 className="text-[19px] font-extrabold tracking-tight leading-tight" style={{ color: "#fff" }}>
                 Riwayat Absensi
               </h1>
