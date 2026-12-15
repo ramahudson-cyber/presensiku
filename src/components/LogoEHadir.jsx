@@ -1,61 +1,52 @@
-import { useId } from "react";
-
-/**
- * Wordmark e-Hadir murni SVG (tanpa gambar eksternal dan tanpa <text>).
- * Huruf digambar sebagai path geometris tebal; titik huruf i diganti centang.
- * variant="light" untuk latar terang, variant="dark" untuk latar gelap.
- */
-export default function LogoEHadir({ className = "", variant = "light" }) {
-  const maskId = useId().replace(/:/g, "");
-  const wordColor = variant === "dark" ? "#FFFFFF" : "#0F172A";
-  const accentColor = variant === "dark" ? "#3B82F6" : "#2563EB";
+export function LogoEHadir({ variant = "light", className = "h-10 w-auto" }) {
+  const isDark = variant === "dark";
+  const accentColor = isDark ? "#FFFFFF" : "#2563EB";
+  const mainTextColor = isDark ? "#FFFFFF" : "#0F172A";
 
   return (
     <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 405 115"
+      fill="none"
       className={className}
-      viewBox="0 0 356 92"
       role="img"
       aria-label="e-Hadir"
-      xmlns="http://www.w3.org/2000/svg"
     >
-      <defs>
-        <mask id={maskId}>
-          <rect width="356" height="92" fill="#fff" />
-          {/* Celah halus pada sisi kiri palang H. */}
-          <rect x="115" y="39" width="3" height="16" fill="#000" />
-        </mask>
-      </defs>
-
-      {/* e- */}
-      <g fill={accentColor} stroke={accentColor} strokeWidth="2.2" strokeLinejoin="round">
-        <path d="M28.9 28.1Q40.5 28.1 47.3 34.4Q54.1 40.8 54.1 53.1V60.9H19.4Q19.6 66.3 22.9 69.5Q26.2 72.7 32.3 72.7Q37.5 72.7 41.9 71.7Q46.2 70.7 50.8 68.5V81Q46.7 83.1 42.2 84Q37.6 85 30.9 85Q22.6 85 16.2 82Q9.7 79 6.1 72.8Q2.4 66.5 2.4 56.9Q2.4 47.2 5.7 40.8Q9 34.4 15 31.2Q20.9 28.1 28.9 28.1ZM29.2 39.8Q25.3 39.8 22.8 42.2Q20.2 44.7 19.7 50H38.6Q38.5 45.7 36.2 42.8Q33.9 39.8 29.2 39.8Z" />
-        <rect x="60" y="52" width="22" height="11" rx="5.5" />
-      </g>
-
-      {/* Hadir (batang i tanpa titik standar) */}
-      <g
-        fill={wordColor}
-        stroke={wordColor}
-        strokeWidth="2.2"
-        strokeLinejoin="round"
-        mask={`url(#${maskId})`}
-      >
-        <path d="M153.4 84H136.4V54H110.8V84H93.7V12.6H110.8V39.9H136.4V12.6H153.4Z" />
-        <path d="M191.1 28Q201.8 28 207.7 33Q213.6 38 213.6 47.6V84H201.9L198.6 76.6H198.2Q194.7 81.1 190.8 83Q186.9 85 180.1 85Q172.8 85 168 80.7Q163.2 76.4 163.2 67.4Q163.2 58.7 169.4 54.5Q175.5 50.2 187.4 49.7L196.8 49.4V47.8Q196.8 43.8 194.8 42Q192.7 40.2 189.1 40.2Q185.5 40.2 181.6 41.3Q177.7 42.5 173.7 44.2L168.6 33Q173.1 30.6 178.8 29.3Q184.5 28 191.1 28ZM191.7 59.2Q185.4 59.4 182.9 61.5Q180.4 63.5 180.4 67Q180.4 70.1 182.2 71.5Q184 72.9 186.8 72.9Q191 72.9 193.9 70.3Q196.8 67.8 196.8 63.4V59Z" />
-        <path d="M242.6 85Q233.7 85 228.1 77.8Q222.5 70.6 222.5 56.6Q222.5 42.5 228.2 35.3Q233.9 28.1 243.1 28.1Q248.9 28.1 252.5 30.4Q256.1 32.7 258.3 36.1H258.7Q258.4 34.3 258 30.9Q257.7 27.6 257.7 24.3V8H274.6V84H261.8L258.4 76.9H257.7Q255.6 80.3 252 82.7Q248.4 85 242.6 85ZM249 71.6Q254.4 71.6 256.6 68.3Q258.9 65 259 58.3V56.8Q259 49.5 256.9 45.6Q254.7 41.7 248.8 41.7Q244.5 41.7 242 45.5Q239.5 49.3 239.5 56.9Q239.5 64.4 242.1 68Q244.6 71.6 249 71.6Z" />
-        <path d="M303.5 29.1V84H286.7V29.1Z" />
-        <path d="M347.4 28.1Q348.7 28.1 350.3 28.2Q351.9 28.4 352.8 28.6L351.4 44.4Q350.5 44.2 349.1 44Q347.7 43.9 346 43.9Q342.8 43.9 339.6 44.9Q336.5 45.9 334.5 48.6Q332.4 51.4 332.4 56.5V84H315.5V29.1H328.2L330.8 38.1H331.5Q333.9 34 338.1 31Q342.3 28.1 347.4 28.1Z" />
-      </g>
-
-      {/* Centang pengganti titik i, miring ke kanan atas. */}
       <path
-        d="M286 22 L294 31 L309 13"
-        fill="none"
+        d="M44 43C24 43 10 56 10 74.5C10 93.5 24 106 45 106H63C67.4 106 71 102.4 71 98C71 93.6 67.4 90 63 90H45C33.5 90 27 84.5 26.2 77H66C70.4 77 74 73.4 74 69C74 53.5 61.5 43 44 43ZM26.5 65C28.2 58.2 34.5 54 44 54C52.5 54 57.5 58 58.5 65H26.5Z"
+        fill={accentColor}
+      />
+      <rect x="84" y="66" width="23" height="14" rx="7" fill={accentColor} />
+      <path
+        d="M120 32C120 27.6 123.6 24 128 24C132.4 24 136 27.6 136 32V51C136 55.4 132.4 59 128 59C123.6 59 120 55.4 120 51V32Z"
+        fill={mainTextColor}
+      />
+      <path
+        d="M170 32C170 27.6 173.6 24 178 24C182.4 24 186 27.6 186 32V98C186 102.4 182.4 106 178 106C173.6 106 170 102.4 170 98V74H136V98C136 102.4 132.4 106 128 106C123.6 106 120 102.4 120 98V72C120 64.3 126.3 58 134 58H170V32Z"
+        fill={mainTextColor}
+      />
+      <path
+        d="M228 43C208.5 43 195 56.5 195 74.5C195 92.5 208.5 106 227 106C231.4 106 235 102.4 235 98C235 93.6 231.4 90 227 90C217 90 211 83.5 211 74.5C211 65.5 217 59 227.5 59C238 59 244 65.5 244 74.5V98C244 102.4 247.6 106 252 106C256.4 106 260 102.4 260 98V74.5C260 56.5 247 43 228 43Z"
+        fill={mainTextColor}
+      />
+      <path
+        d="M318 24C313.6 24 310 27.6 310 32V50C305 45.5 298.5 43 290.5 43C273 43 260 56.5 260 74.5C260 92.5 273 106 291.5 106C310 106 326 93 326 74.5V32C326 27.6 322.4 24 318 24ZM293 90C283 90 276 83.5 276 74.5C276 65.5 283 59 293 59C303 59 310 65.5 310 74.5C310 83.5 303 90 293 90Z"
+        fill={mainTextColor}
+      />
+      <rect x="336" y="45" width="16" height="61" rx="8" fill={mainTextColor} />
+      <path
+        d="M331 26.5L339.5 35L356 16.5"
         stroke={accentColor}
-        strokeWidth="9.5"
+        strokeWidth="6.5"
         strokeLinecap="round"
         strokeLinejoin="round"
+      />
+      <path
+        d="M362 67C362 53.7 372.7 43 386 43H391C395.4 43 399 46.6 399 51C399 55.4 395.4 59 391 59H386C381.6 59 378 62.6 378 67V98C378 102.4 374.4 106 370 106C365.6 106 362 102.4 362 98V67Z"
+        fill={mainTextColor}
       />
     </svg>
   );
 }
+
+export default LogoEHadir;

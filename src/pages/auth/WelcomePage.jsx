@@ -18,9 +18,9 @@ export default function WelcomePage() {
       <div className="welcome-shade" aria-hidden="true" />
 
       <div className="welcome-inner">
-        <LogoEHadir className="welcome-logo" variant="dark" />
-
         <h1 className="m-title">Selamat datang di</h1>
+
+        <LogoEHadir className="welcome-logo" variant="dark" />
 
         <p className="m-tag">Absen anti ribet, kerja makin greget!</p>
 
@@ -94,7 +94,7 @@ const WELCOME_STYLES = `
     text-shadow: 0 2px 12px rgba(0,0,0,.35);
   }
 
-  .welcome-logo { width: 190px; max-width: 72%; height: auto; display: block; margin-bottom: 10px; }
+  .welcome-logo { width: 190px; max-width: 72%; height: auto; display: block; margin-top: 6px; }
 
   .welcome-logo { animation: softUp 0.6s cubic-bezier(.16,1,.3,1) both; }
   .m-title { animation: softUp 0.6s cubic-bezier(.16,1,.3,1) 0.08s both; }
