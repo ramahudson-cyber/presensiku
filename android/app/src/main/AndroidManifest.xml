@@ -23,7 +23,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- App Links: tautan https://e-hadir-app.vercel.app (dan alamat lama selama masa transisi) dibuka
+            <!-- App Links: tautan https://e-hadir-app.vercel.app dibuka
                  langsung oleh APK (mis. tombol di email), bukan Chrome.
                  Verifikasi via /.well-known/assetlinks.json di website. -->
             <intent-filter android:autoVerify="true">
@@ -31,7 +31,6 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="e-hadir-app.vercel.app" />
-                <data android:scheme="https" android:host="presensiku-beige.vercel.app" />
             </intent-filter>
 
         </activity>

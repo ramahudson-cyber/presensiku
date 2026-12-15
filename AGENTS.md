@@ -88,7 +88,6 @@
 
 ## ⚠️ TARGET DEPLOYMENT — HARUS DIPAKAI
 - **URL live utama:** `https://e-hadir-app.vercel.app`
-- **URL lama transisi:** `https://presensiku-beige.vercel.app` — pertahankan sebagai alias/redirect sampai APK baru tersebar dan pengguna PWA pindah, baru hapus
 - **Project name di Vercel:** `presensiku`
 - ❌ **JANGAN deploy ke `presensiku.vercel.app`** — itu project lama yang sudah tidak dipakai
 - ✅ Setelah `git push`, pastikan CI deploying ke project `presensiku` (cek via `gh run` / log CI)
