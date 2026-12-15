@@ -247,7 +247,7 @@ export async function checkDeviceRequestStatus(userId, visitorId) {
 /**
  * Generate OTP & kirim ke email pegawai
  */
-const API_BASE = typeof window !== 'undefined' ? window.location.origin : 'https://presensiku-beige.vercel.app';
+const API_BASE = typeof window !== 'undefined' ? window.location.origin : 'https://e-hadir-app.vercel.app';
 
 export async function sendOtpEmail(userEmail, userName) {
   try {
@@ -268,7 +268,7 @@ export async function sendOtpEmail(userEmail, userName) {
     // (server lokal WebView) — request ke situ tidak pernah sampai ke Vercel,
     // dan SPA-fallback 200 membuatnya terlihat "sukses" padahal email tidak
     // terkirim. Karena itu native APK SELALU memakai URL produksi absolut.
-    const PROD_API = "https://presensiku-beige.vercel.app/api/send-otp";
+    const PROD_API = "https://e-hadir-app.vercel.app/api/send-otp";
     const isDev = import.meta.env.DEV;
     const apiUrl = isDev
       ? "http://localhost:5173/api/send-otp"

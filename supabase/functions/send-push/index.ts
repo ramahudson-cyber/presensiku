@@ -87,7 +87,7 @@ async function sendFcm(
         android: { priority: 'HIGH' },
         webpush: {
           // Notifikasi web bisa diklik → buka aplikasi
-          fcmOptions: { link: Deno.env.get('WEB_APP_URL') || 'https://presensiku-beige.vercel.app' },
+          fcmOptions: { link: Deno.env.get('WEB_APP_URL') || 'https://e-hadir-app.vercel.app' },
         },
       },
     }),

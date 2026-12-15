@@ -16,7 +16,7 @@ firebase.initializeApp({
   appId: "1:1515707309:web:251d8f86a695c4f6615f24",
 });
 
-const APP_URL = "https://presensiku-beige.vercel.app/";
+const APP_URL = "https://e-hadir-app.vercel.app/";
 
 try {
   const messaging = firebase.messaging();

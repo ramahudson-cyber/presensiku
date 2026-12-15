@@ -87,11 +87,11 @@
 - Touch ID (tombol home): tempel jari ke tombol bundar
 
 ## ⚠️ TARGET DEPLOYMENT — HARUS DIPAKAI
-- **URL live:** `https://presensiku-beige.vercel.app`
-- **Project name di Vercel:** `presensiku-beige`
-- **CI secret `VERCEL_PROJECT_ID`** harus mengarah ke project **presensiku-beige**
+- **URL live utama:** `https://e-hadir-app.vercel.app`
+- **URL lama transisi:** `https://presensiku-beige.vercel.app` — pertahankan sebagai alias/redirect sampai APK baru tersebar dan pengguna PWA pindah, baru hapus
+- **Project name di Vercel:** `presensiku`
 - ❌ **JANGAN deploy ke `presensiku.vercel.app`** — itu project lama yang sudah tidak dipakai
-- ✅ Setelah `git push`, pastikan CI deploying ke `presensiku-beige` (cek via `gh run` / log CI)
+- ✅ Setelah `git push`, pastikan CI deploying ke project `presensiku` (cek via `gh run` / log CI)
 
 ## Progress & Catatan
 Untuk detail progress terkini dan catatan penting, lihat:

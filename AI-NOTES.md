@@ -94,8 +94,8 @@ ALTER TYPE leave_type ADD VALUE IF NOT EXISTS 'izin';
 ---
 
 ## ⚠️ TARGET DEPLOYMENT — HARUS DIPAKAI
-- **URL live:** `https://presensiku-beige.vercel.app` ← gunakan ini
-- **Project Vercel:** `presensiku` (custom domain = `presensiku-beige.vercel.app`)
+- **URL live utama:** `https://e-hadir-app.vercel.app` ← gunakan ini
+- **Project Vercel:** `presensiku` (domain utama `e-hadir-app.vercel.app`; `presensiku-beige.vercel.app` alias transisi, jangan dihapus sebelum APK baru tersebar)
 - **CI deploy otomatis** via GitHub Actions → Vercel `npx vercel --prod`
 - ❌ **JANGAN deploy ke `presensiku.vercel.app`** — project lama, sudah tidak dipakai
 - ✅ Commit `5b9db92` sudah berhasil deploy ke `presensiku-beige.vercel.app`

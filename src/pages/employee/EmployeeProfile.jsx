@@ -22,7 +22,7 @@ const APP = {
   tagline: "Aplikasi Absensi Digital",
   versi: "1.6.11",
   build: 22,
-  web: "https://presensiku-beige.vercel.app",
+  web: "https://e-hadir-app.vercel.app",
 };
 
 // Light-mode tokens — per DESIGN.md

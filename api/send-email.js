@@ -39,7 +39,7 @@ export default async function handler(req, res) {
   const SAFE_APP_ORIGIN = /^https:\/\/([a-z0-9-]+\.)*vercel\.app$|^https?:\/\/localhost(:\d+)?$/i;
   const APP_URL = SAFE_APP_ORIGIN.test(rawOrigin)
     ? rawOrigin
-    : "https://presensiku-beige.vercel.app";
+    : "https://e-hadir-app.vercel.app";
 
   const transporter = nodemailer.createTransport({
     host: process.env.SMTP_HOST || "smtp-relay.brevo.com",
