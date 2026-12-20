@@ -557,7 +557,7 @@ export default function SignInPage() {
                         placeholder="nama@email.com"
                         required
                         disabled={loading}
-                        className="flex-1 min-w-0 py-3.5 bg-transparent text-sm font-normal outline-none disabled:opacity-40"
+                        className="flex-1 min-w-0 py-3.5 bg-transparent text-base font-normal outline-none disabled:opacity-40"
                         style={{ color: "#2F3437" }}
                       />
                     </div>
@@ -583,13 +583,13 @@ export default function SignInPage() {
                         placeholder="Masukkan password"
                         required
                         disabled={loading}
-                        className="flex-1 min-w-0 py-3.5 bg-transparent text-sm font-normal outline-none disabled:opacity-40"
+                        className="flex-1 min-w-0 py-3.5 bg-transparent text-base font-normal outline-none disabled:opacity-40"
                         style={{ color: "#2F3437" }}
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="shrink-0"
+                        className="shrink-0 min-w-[44px] min-h-[44px] grid place-items-center -mr-2"
                         style={{ color: "#94A3B8" }}
                         aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
                       >

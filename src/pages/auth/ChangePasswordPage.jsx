@@ -121,7 +121,7 @@ export default function ChangePasswordPage() {
                   required
                   minLength={6}
                   disabled={loading}
-                  className="w-full pl-11 pr-11 py-3 sm:py-3.5 bg-obsidian border border-onyx rounded-[16px] text-pure-white text-sm placeholder-slate-mist/60 focus:outline-none focus:border-electric-violet/40 focus:ring-1 focus:ring-electric-violet/20 transition-all duration-200 disabled:opacity-40"
+                  className="w-full pl-11 pr-11 py-3 sm:py-3.5 bg-obsidian border border-onyx rounded-[16px] text-pure-white text-base placeholder-slate-mist/60 focus:outline-none focus:border-electric-violet/40 focus:ring-1 focus:ring-electric-violet/20 transition-all duration-200 disabled:opacity-40"
                 />
                 <button
                   type="button"
@@ -142,7 +142,7 @@ export default function ChangePasswordPage() {
                   required
                   minLength={6}
                   disabled={loading}
-                  className="w-full pl-11 pr-4 py-3 sm:py-3.5 bg-obsidian border border-onyx rounded-[16px] text-pure-white text-sm placeholder-slate-mist/60 focus:outline-none focus:border-electric-violet/40 focus:ring-1 focus:ring-electric-violet/20 transition-all duration-200 disabled:opacity-40"
+                  className="w-full pl-11 pr-4 py-3 sm:py-3.5 bg-obsidian border border-onyx rounded-[16px] text-pure-white text-base placeholder-slate-mist/60 focus:outline-none focus:border-electric-violet/40 focus:ring-1 focus:ring-electric-violet/20 transition-all duration-200 disabled:opacity-40"
                 />
               </div>
 
