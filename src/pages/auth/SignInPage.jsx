@@ -501,40 +501,38 @@ export default function SignInPage() {
       <div
         className="auth-split-login-card relative w-full max-w-[440px] flex-1 flex flex-col overflow-hidden bg-white"
       >
-        {/* Di desktop (md ke atas) isi kartu dipusatkan vertikal: container
-            jadi flex-col dan blok konten memakai margin auto — margin auto
-            runtuh jadi 0 saat konten lebih tinggi dari layar, jadi layar
-            pendek/landscape tetap bisa di-scroll dari atas (aman dari
-            clipping yang terjadi kalau pakai justify-center). Di HP (<md)
-            tidak berubah: tetap menempel ke atas seperti yang disetujui. */}
-        <div className="flex-1 min-h-0 overflow-y-auto px-6 pb-7 pt-6 md:flex md:flex-col"
+        {/* Konten dipusatkan vertikal dengan margin auto: runtuh jadi 0 saat
+            konten lebih tinggi dari layar, jadi layar pendek/landscape tetap
+            bisa di-scroll dari atas (aman dari clipping justify-center).
+            pb menyisakan ruang untuk footer versi yang menempel di bawah. */}
+        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden flex flex-col"
           style={{
-            paddingTop: "calc(env(safe-area-inset-top, 0px) + 24px)",
-            paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 28px)",
-            paddingLeft: "calc(env(safe-area-inset-left, 0px) + 24px)",
-            paddingRight: "calc(env(safe-area-inset-right, 0px) + 24px)",
+            paddingTop: "env(safe-area-inset-top, 0px)",
+            paddingBottom: "env(safe-area-inset-bottom, 0px)",
+            paddingLeft: "env(safe-area-inset-left, 0px)",
+            paddingRight: "env(safe-area-inset-right, 0px)",
           }}>
           {/* CARD — desktop: form login & OTP dalam kartu di atas latar abu muda;
               mobile tetap full-bleed di sheet putih */}
-          <div className="w-full md:my-auto">
+          <div className="w-full max-w-sm mx-auto px-5 sm:px-6 my-auto pt-6">
             {/* LOGIN STEP */}
             {step === "login" && (
               <>
                 <style>{LOGIN_MOTION_CSS}</style>
-                <div className="relative pt-14">
+                <div className="relative pt-4 sm:pt-8">
                   <div className="login-illus-wrap">
-                    <LogoEHadir variant="light" className="login-illus block mx-auto mb-0 select-none w-[200px] max-w-[70%] h-auto" />
+                    <LogoEHadir variant="light" className="login-illus block mx-auto mb-0 select-none w-[180px] sm:w-[200px] max-w-[70%] h-auto" />
                   </div>
-                  <span aria-hidden="true" className="pointer-events-none absolute -top-8 -right-10 w-48 h-48 rounded-full"
+                  <span aria-hidden="true" className="pointer-events-none absolute -top-8 -right-10 w-40 h-40 sm:w-48 sm:h-48 rounded-full overflow-hidden"
                     style={{ background: "radial-gradient(circle, rgba(25,118,210,0.16) 0%, rgba(25,118,210,0.05) 45%, rgba(25,118,210,0) 70%)", filter: "blur(18px)" }} />
-                  <p className="text-[20px] font-light tracking-tight leading-tight mt-6" style={{ color: "#3A3A38" }}>
+                  <p className="text-lg sm:text-xl font-light tracking-tight leading-tight mt-4 sm:mt-6" style={{ color: "#3A3A38" }}>
                     Selamat datang kembali,
                   </p>
-                  <h2 className="text-[22px] font-semibold tracking-tight leading-tight mt-0.5" style={{ color: "#0F172A" }}>
+                  <h2 className="text-xl sm:text-[22px] font-semibold tracking-tight leading-tight mt-0.5 break-words" style={{ color: "#0F172A" }}>
                     {orgName || "e-Hadir"}
                   </h2>
                 </div>
-                <h3 className="text-[15px] font-semibold tracking-tight mt-6 mb-3" style={{ color: "#0F172A" }}>
+                <h3 className="text-sm sm:text-[15px] font-semibold tracking-tight mt-4 sm:mt-6 mb-2.5 sm:mb-3" style={{ color: "#0F172A" }}>
                   Masuk
                 </h3>
                 {error && (
@@ -546,12 +544,15 @@ export default function SignInPage() {
                 )}
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div className="relative">
-                    <label htmlFor="login-username" className="absolute -top-[7px] left-3 z-10 px-1.5 bg-white text-[12px] font-normal"
+                    {/* Label mengapung di garis atas field; bg solid + z-10 +
+                        pointer-events-none agar tidak pernah menutupi input
+                        walau font sistem HP diperbesar. */}
+                    <label htmlFor="login-username" className="absolute -top-[7px] left-2.5 z-10 px-1.5 bg-white text-xs font-normal leading-none pointer-events-none"
                       style={{ color: "#6B6B68" }}>
                       Username / Email
                     </label>
                     <div
-                      className="flex items-center gap-2.5 rounded-[8px] border px-3.5"
+                      className="flex items-center gap-2.5 rounded-[8px] border px-3"
                       style={{ background: "#FFFFFF", borderColor: "#EAEAEA" }}
                     >
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
@@ -566,18 +567,18 @@ export default function SignInPage() {
                         placeholder="nama@email.com"
                         required
                         disabled={loading}
-                        className="flex-1 min-w-0 py-3.5 bg-transparent text-base font-normal outline-none disabled:opacity-40"
+                        className="flex-1 min-w-0 min-h-12 py-3 bg-transparent text-base font-normal outline-none disabled:opacity-40"
                         style={{ color: "#2F3437" }}
                       />
                     </div>
                   </div>
                   <div className="relative">
-                    <label htmlFor="login-password" className="absolute -top-[7px] left-3 z-10 px-1.5 bg-white text-[12px] font-normal"
+                    <label htmlFor="login-password" className="absolute -top-[7px] left-2.5 z-10 px-1.5 bg-white text-xs font-normal leading-none pointer-events-none"
                       style={{ color: "#6B6B68" }}>
                       Password
                     </label>
                     <div
-                      className="flex items-center gap-2.5 rounded-[8px] border px-3.5"
+                      className="flex items-center gap-2.5 rounded-[8px] border pl-3 pr-1"
                       style={{ background: "#FFFFFF", borderColor: "#EAEAEA" }}
                     >
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
@@ -592,13 +593,13 @@ export default function SignInPage() {
                         placeholder="Masukkan password"
                         required
                         disabled={loading}
-                        className="flex-1 min-w-0 py-3.5 bg-transparent text-base font-normal outline-none disabled:opacity-40"
+                        className="flex-1 min-w-0 min-h-12 py-3 bg-transparent text-base font-normal outline-none disabled:opacity-40"
                         style={{ color: "#2F3437" }}
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="shrink-0 min-w-[44px] min-h-[44px] grid place-items-center -mr-2"
+                        className="month-flat shrink-0 w-11 h-11 grid place-items-center"
                         style={{ color: "#94A3B8" }}
                         aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
                       >
@@ -607,9 +608,9 @@ export default function SignInPage() {
                     </div>
                   </div>
                   {/* Remember Me & Forgot Password Row */}
-                  <div className="flex justify-between items-center gap-2 flex-wrap py-2">
-                    <label className="flex items-start gap-3 cursor-pointer group">
-                      <div className="relative mt-0.5">
+                  <div className="flex items-center justify-between gap-2 flex-wrap py-1">
+                    <label className="flex items-center gap-2.5 cursor-pointer group min-h-11">
+                      <div className="relative">
                         <input
                           type="checkbox"
                           checked={rememberMe}
@@ -640,15 +641,13 @@ export default function SignInPage() {
                           <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                         </svg>
                       </div>
-                      <div>
-                        <p className="text-sm font-medium leading-tight" style={{ color: "#475569" }}>Ingat Saya</p>
-                      </div>
+                      <p className="text-sm font-medium leading-tight" style={{ color: "#475569" }}>Ingat Saya</p>
                     </label>
 
                     <button
                       type="button"
                       onClick={() => alert("Silahkan hubungi Admin untuk reset password.")}
-                      className="text-xs font-bold transition-colors -my-2 py-2"
+                      className="month-flat text-xs font-bold transition-colors min-h-11 px-1"
                       style={{ color: "#2F8BF8" }}
                     >
                       Lupa password?
@@ -699,13 +698,13 @@ export default function SignInPage() {
                   {/* Note for Ingat Saya removed from checkbox label */}
 
                   <div
-                    className="w-full py-3.5 sm:py-4 px-8 rounded-[8px] text-white font-semibold text-sm flex items-center justify-center gap-2.5"
+                    className="w-full rounded-[8px] text-white font-semibold text-sm flex items-center justify-center"
                     style={{ background: "#1976D2", boxShadow: "0 8px 20px -10px rgba(25,118,210,0.55)" }}
                   >
                     <button
                       type="submit"
                       disabled={loading}
-                      className="w-full flex items-center justify-center gap-2.5 disabled:opacity-40"
+                      className="w-full min-h-12 py-3 px-6 flex items-center justify-center gap-2.5 disabled:opacity-40"
                       style={{ background: "transparent", border: 0, color: "#FFFFFF", font: "inherit", cursor: loading ? "default" : "pointer" }}
                     >
                       {loading ? (
@@ -849,16 +848,13 @@ export default function SignInPage() {
                 </div>
               </>
             )}
-
-            {/* Footer — di dalam blok konten supaya ikut terpusat di desktop */}
-            <p className="text-center text-[10px] mt-5 tracking-[0.65px]" style={{ color: "#94A3B8" }}>
-              e-Hadir v{appVersion}
-              {/* Tautan bantuan: membuka diagnosa DI DALAM dokumen aplikasi ini.
-                  Di iOS, PWA dan tab browser punya penyimpanan terpisah — membuka
-                  tab baru akan membaca storage yang salah dan hasilnya menyesatkan. */}
-
-            </p>
           </div>
+
+          {/* Footer versi — menempel di dasar layar: ruang kosong dihabiskan
+              margin auto blok di atasnya, jadi tidak menggantung di tengah */}
+          <p className="text-center text-[10px] pt-6 pb-4 tracking-[0.65px] shrink-0" style={{ color: "#94A3B8" }}>
+            e-Hadir v{appVersion}
+          </p>
         </div>
       </div>
         {/* Modal premium: akun disuspend */}
