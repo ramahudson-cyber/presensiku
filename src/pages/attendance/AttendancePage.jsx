@@ -1469,26 +1469,47 @@ export default function AttendancePage() {
 
       {/* Overlay Content */}
       <div className="absolute inset-0 z-10 flex flex-col pt-8 sm:pt-12 px-4 pb-4 pointer-events-none">
-        {/* Header biru — seperti header home, sudut bawah 100px, busur Varian D */}
+        {/* Header Ink & Lime — netral gelap + aksen lime, sudut bawah 32px, satu busur */}
         <div className="pointer-events-auto -mx-4 -mt-8 sm:-mt-12">
-          <div className="hero-card-bg text-white relative overflow-hidden px-4 pt-8 sm:pt-12 pb-7"
-            style={{ background: "#2F8BF8", borderRadius: "0 0 100px 100px" }}>
-            {/* Busur Varian D — dua busur lingkaran tipis di sudut kanan atas */}
-            <svg className="absolute inset-0 pointer-events-none" viewBox="0 0 390 260" preserveAspectRatio="none" aria-hidden="true">
-              <circle cx="368" cy="2" r="140" fill="none" stroke="#FFFFFF" strokeOpacity="0.28" strokeWidth="1.6" />
-              <circle cx="368" cy="2" r="102" fill="none" stroke="#FFFFFF" strokeOpacity="0.16" strokeWidth="1.4" />
+          <div className="hero-card-bg text-white relative overflow-hidden px-5 pt-8 sm:pt-12 pb-5"
+            style={{ background: "#18181B", borderRadius: "0 0 32px 32px", boxShadow: "0 14px 36px -14px rgba(24,24,27,0.55)" }}>
+            {/* Busur tunggal tipis di sudut kanan atas */}
+            <svg className="absolute inset-0 pointer-events-none" viewBox="0 0 390 200" preserveAspectRatio="none" aria-hidden="true">
+              <circle cx="398" cy="-52" r="132" fill="none" stroke="#FFFFFF" strokeOpacity="0.16" strokeWidth="1.4" />
             </svg>
             <div className="relative">
-              {/* Back + Presensi Title (putih, di dalam kartu biru) */}
-              <div className="flex items-center gap-3 mb-3">
-                <button onClick={() => navigate(-1)} aria-label="Kembali" className="active:scale-90 transition-transform min-w-11 min-h-11 flex items-center justify-center">
+              {/* Back + Presensi Title + pill radius */}
+              <div className="flex items-center gap-2.5">
+                <button onClick={() => navigate(-1)} aria-label="Kembali" className="-ml-2 active:scale-90 transition-transform min-w-11 min-h-11 flex items-center justify-center">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="text-white"><path d="M15 19l-7-7 7-7" /></svg>
                 </button>
-                <h1 className="text-xl font-bold text-white">Presensi</h1>
+                <h1 className="text-[17px] font-bold text-white leading-none">Presensi</h1>
+                <div className={`ml-auto flex items-center gap-1.5 h-[26px] px-2.5 rounded-full shrink-0 whitespace-nowrap ${
+                  locationStatus === "valid"
+                    ? "bg-white border border-white"
+                    : locationStatus === "invalid"
+                    ? "bg-red-500/25 border border-red-300/50"
+                    : "bg-white/15 border border-white/25"
+                }`}>
+                  <span className={`w-1.5 h-1.5 rounded-full ${
+                    locationStatus === "valid" ? "bg-emerald-500 shadow-[0_1px_2px_rgba(16,185,129,0.08)] animate-breathe" :
+                    locationStatus === "invalid" ? "bg-red-300" : "bg-white/50"
+                  }`}></span>
+                  <span className={`text-[10.5px] font-extrabold uppercase tracking-[0.3px] ${
+                    locationStatus === "valid" ? "text-[#18181B]" :
+                    locationStatus === "invalid" ? "text-red-100" :
+                    "text-white/70"
+                  }`}>
+                    {locationStatus === "valid" ? "Dalam Radius" :
+                     locationStatus === "invalid" ? "Luar Radius" :
+                     locationStatus === "checking" ? "Cek..." :
+                     "Error"}
+                  </span>
+                </div>
               </div>
-            {/* Row 1: Location + Status Pill */}
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-2.5 min-w-0">
+
+              {/* Lokasi presensi — satu baris penuh */}
+              <div className="flex items-center gap-2.5 mt-3">
                 <div className="w-8 h-8 rounded-[10px] bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round">
                     <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/>
@@ -1496,56 +1517,32 @@ export default function AttendancePage() {
                   </svg>
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[13px] font-extrabold text-white tracking-tight leading-tight">{matchedLocation?.name || puskesmasLocation.name || "Lokasi Presensi"}</p>
-                  <p className="text-[11px] font-semibold text-white/70 uppercase tracking-[0.5px]">Lokasi Presensi</p>
+                  <p className="text-[14px] font-bold text-white tracking-tight leading-tight truncate">{matchedLocation?.name || puskesmasLocation.name || "Lokasi Presensi"}</p>
+                  <p className="text-[10.5px] font-semibold text-white/60 mt-0.5">Lokasi presensi</p>
                 </div>
               </div>
-              <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full shrink-0 whitespace-nowrap ${
-                locationStatus === "valid"
-                  ? "bg-white border border-white"
-                  : locationStatus === "invalid"
-                  ? "bg-red-500/25 border border-red-300/50"
-                  : "bg-white/15 border border-white/25"
-              }`}>
-                <span className={`w-1.5 h-1.5 rounded-full ${
-                  locationStatus === "valid" ? "bg-emerald-500 shadow-[0_1px_2px_rgba(16,185,129,0.08)] animate-breathe" :
-                  locationStatus === "invalid" ? "bg-red-300" : "bg-white/50"
-                }`}></span>
-                <span className={`text-[11px] font-bold uppercase tracking-[0.3px] ${
-                  locationStatus === "valid" ? "text-[#1F74E0]" :
-                  locationStatus === "invalid" ? "text-red-100" :
-                  "text-white/70"
-                }`}>
-                  {locationStatus === "valid" ? "Dalam Radius" :
-                   locationStatus === "invalid" ? "Luar Radius" :
-                   locationStatus === "checking" ? "Cek..." :
-                   "Error"}
-                </span>
-              </div>
-            </div>
 
-            {/* Jam Server — WITA, tick per detik */}
-            <div className="mt-3 pt-3 border-t border-white/20">
-              <div className="text-center">
-                <div className="text-[44px] leading-none font-extrabold font-mono tabular-nums tracking-tight text-white">
-                  {witaClockStr}
+              {/* Jam Server — WITA, tick per detik; sinkron di kanan bawah */}
+              <div className="flex items-end justify-between gap-3 mt-3.5 pt-3 border-t border-white/20">
+                <div className="flex items-baseline gap-1 font-mono tabular-nums tracking-tight text-white leading-none">
+                  <span className="text-[40px] font-semibold">{witaClockStr.slice(0, 5)}</span>
+                  <span className="text-[17px] font-medium opacity-60">{witaClockStr.slice(5)}</span>
+                  <span className="ml-1.5 text-[9.5px] font-extrabold tracking-[0.16em] opacity-60">WITA</span>
                 </div>
-                <div className="flex items-center justify-center gap-1.5 mt-2">
-                  <span className="text-[11px] font-bold text-white/70 tracking-[0.5px]">Wita</span>
+                <div className="flex items-center gap-1.5 pb-1">
                   {serverTime ? (
                     <>
                       <span className="w-1.5 h-1.5 rounded-full bg-green-yellow shadow-[0_1px_2px_rgba(173,255,47,0.08)] animate-breathe"></span>
-                      <span className="text-[11px] font-semibold text-white/70">Tersinkron {syncTimeStr}</span>
+                      <span className="text-[10.5px] font-semibold text-white/70 whitespace-nowrap">Tersinkron {syncTimeStr}</span>
                     </>
                   ) : (
                     <>
                       <Loader2 size={10} className="animate-spin text-white/70" />
-                      <span className="text-[11px] font-semibold text-white/70">Sinkronisasi...</span>
+                      <span className="text-[10.5px] font-semibold text-white/70 whitespace-nowrap">Sinkronisasi...</span>
                     </>
                   )}
                 </div>
               </div>
-            </div>
             </div>
           </div>
         </div>
