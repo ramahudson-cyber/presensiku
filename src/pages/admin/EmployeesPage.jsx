@@ -170,6 +170,10 @@ const EmployeesPage = () => {
     && emp.id !== user?.id
     && !(user?.role !== 'super_admin' && emp.role === 'admin');
 
+  // Reset wajah hanya relevan untuk yang ikut absen (pegawai & kepala unit);
+  // admin tidak absen sehingga tidak punya verifikasi wajah.
+  const canResetFace = (emp) => ['pegawai', 'kepala_unit'].includes(emp.role);
+
   const confirmDeleteAction = async () => {
     if (!confirmDelete) return;
     const id = confirmDelete;
@@ -701,11 +705,13 @@ const EmployeesPage = () => {
                               <Trash2 size={15} />
                             </button>
                           )}
-                          <button onClick={() => setConfirmResetFace(emp)}
-                            className="p-1.5 text-amber-300 hover:bg-amber-500/15 rounded-lg transition-all hover:scale-110"
-                            title="Reset wajah">
-                            <ScanFace size={15} />
-                          </button>
+                          {canResetFace(emp) && (
+                            <button onClick={() => setConfirmResetFace(emp)}
+                              className="p-1.5 text-amber-300 hover:bg-amber-500/15 rounded-lg transition-all hover:scale-110"
+                              title="Reset wajah">
+                              <ScanFace size={15} />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -746,11 +752,13 @@ const EmployeesPage = () => {
                               <Trash2 size={14} />
                             </button>
                           )}
-                          <button onClick={() => setConfirmResetFace(emp)}
-                            className="p-1.5 text-amber-300 bg-amber-500/10 rounded-lg active:scale-95 transition-all"
-                            aria-label="Reset wajah">
-                            <ScanFace size={14} />
-                          </button>
+                          {canResetFace(emp) && (
+                            <button onClick={() => setConfirmResetFace(emp)}
+                              className="p-1.5 text-amber-300 bg-amber-500/10 rounded-lg active:scale-95 transition-all"
+                              aria-label="Reset wajah">
+                              <ScanFace size={14} />
+                            </button>
+                          )}
                         </div>
                       </div>
                       <div className="flex flex-wrap gap-1.5 mt-2">
