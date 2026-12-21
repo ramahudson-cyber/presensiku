@@ -6,6 +6,7 @@ import { supabase } from "../../lib/supabase";
 import { getBlockDeviceType, getDeviceType, isPegawaiWebBlocked, isNativePlatform } from "../../lib/devicePlatform";
 import { getCurrentVersion } from "../../services/updateService";
 import LogoEHadir from "../../components/LogoEHadir";
+import AuthSplitLayout from "../../components/AuthSplitLayout";
 import {
   getDeviceInfo,
   checkDeviceBinding,
@@ -158,6 +159,7 @@ export default function SignInPage() {
           document.querySelector("form")?.requestSubmit();
         }
       } catch {
+        // biometrik batal/gagal → biarkan pengguna login manual
       }
     };
     doBioLogin();
@@ -493,10 +495,11 @@ export default function SignInPage() {
   };
 
   return (
-    <div className="min-h-dvh w-full flex flex-col items-center overflow-hidden" style={{ background: "#FFFFFF" }}>
+    <AuthSplitLayout>
+    <div className="auth-split-login-root min-h-dvh w-full flex flex-col items-center overflow-hidden" style={{ background: "var(--login-page-bg, #FFFFFF)" }}>
       {/* KARTU LOGIN TUNGGAL — putih penuh, tanpa header biru & tanpa bottom sheet */}
       <div
-        className="relative w-full max-w-[440px] flex-1 flex flex-col overflow-hidden bg-white"
+        className="auth-split-login-card relative w-full max-w-[440px] flex-1 flex flex-col overflow-hidden bg-white"
       >
         {/* Di desktop (md ke atas) isi kartu dipusatkan vertikal: container
             jadi flex-col dan blok konten memakai margin auto — margin auto
@@ -881,5 +884,6 @@ export default function SignInPage() {
           </div>
         )}
     </div>
+    </AuthSplitLayout>
   );
 }

@@ -2,10 +2,17 @@ import { useNavigate } from "react-router-dom";
 import { getCurrentVersion } from "../../services/updateService";
 import { WELCOME_BG_DATA_URI } from "../../assets/welcomeBg";
 import LogoEHadir from "../../components/LogoEHadir";
+import SignInPage from "./SignInPage";
+import useIsDesktop from "../../hooks/useIsDesktop";
 
 export default function WelcomePage() {
   const navigate = useNavigate();
+  const desktop = useIsDesktop();
   const appVersion = getCurrentVersion().version;
+
+  // Desktop: satu layar 2 kolom (sambutan + login) langsung bisa dipakai.
+  // HP: tetap alur lama welcome → "Mulai Sekarang" → /login.
+  if (desktop) return <SignInPage />;
 
   return (
     <div className="welcome-frame">
