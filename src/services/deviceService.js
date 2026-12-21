@@ -207,11 +207,13 @@ export async function checkDeviceBinding(userId, deviceInfo) {
     };
   } catch (err) {
     console.error("❌ checkDeviceBinding error:", err);
+    // Gagal cek TIDAK boleh meloloskan device tanpa verifikasi (fail-open):
+    // perlakukan seperti device baru sehingga OTP tetap diminta.
     return {
-      canLogin: true,
-      isRegistered: true,
-      isTrusted: true,
-      requiresOtp: false,
+      canLogin: false,
+      isRegistered: false,
+      isTrusted: false,
+      requiresOtp: true,
       message: "Gagal cek device: " + err.message,
     };
   }
@@ -227,6 +229,9 @@ export async function checkDeviceRequestStatus(userId, visitorId) {
       .select("*")
       .eq("user_id", userId)
       .eq("visitor_id", visitorId)
+      // approved hanya berlaku selama perangkatnya masih terikat; request basi
+      // dari perangkat yang sudah dihapus admin tidak boleh meloloskan login.
+      .in("status", ["pending", "approved"])
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle();
