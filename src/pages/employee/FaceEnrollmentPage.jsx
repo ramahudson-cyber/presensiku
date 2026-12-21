@@ -10,6 +10,7 @@ import FaceCameraView from "../../components/FaceCameraView";
 import {
   captureDescriptor,
   averageDescriptors,
+  checkPassiveLiveness,
   MODEL_VERSION,
 } from "../../lib/faceRecognition";
 
@@ -61,6 +62,20 @@ export default function FaceEnrollmentPage() {
     if (capturing || samples.length >= SAMPLES) return;
     setCapturing(true);
     try {
+      // Liveness dulu: wajah asli selalu bergerak sedikit; foto diam tidak.
+      // Tanpa ini siapa pun bisa mendaftarkan foto orang lain.
+      const live = await checkPassiveLiveness(videoRef.current);
+      if (!live.ok) {
+        toast.warning(
+          live.reason === "none"
+            ? "Wajah tidak terdeteksi. Dekatkan wajah ke kamera."
+            : live.reason === "static"
+              ? "Wajah terdeteksi tapi tidak ada gerakan. Pastikan Anda yang di depan kamera, bukan foto."
+              : "Pemeriksaan wajah gagal. Coba lagi.",
+          { position: "bottom-center" }
+        );
+        return;
+      }
       const res = await captureDescriptor(videoRef.current);
       if (!res.ok) {
         toast.warning(

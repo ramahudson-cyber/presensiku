@@ -10,10 +10,11 @@ import PullToRefreshIndicator from "../../components/PullToRefreshIndicator";
 import { toast } from 'react-toastify';
 import {
   UserPlus, Pencil, Trash2, X, Search, Users, Mail,
-  Briefcase, User, IdCard, Copy, KeyRound,
+  Briefcase, User, IdCard, Copy, KeyRound, ScanFace,
 } from 'lucide-react';
 import ConfirmSheet from '../../components/ConfirmSheet';
 import Skeleton from '../../components/Skeleton';
+import { resetFaceEnrollment } from '../../services/faceService';
 
 const POSITIONS = [
   "Cleaning Service", "Driver", "Satpam", "Manajemen",
@@ -67,6 +68,8 @@ const EmployeesPage = () => {
   const [showForm, setShowForm] = useState(false);
   const [search, setSearch] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(null);
+  // Pegawai yang wajahnya akan di-reset (nama disimpan untuk pesan konfirmasi).
+  const [confirmResetFace, setConfirmResetFace] = useState(null);
   // Password awal pegawai yang baru dibuat — ditampilkan SEKALI ke admin
   // (modal + tombol salin) lalu dibuang; tidak disimpan di state lain.
   const [createdPassword, setCreatedPassword] = useState(null);
@@ -141,6 +144,21 @@ const EmployeesPage = () => {
       return;
     }
     setConfirmDelete(employee.id);
+  };
+
+  // Reset wajah: hapus pendaftaran wajah pegawai agar ia bisa daftar ulang.
+  // Dipakai saat wajah berubah sah (usia, kacamata, kamera baru) atau saat
+  // ada kecurigaan penyalahgunaan. RLS membatasi ke instansi admin sendiri.
+  const resetFaceAction = async () => {
+    if (!confirmResetFace) return;
+    const target = confirmResetFace;
+    setConfirmResetFace(null);
+    try {
+      await resetFaceEnrollment(target.id);
+      toast.success(`Wajah ${target.full_name || 'pegawai'} berhasil di-reset`);
+    } catch (err) {
+      toast.error(toUserMessage(err, 'Gagal reset wajah'));
+    }
   };
 
   // Tombol hapus hanya tampil bila memang boleh:
@@ -683,6 +701,11 @@ const EmployeesPage = () => {
                               <Trash2 size={15} />
                             </button>
                           )}
+                          <button onClick={() => setConfirmResetFace(emp)}
+                            className="p-1.5 text-amber-300 hover:bg-amber-500/15 rounded-lg transition-all hover:scale-110"
+                            title="Reset wajah">
+                            <ScanFace size={15} />
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -723,6 +746,11 @@ const EmployeesPage = () => {
                               <Trash2 size={14} />
                             </button>
                           )}
+                          <button onClick={() => setConfirmResetFace(emp)}
+                            className="p-1.5 text-amber-300 bg-amber-500/10 rounded-lg active:scale-95 transition-all"
+                            aria-label="Reset wajah">
+                            <ScanFace size={14} />
+                          </button>
                         </div>
                       </div>
                       <div className="flex flex-wrap gap-1.5 mt-2">
@@ -751,6 +779,11 @@ const EmployeesPage = () => {
     <ConfirmSheet open={!!confirmDelete} onClose={() => setConfirmDelete(null)}
       title="Hapus Pegawai" message="Yakin hapus pegawai ini?"
       confirmText="Ya, Hapus" onConfirm={confirmDeleteAction} />
+
+    <ConfirmSheet open={!!confirmResetFace} onClose={() => setConfirmResetFace(null)}
+      title="Reset Wajah"
+      message={`Hapus data wajah ${confirmResetFace?.full_name || 'pegawai ini'}? Ia bisa mendaftar ulang wajah dari halaman Profil.`}
+      confirmText="Ya, Reset" onConfirm={resetFaceAction} />
     </>
   );
 };
