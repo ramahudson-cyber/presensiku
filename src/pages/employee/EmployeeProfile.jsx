@@ -203,6 +203,12 @@ export default function EmployeeProfile() {
   const avatarUrl = user?.avatar_url || user?.user_metadata?.avatar_url || null;
   const initial = user?.full_name?.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase() || '--';
   const unitKerja = user?.organization?.name || user?.department || '-';
+  // Title Case per kata; token bergelar (A.Md.Kom, S.Kep., dll.) dibiarkan
+  // apa adanya supaya kapitalisasi gelar tidak rusak.
+  const titleCaseName = (nama) => (nama || '').split(' ').map((w) => {
+    if (/[.]/.test(w)) return w;
+    return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+  }).join(' ');
 
   const handleLogout = async () => {
     setLoggingOut(true);
@@ -275,8 +281,8 @@ export default function EmployeeProfile() {
               nama instansi yang sama dengan nama tampil dua kali). */}
           <div className="px-5 pb-14" style={{ paddingTop: 58 }}>
             <div className="flex items-center gap-1.5 flex-wrap">
-              <h2 className="text-[22px] font-bold tracking-tight leading-tight" style={{ color: '#0F172A' }}>
-                {user?.full_name || '-'}
+              <h2 className="text-[22px] font-bold tracking-tight leading-tight break-words" style={{ color: '#0F172A' }}>
+                {titleCaseName(user?.full_name) || '-'}
               </h2>
             </div>
 
@@ -311,14 +317,14 @@ export default function EmployeeProfile() {
           className="rounded-t-[28px] bg-white pt-2 pb-2 flex-1"
           style={{ boxShadow: '0 -1px 2px rgba(15,23,42,0.05), inset 0 1px 0 rgba(255,255,255,0.06)' }}
         >
-          <div className="space-y-3.5 pt-1 pb-3">
+          <div className="space-y-3.5 pt-1 pb-3 px-5">
 
         {/* ─── INFORMASI AKUN ─── */}
         <Card>
           <CardHeader title="Informasi Akun" subtitle={user?.role || 'Pegawai'} />
           <div className="px-1 pb-2 pt-0.5">
             <InfoRow icon={icons.user} label="Nama Lengkap"
-              value={user?.full_name || '-'} active />
+              value={titleCaseName(user?.full_name) || '-'} active />
             <InfoRow icon={icons.atSign} label="Username"
               value={user?.username || user?.email?.split('@')[0] || '-'} active />
             <InfoRow icon={icons.idCard} label="Jabatan"
@@ -433,7 +439,7 @@ export default function EmployeeProfile() {
             )}
             <div className="min-w-0 flex-1">
               <div className="text-[22px] font-extrabold tracking-tight truncate" style={{ color: T.text }}>
-                {user?.full_name || '-'}
+                {titleCaseName(user?.full_name) || '-'}
               </div>
               <div className="mt-2 inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold"
                 style={{ background: T.iconBg, color: '#154E9C' }}>
@@ -457,7 +463,7 @@ export default function EmployeeProfile() {
               <p className="text-sm mt-1" style={{ color: T.textSec }}>Data akun yang digunakan di seluruh aplikasi</p>
               <div className="mt-4">
                 {[
-                  [icons.user, 'Nama lengkap', user?.full_name || '-'],
+                  [icons.user, 'Nama lengkap', titleCaseName(user?.full_name) || '-'],
                   [icons.atSign, 'Username', user?.username || user?.email?.split('@')[0] || '-'],
                   [icons.idCard, 'Jabatan', user?.position || '-'],
                   [icons.building, 'Unit kerja', unitKerja],
