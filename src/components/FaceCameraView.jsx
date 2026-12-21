@@ -22,7 +22,7 @@ const T = {
  * Kamera selalu dimatikan saat unmount — kalau tidak, lampu kamera HP
  * menyala terus setelah pengguna menutup layar.
  */
-export default function FaceCameraView({ onReady, hint, busy = false, videoRef: outerVideoRef, layout = "circle", error = null }) {
+export default function FaceCameraView({ onReady, hint, busy = false, videoRef: outerVideoRef, layout = "circle", error = null, scanBottom = 128 }) {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const timerRef = useRef(null);
@@ -157,8 +157,9 @@ export default function FaceCameraView({ onReady, hint, busy = false, videoRef: 
           </div>
         )}
 
-        {/* Lingkaran pemindai + pill status + instruksi (di antara header & tombol) */}
-        <div className="absolute inset-x-0 top-24 bottom-32 z-10 flex flex-col items-center justify-center px-6">
+        {/* Lingkaran pemindai + pill status + instruksi (di antara header & tombol).
+            scanBottom diatur pemanggil: 128 untuk absensi, lebih besar bila ada panel bawah. */}
+        <div className="absolute inset-x-0 top-24 z-10 flex flex-col items-center justify-center px-6" style={{ bottom: scanBottom }}>
           <div className="relative" style={{ width: "calc(min(240px, 72vw) + 32px)", height: "calc(min(240px, 72vw) + 32px)" }}>
             {/* Lingkaran: border tegas + cutout gelap di luarnya */}
             <div
@@ -209,7 +210,7 @@ export default function FaceCameraView({ onReady, hint, busy = false, videoRef: 
 
           {/* Instruksi — relative agar tidak tertutup box-shadow cutout lingkaran */}
           <p className="relative mt-3 text-center text-[13px]" style={{ color: "rgba(255,255,255,0.75)", margin: 0 }}>
-            Pastikan wajah Anda berada di dalam lingkaran
+            {hint || "Pastikan wajah Anda berada di dalam lingkaran"}
           </p>
         </div>
       </div>
