@@ -504,7 +504,13 @@ export default function SignInPage() {
             pendek/landscape tetap bisa di-scroll dari atas (aman dari
             clipping yang terjadi kalau pakai justify-center). Di HP (<md)
             tidak berubah: tetap menempel ke atas seperti yang disetujui. */}
-        <div className="flex-1 min-h-0 overflow-y-auto px-6 pb-7 pt-6 md:flex md:flex-col">
+        <div className="flex-1 min-h-0 overflow-y-auto px-6 pb-7 pt-6 md:flex md:flex-col"
+          style={{
+            paddingTop: "calc(env(safe-area-inset-top, 0px) + 24px)",
+            paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 28px)",
+            paddingLeft: "calc(env(safe-area-inset-left, 0px) + 24px)",
+            paddingRight: "calc(env(safe-area-inset-right, 0px) + 24px)",
+          }}>
           {/* CARD — desktop: form login & OTP dalam kartu di atas latar abu muda;
               mobile tetap full-bleed di sheet putih */}
           <div className="w-full md:my-auto">
@@ -598,7 +604,7 @@ export default function SignInPage() {
                     </div>
                   </div>
                   {/* Remember Me & Forgot Password Row */}
-                  <div className="flex justify-between items-center py-2">
+                  <div className="flex justify-between items-center gap-2 flex-wrap py-2">
                     <label className="flex items-start gap-3 cursor-pointer group">
                       <div className="relative mt-0.5">
                         <input
@@ -639,7 +645,7 @@ export default function SignInPage() {
                     <button
                       type="button"
                       onClick={() => alert("Silahkan hubungi Admin untuk reset password.")}
-                      className="text-xs font-bold transition-colors"
+                      className="text-xs font-bold transition-colors -my-2 py-2"
                       style={{ color: "#2F8BF8" }}
                     >
                       Lupa password?
@@ -724,7 +730,7 @@ export default function SignInPage() {
                   <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight" style={{ color: "#0F172A" }}>
                     Verifikasi OTP
                   </h2>
-                  <p className="text-xs sm:text-sm mt-2" style={{ color: "#475569" }}>
+                  <p className="text-xs sm:text-sm mt-2 break-all" style={{ color: "#475569" }}>
                     Kode dikirim ke {userEmail}
                   </p>
                   <div className="mt-3 p-2.5 rounded-[12px]" style={{ background: "#FEFCE8", border: "1px solid #FDE68A" }}>
@@ -805,7 +811,7 @@ export default function SignInPage() {
                   <p className="text-xs" style={{ color: "#475569" }}>
                     Status: <span className="font-bold" style={{ color: "#2F8BF8" }}>Pending</span>
                   </p>
-                  <p className="text-[10px] mt-1" style={{ color: "#94A3B8" }}>{deviceInfo?.deviceName}</p>
+                  <p className="text-[10px] mt-1 truncate" style={{ color: "#94A3B8" }}>{deviceInfo?.deviceName}</p>
                 </div>
                 {error && (
                   <div className="mb-4 p-3 rounded-[14px] flex items-start gap-2.5"
@@ -856,7 +862,7 @@ export default function SignInPage() {
         {showSuspendModal && (
           <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 animate-fade-in">
             <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
-            <div className="relative z-10 w-full max-w-sm rounded-[28px] border border-white/10 p-7 text-center animate-slide-up"
+            <div className="relative z-10 w-full max-w-sm max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[28px] border border-white/10 p-7 text-center animate-slide-up"
               style={{ background: 'linear-gradient(160deg, #2A1745 0%, #17102B 100%)', boxShadow: '0 2px 4px rgba(0,0,0,0.04)' }}>
               <div className="w-14 h-14 rounded-full bg-rose-500/15 flex items-center justify-center mx-auto mb-4">
                 <XCircle size={28} className="text-rose-400" />
