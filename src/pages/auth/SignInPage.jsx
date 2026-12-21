@@ -496,7 +496,7 @@ export default function SignInPage() {
 
   return (
     <AuthSplitLayout>
-    <div className="auth-split-login-root min-h-dvh w-full flex flex-col items-center overflow-hidden" style={{ background: "var(--login-page-bg, #FFFFFF)" }}>
+    <div className="auth-split-login-root h-dvh md:h-auto md:min-h-dvh w-full flex flex-col items-center overflow-hidden" style={{ background: "var(--login-page-bg, #FFFFFF)" }}>
       {/* KARTU LOGIN TUNGGAL — putih penuh, tanpa header biru & tanpa bottom sheet */}
       <div
         className="auth-split-login-card relative w-full max-w-[440px] flex-1 flex flex-col overflow-hidden bg-white"
