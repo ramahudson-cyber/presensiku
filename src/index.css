@@ -836,10 +836,11 @@ textarea::placeholder { color: #94a3b8; }
 .bg-black\/40 { background-color: rgba(241,245,249,0.8); }
 .Toastify__close-button { color: #64748b; }
 
-/* Scrollbar */
-::-webkit-scrollbar { width: 4px }
-::-webkit-scrollbar-track { background: transparent }
-::-webkit-scrollbar-thumb { background: rgba(99,102,241,0.2); border-radius: 4px; }
+/* Scrollbar — indikator disembunyikan di seluruh aplikasi (permintaan
+   pemilik: strip ungu tipis di tepi kanan mengganggu). Scroll tetap jalan.
+   width/height 0 wajib: display:none saja diabaikan WebView Android. */
+::-webkit-scrollbar { width: 0; height: 0; display: none; }
+html { scrollbar-width: none; -ms-overflow-style: none; }
 
 /* Table */
 .bg-white\/5 thead tr,
@@ -856,8 +857,10 @@ textarea::placeholder { color: #94a3b8; }
   .professional-ambient-bg, .professional-grid-bg { animation: none }
 }
 
+/* Netral: bar disembunyikan global (lihat aturan ::-webkit-scrollbar di atas). */
 .scrollbar-thin::-webkit-scrollbar {
-  width: 4px;
+  width: 0;
+  height: 0;
 }
 .scrollbar-thin::-webkit-scrollbar-track {
   background: transparent;
