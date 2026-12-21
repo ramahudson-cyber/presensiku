@@ -194,7 +194,7 @@ export default function Sidebar({ menuOpen = false, setMenuOpen = () => {} }) {
       )}
       <aside
         className={`fixed top-0 left-0 h-full w-[260px] sidebar-gradient flex flex-col z-40 shadow-2xl shadow-blue-950/20 transition-transform duration-300
-        ${isAdminSidebar ? "overflow-y-auto overflow-x-hidden no-scrollbar" : ""}
+        ${isAdminSidebar ? "overflow-hidden" : ""}
         ${menuOpen ? "translate-x-0" : "-translate-x-full xl:translate-x-0"}`}
         style={{ paddingTop: "env(safe-area-inset-top)" }}
       >
@@ -268,7 +268,7 @@ export default function Sidebar({ menuOpen = false, setMenuOpen = () => {} }) {
         {/* Menu — admin: padding kanan 0 agar indikator aktif menempel
             ke tepi sidebar; scroll pindah ke aside supaya lengkungan
             cekung indikator tidak terpotong. Pegawai: tidak berubah. */}
-        <nav ref={navRef} className={isAdminSidebar ? "flex-1 pl-3 pr-0 py-4 space-y-1 relative" : "flex-1 px-3 py-4 space-y-1 overflow-y-auto"}>
+        <nav ref={navRef} className={isAdminSidebar ? "flex-1 min-h-0 overflow-y-auto overflow-x-hidden no-scrollbar pl-3 pr-0 py-4 space-y-1 relative" : "flex-1 px-3 py-4 space-y-1 overflow-y-auto"}>
           {isAdminSidebar && (
             <div ref={indicatorRef} className="sidebar-indicator" style={{ opacity: 0 }} aria-hidden="true" />
           )}
