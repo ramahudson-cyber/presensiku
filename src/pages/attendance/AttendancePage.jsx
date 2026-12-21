@@ -921,6 +921,9 @@ export default function AttendancePage() {
     if (!(await passFaceGate("checkin"))) return;
     setSaving(true);
     try {
+      // Posisi segar diambil DULU: deteksi mock membaca fix yang benar-benar
+      // diterima aplikasi, jadi fix mock yang baru masuk harus sudah ada.
+      const freshLoc = await getCurrentPosition();
       const mockCheck = await detectMockLocation();
       const integrityVerdict = await fetchIntegrityVerdict();
       const integritySignal = buildIntegritySignal(mockCheck, { deviceVisitorId, integrityVerdict });
@@ -931,7 +934,7 @@ export default function AttendancePage() {
         // Sertakan koordinat terakhir yang diketahui agar kolom lat/lng/accuracy terisi.
         logSecurityEvent("MOCK_REJECTED", {
           severity: mockCheck.emulator ? "critical" : "warning",
-          location: { ...integritySignal, ...(currentCoords || {}) },
+          location: { ...integritySignal, ...freshLoc },
           violations: mockCheck.emulator ? ["emulator"] : ["mock_location"],
         });
         setSaving(false);
@@ -976,7 +979,6 @@ export default function AttendancePage() {
         return;
       }
 
-      const freshLoc = await getCurrentPosition();
       const isFake = (freshLoc.accuracy < 3) && (freshLoc.altitude === null || freshLoc.altitude === 0);
       if (isFake) {
         setIsFakeGPS(true);
@@ -1257,6 +1259,9 @@ export default function AttendancePage() {
     if (!(await passFaceGate("checkout"))) return;
     setSaving(true);
     try {
+      // Posisi segar diambil DULU: deteksi mock membaca fix yang benar-benar
+      // diterima aplikasi, jadi fix mock yang baru masuk harus sudah ada.
+      const freshLoc = await getCurrentPosition();
       const mockCheck = await detectMockLocation();
       const integrityVerdict = await fetchIntegrityVerdict();
       const integritySignal = buildIntegritySignal(mockCheck, { deviceVisitorId, integrityVerdict });
@@ -1283,7 +1288,6 @@ export default function AttendancePage() {
         return;
       }
 
-      const freshLoc = await getCurrentPosition();
       const isFake = (freshLoc.accuracy < 3) && (freshLoc.altitude === null || freshLoc.altitude === 0);
       if (isFake) {
         setIsFakeGPS(true);

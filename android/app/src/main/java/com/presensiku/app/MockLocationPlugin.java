@@ -2,9 +2,7 @@ package com.presensiku.app;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
-import android.app.AppOpsManager;
 import android.content.Context;
-import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.location.Location;
 import android.location.LocationManager;
@@ -23,17 +21,14 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /**
  * Deteksi mock/fake location untuk keperluan anti-fraud absensi.
  *
- * Tiga sumber deteksi:
- *  1. AppOpsManager op "android:mock_location" — aplikasi mana pun yang
- *     diizinkan memalsukan lokasi (Developer Options > Mock location app).
- *  2. Flag mock pada fix GPS terakhir yang masih segar (< 10 menit).
- *  3. Setting lama Settings.Secure.ALLOW_MOCK_LOCATION (Android < 6.0).
+ * Sumber deteksi:
+ *  1. Flag mock pada SETIAP fix yang diterima (listener) + fix terakhir yang
+ *     masih segar (< 10 menit) — sinyal paling andal tanpa izin sistem.
+ *  2. Setting lama Settings.Secure.ALLOW_MOCK_LOCATION (Android < 6.0).
+ *  3. Emulator/root dan akurasi fix yang terlalu sempurna (heuristik tambahan).
  */
 @CapacitorPlugin(
     name = "MockLocationPlugin",
@@ -51,9 +46,18 @@ public class MockLocationPlugin extends Plugin {
 
     private static final long MAX_FIX_AGE_MS = 10L * 60 * 1000;
 
+    // Listener fix terakhir. Satu-satunya sinyal mock yang andal tanpa izin
+    // sistem adalah flag pada fix yang BENAR-BENAR diterima aplikasi
+    // (Location.isMock). getLastKnownLocation saja tidak cukup: fix mock bisa
+    // masuk setelah snapshot diambil, dan provider bisa mengembalikan fix lama.
+    private static volatile boolean fixMocked = false;
+    private static volatile boolean fixListenerStarted = false;
+    private static Location lastLocation;
+
     @PluginMethod
     public void detect(PluginCall call) {
         if (getPermissionState("mockLocation") == PermissionState.GRANTED) {
+            startFixListener();
             runDetection(call);
         } else {
             requestPermissionForAlias("mockLocation", call, "mockPermissionCallback");
@@ -63,37 +67,57 @@ public class MockLocationPlugin extends Plugin {
     @PermissionCallback
     private void mockPermissionCallback(PluginCall call) {
         // Deteksi AppOps tetap berjalan walau izin lokasi ditolak.
+        if (getPermissionState("mockLocation") == PermissionState.GRANTED) startFixListener();
         runDetection(call);
     }
+
+    @SuppressLint("MissingPermission")
+    private void startFixListener() {
+        if (fixListenerStarted) return;
+        if (ContextCompat.checkSelfPermission(getContext(), Manifest.permission.ACCESS_FINE_LOCATION)
+                != PackageManager.PERMISSION_GRANTED) return;
+        try {
+            LocationManager lm = (LocationManager) getContext().getSystemService(Context.LOCATION_SERVICE);
+            if (lm == null) return;
+            lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, locationListener);
+            lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 1000L, 0f, locationListener);
+            fixListenerStarted = true;
+        } catch (Exception ignored) {
+        }
+    }
+
+    private final android.location.LocationListener locationListener =
+        new android.location.LocationListener() {
+            @Override
+            public void onLocationChanged(Location location) {
+                if (location == null) return;
+                lastLocation = location;
+                if (isMock(location)) fixMocked = true;
+            }
+            @Override public void onProviderEnabled(String provider) {}
+            @Override public void onProviderDisabled(String provider) {}
+            @Override public void onStatusChanged(String provider, int status, android.os.Bundle extras) {}
+        };
 
     @SuppressLint("InlinedApi")
     private void runDetection(PluginCall call) {
         Context ctx = getContext();
-        boolean mockAppDetected = false;
         boolean lastFixMocked = false;
         boolean hasRecentFix = false;
         boolean legacyMockSetting = false;
-        List<String> mockApps = new ArrayList<>();
 
-        // 1) Aplikasi dengan izin mock location aktif.
-        try {
-            AppOpsManager ops = (AppOpsManager) ctx.getSystemService(Context.APP_OPS_SERVICE);
-            PackageManager pm = ctx.getPackageManager();
-            List<PackageInfo> installed = pm.getInstalledPackages(0);
-            if (ops != null && installed != null) {
-                for (PackageInfo pkg : installed) {
-                    if (pkg.applicationInfo == null) continue;
-                    int mode = checkMockOp(ops, pkg.applicationInfo.uid, pkg.packageName);
-                    if (mode == AppOpsManager.MODE_ALLOWED) {
-                        mockApps.add(pkg.packageName);
-                        mockAppDetected = true;
-                    }
-                }
-            }
-        } catch (Exception ignored) {
+        // 1) AppOps antar-paket dihapus: tanpa izin sistem (GET_APP_OPS_STATS)
+        //    hasilnya selalu kosong, jadi hanya memberi rasa aman palsu.
+        //    Deteksi utamanya flag mock pada fix yang benar-benar diterima
+        //    (listener di startFixListener) + fix terakhir di bawah.
+        // 2) Flag mock: dari listener (semua fix yang diterima sejak halaman
+        //    dibuka) atau fix terakhir yang masih segar.
+        lastFixMocked = fixMocked;
+        if (!lastFixMocked && lastLocation != null
+                && System.currentTimeMillis() - lastLocation.getTime() <= MAX_FIX_AGE_MS
+                && isMock(lastLocation)) {
+            lastFixMocked = true;
         }
-
-        // 2) Flag mock pada fix terakhir yang masih segar.
         try {
             if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_FINE_LOCATION)
                     == PackageManager.PERMISSION_GRANTED) {
@@ -140,15 +164,12 @@ public class MockLocationPlugin extends Plugin {
         boolean suspiciousConsistency = hasSuspiciousFixConsistency(ctx);
 
         JSArray appsArray = new JSArray();
-        for (String app : mockApps) {
-            appsArray.put(app);
-        }
 
-        boolean isMock = mockAppDetected || lastFixMocked || legacyMockSetting
+        boolean isMock = lastFixMocked || legacyMockSetting
                 || emulator || suspiciousConsistency;
 
         JSObject result = new JSObject();
-        result.put("mockAppDetected", mockAppDetected);
+        result.put("mockAppDetected", false);
         result.put("mockApps", appsArray);
         result.put("lastFixMocked", lastFixMocked);
         result.put("hasRecentFix", hasRecentFix);
@@ -269,33 +290,6 @@ public class MockLocationPlugin extends Plugin {
             return v == null ? null : v.toString();
         } catch (Exception e) {
             return null;
-        }
-    }
-
-    private int checkMockOp(AppOpsManager ops, int uid, String packageName) {
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                return ops.unsafeCheckOpNoThrow("android:mock_location", uid, packageName);
-            }
-            // Di bawah Android 10, versi int dari checkOpNoThrow adalah API @hide —
-            // diakses lewat refleksi.
-            int opCode = mockOpCodeLegacy();
-            if (opCode < 0) return AppOpsManager.MODE_DEFAULT;
-            Object mode = AppOpsManager.class
-                .getMethod("checkOpNoThrow", int.class, int.class, String.class)
-                .invoke(ops, opCode, uid, packageName);
-            return (Integer) mode;
-        } catch (Exception e) {
-            return AppOpsManager.MODE_DEFAULT;
-        }
-    }
-
-    /** AppOpsManager.OP_MOCK_LOCATION adalah konstanta @hide — diambil via refleksi. */
-    private int mockOpCodeLegacy() {
-        try {
-            return AppOpsManager.class.getField("OP_MOCK_LOCATION").getInt(null);
-        } catch (Exception e) {
-            return -1;
         }
     }
 

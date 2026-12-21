@@ -1,10 +1,10 @@
 {
-  "version": "1.8.5",
-  "versionCode": 33,
-  "webVersionCode": 147,
-  "apkUrl": "https://github.com/ramahudson-cyber/presensiku/releases/download/v1.8.5/app-release.apk",
+  "version": "1.8.6",
+  "versionCode": 34,
+  "webVersionCode": 148,
+  "apkUrl": "https://github.com/ramahudson-cyber/presensiku/releases/download/v1.8.6/app-release.apk",
   "apkUrlFallback": "https://github.com/ramahudson-cyber/presensiku/releases/latest/download/app-release.apk",
-  "changelog": "Perbaikan login Android: keyboard tidak lagi menutup form dengan layar biru.",
+  "changelog": "Deteksi Fake GPS diperkuat: flag mock pada setiap fix lokasi yang diterima, dan APK yang tidak bisa memverifikasi lokasi ditolak.",
   "requiresNativeUpdate": true,
   "forceUpdate": false
 }
