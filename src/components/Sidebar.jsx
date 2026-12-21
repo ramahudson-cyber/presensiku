@@ -194,7 +194,7 @@ export default function Sidebar({ menuOpen = false, setMenuOpen = () => {} }) {
       )}
       <aside
         className={`fixed top-0 left-0 h-full w-[260px] sidebar-gradient flex flex-col z-40 shadow-2xl shadow-blue-950/20 transition-transform duration-300
-        ${isAdminSidebar ? "overflow-y-auto overflow-x-hidden" : ""}
+        ${isAdminSidebar ? "overflow-y-auto overflow-x-hidden no-scrollbar" : ""}
         ${menuOpen ? "translate-x-0" : "-translate-x-full xl:translate-x-0"}`}
         style={{ paddingTop: "env(safe-area-inset-top)" }}
       >
