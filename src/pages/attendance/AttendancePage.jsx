@@ -111,6 +111,28 @@ export default function AttendancePage() {
   // Tahap proses absen saat ini ("Mengambil lokasi GPS..." dst). Ditampilkan
   // di layar supaya macet di HP bisa dilaporkan dengan tahap yang pasti.
   const [saveStage, setSaveStage] = useState("");
+  // Detik berjalan selama menyimpan, untuk melaporkan macet dengan durasi.
+  const [stageSeconds, setStageSeconds] = useState(0);
+  useEffect(() => {
+    if (!saving) { setStageSeconds(0); return; }
+    const t = setInterval(() => setStageSeconds((s) => s + 1), 1000);
+    return () => clearInterval(t);
+  }, [saving]);
+  // Watchdog: apa pun yang menggantung, tombol tidak boleh berputar selamanya.
+  // runId mencegah proses lama (yang baru selesai setelah watchdog) menimpa
+  // state proses baru yang dimulai pengguna.
+  const saveWatchdogRef = useRef(null);
+  const saveRunRef = useRef(0);
+  const startSaveWatchdog = (runId) => {
+    clearTimeout(saveWatchdogRef.current);
+    saveWatchdogRef.current = setTimeout(() => {
+      if (saveRunRef.current !== runId) return;
+      setSaving(false);
+      setSaveStage("");
+      setError("Absen melebihi batas waktu. Periksa koneksi/GPS lalu coba lagi.");
+    }, 45000);
+  };
+  const stopSaveWatchdog = () => clearTimeout(saveWatchdogRef.current);
   // M3: fetch awal status + jadwal hari ini (skeleton sampai keduanya selesai).
   const [initialLoading, setInitialLoading] = useState(true);
   // Definisi shift untuk baris absensi malam kemarin (lintas malam) —
@@ -929,7 +951,9 @@ export default function AttendancePage() {
     // Gerbang wajah: dijalankan di DEPAN, sebelum validasi & penyimpanan lama.
     // Kalau flag mati, fungsi ini langsung meloloskan tanpa efek samping.
     if (!(await passFaceGate("checkin"))) return;
+    const runId = ++saveRunRef.current;
     setSaving(true);
+    startSaveWatchdog(runId);
     try {
       // Posisi segar diambil DULU: deteksi mock membaca fix yang benar-benar
       // diterima aplikasi, jadi fix mock yang baru masuk harus sudah ada.
@@ -1111,13 +1135,14 @@ export default function AttendancePage() {
 	        // Tanpa jadwal: absen hanya boleh bila ada lembur DISETUJUI hari ini
 	        // (mis. lembur hari libur). Kehadiran ini yang membuat uang lembur
 	        // masuk slip gaji, jadi server mengizinkannya lewat jalur khusus.
-	        const { data: otRows } = await supabase
-	          .from("overtime_requests")
-	          .select("id")
-	          .eq("user_id", user.id)
-	          .eq("date", today)
-	          .eq("status", "approved")
-	          .limit(1);
+        const { data: otRows } = await runSupabaseRequest((signal) => supabase
+          .from("overtime_requests")
+          .select("id")
+          .eq("user_id", user.id)
+          .eq("date", today)
+          .eq("status", "approved")
+          .limit(1)
+          .abortSignal(signal));
 
 	        if (!otRows?.length) {
 	          setError("Tidak ada jadwal kerja hari ini");
@@ -1151,13 +1176,14 @@ export default function AttendancePage() {
 
         // Fallback kalo start_time '00:00' (non-working day), ambil jam asli dari hari kerja
         if (effectiveStart === '00:00' || !shiftSchedule.is_working_day) {
-          const { data: workingSched } = await supabase
+          const { data: workingSched } = await runSupabaseRequest((signal) => supabase
             .from("shift_schedules")
             .select("start_time, latest_check_in")
             .eq("shift_code", shiftCode)
             .eq("is_working_day", true)
             .limit(1)
-            .maybeSingle();
+            .maybeSingle()
+            .abortSignal(signal));
 
           if (workingSched) {
             effectiveStart = workingSched.start_time;
@@ -1249,8 +1275,12 @@ export default function AttendancePage() {
         setError("Gagal absen: " + (err.message || "") + (saveStage ? ` (tahap: ${saveStage})` : ""));
       }
     } finally {
-      setSaving(false);
-      setSaveStage("");
+      // Proses lama yang selesai setelah watchdog tidak boleh menimpa proses baru.
+      if (saveRunRef.current === runId) {
+        stopSaveWatchdog();
+        setSaving(false);
+        setSaveStage("");
+      }
     }
   };
 
@@ -1277,7 +1307,9 @@ export default function AttendancePage() {
     setError("");
     setSuccessMsg("");
     if (!(await passFaceGate("checkout"))) return;
+    const runId = ++saveRunRef.current;
     setSaving(true);
+    startSaveWatchdog(runId);
     try {
       // Posisi segar diambil DULU: deteksi mock membaca fix yang benar-benar
       // diterima aplikasi, jadi fix mock yang baru masuk harus sudah ada.
@@ -1404,8 +1436,11 @@ export default function AttendancePage() {
         setError("Gagal absen pulang: " + (err.message || "") + (saveStage ? ` (tahap: ${saveStage})` : ""));
       }
     } finally {
-      setSaving(false);
-      setSaveStage("");
+      if (saveRunRef.current === runId) {
+        stopSaveWatchdog();
+        setSaving(false);
+        setSaveStage("");
+      }
     }
   };
 
@@ -1420,7 +1455,7 @@ export default function AttendancePage() {
     <div className="fixed inset-0 z-10 top-[var(--header-h,0px)] lg:ml-[280px] overflow-hidden bg-slate-50">
       <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
 
-      {/* Tahap proses absen: kalau macet, tahap terakhir tetap terlihat. */}
+      {/* Tahap proses absen: kalau macet, tahap terakhir + durasinya terlihat. */}
       {saving && saveStage && (
         <div
           role="status"
@@ -1428,9 +1463,10 @@ export default function AttendancePage() {
           className="fixed left-1/2 -translate-x-1/2 z-[70] w-[calc(100%-24px)] max-w-md pointer-events-none"
           style={{ top: "calc(env(safe-area-inset-top, 0px) + 8px)" }}
         >
-          <div className="flex items-center gap-2 rounded-2xl px-3.5 py-2.5 bg-slate-900/90 text-white text-xs font-medium">
-            <span className="w-3 h-3 rounded-full border-2 border-white/40 border-t-white animate-spin shrink-0" />
-            {saveStage}
+          <div className="flex items-center gap-2 rounded-2xl px-3.5 py-2.5 bg-white text-slate-900 text-xs font-semibold shadow-lg border border-slate-200">
+            <span className="w-3 h-3 rounded-full border-2 border-slate-300 border-t-slate-900 animate-spin shrink-0" />
+            <span className="flex-1">{saveStage}</span>
+            <span className="tabular-nums text-slate-500">{stageSeconds}s</span>
           </div>
         </div>
       )}
