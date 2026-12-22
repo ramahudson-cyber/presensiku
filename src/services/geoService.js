@@ -5,9 +5,16 @@ function isNativePlatform() {
   return Capacitor.isNativePlatform();
 }
 
+// Prompt izin native bisa menggantung bila dialog tidak pernah dijawab;
+// tanpa batas ini alur absen berhenti dengan tombol berputar terus.
+const withTimeout = (promise, ms, label) => Promise.race([
+  promise,
+  new Promise((_, reject) => setTimeout(() => reject(new Error(`Timeout ${label}`)), ms)),
+]);
+
 export async function getCurrentPosition(options = {}) {
   if (isNativePlatform()) {
-    const permResult = await Geolocation.requestPermissions();
+    const permResult = await withTimeout(Geolocation.requestPermissions(), 60000, 'izin lokasi');
     if (!permResult.location || permResult.location === 'denied') {
       throw new Error('Izin lokasi tidak diberikan');
     }

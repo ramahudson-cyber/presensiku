@@ -9,6 +9,14 @@
 
 let cachedPlugin = null;
 
+// Plugin native bisa menggantung (WebView macet, service tidak merespons) dan
+// tidak punya timeout sendiri. Tanpa batas ini, alur absen berhenti di
+// "Menyimpan..." selamanya karena saving tidak pernah direset.
+const withTimeout = (promise, ms, label) => Promise.race([
+  promise,
+  new Promise((_, reject) => setTimeout(() => reject(new Error(`Timeout ${label} setelah ${ms}ms`)), ms)),
+]);
+
 const getPlugin = async () => {
   if (cachedPlugin) return cachedPlugin;
   const { registerPlugin } = await import("@capacitor/core");
@@ -46,7 +54,7 @@ export async function detectMockLocation() {
 
   try {
     const plugin = await getPlugin();
-    const res = await plugin.detect();
+    const res = await withTimeout(plugin.detect(), 8000, "detect mock location");
     const appVersionCode = await getAppVersionCode();
     const emulator = !!res.emulator;
     const rooted = !!res.rooted;

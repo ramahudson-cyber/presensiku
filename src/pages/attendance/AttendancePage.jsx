@@ -22,6 +22,7 @@ import {
 import useOnlineStatus from "../../hooks/useOnlineStatus";
 import { buildIntegritySignal, attachIntegrity, logSecurityEvent, fetchIntegrityVerdict } from "../../services/integrityService";
 import { getPuskesmasLocation, getNearestLocation, verifyLocationServer } from "../../services/attendanceService";
+import { runSupabaseRequest } from "../../lib/supabaseRequest";
 import { getApprovedOvertimeSlots } from "../../services/overtimeService";
 import { cancelCheckInReminder } from "../../services/pushNotificationService";
 import { getMondayFirstDayOfWeek, getWitaDateKey, getWitaParts, isShiftEnded, isCheckInWindowOpen } from "../../lib/shiftTime";
@@ -422,22 +423,24 @@ export default function AttendancePage() {
 
   const getTodayScheduleInfo = async (witaDate, userId) => {
     const today = witaDate.toISOString().split("T")[0];
-    const { data } = await supabase
+    const { data } = await runSupabaseRequest((signal) => supabase
       .from("employee_schedules")
       .select("shift_code")
       .eq("user_id", userId)
       .eq("date", today)
-      .maybeSingle();
+      .maybeSingle()
+      .abortSignal(signal));
     return data;
   };
 
   const getShiftSchedule = async (shiftCode, dayOfWeek) => {
-    const { data } = await supabase
+    const { data } = await runSupabaseRequest((signal) => supabase
       .from("shift_schedules")
       .select("start_time, latest_check_in, crosses_midnight, is_working_day")
       .eq("shift_code", shiftCode)
       .eq("day_of_week", dayOfWeek)
-      .single();
+      .single()
+      .abortSignal(signal));
     return data;
   };
 
@@ -762,13 +765,14 @@ export default function AttendancePage() {
   // Kirim antrean absen offline. Dipanggil otomatis saat sinyal kembali,
   // dan saat halaman dibuka. Server tetap yang memutuskan (batas 24 jam,
   // jendela shift, radius, integritas waktu).
+  const userId = user?.id;
   const flushOfflineQueue = useCallback(async () => {
     const queued = getPendingCheckIn();
-    if (!queued || !user?.id) return;
+    if (!queued || !userId) return;
 
     try {
       const payload = {
-        user_id: user.id,
+        user_id: userId,
         date: queued.date,
         clock_in_time: queued.recorded_at,
         clock_out_time: null,
@@ -819,7 +823,7 @@ export default function AttendancePage() {
       }
       // Bila masih masalah jaringan: biarkan di antrean, coba lagi nanti.
     }
-  }, [user?.id]);
+  }, [userId]);
 
   // Kirim ulang saat sinyal kembali.
   useEffect(() => {
@@ -906,6 +910,9 @@ export default function AttendancePage() {
   // dicatat sebagai bukti dan masuk antrean review admin (pending).
   // Perhitungan telat/status hadir tetap sama seperti absen biasa.
   const handleCheckIn = async ({ isField = false, fieldReason: reason = "", onFieldSuccess } = {}) => {
+    // Kunci di awal: tanpa ini tap berulang memulai beberapa alur paralel
+    // (wajah, GPS, simpan) dan tombol tampak hanya berputar.
+    if (saving) return;
     setError("");
     setSuccessMsg("");
     if (isAlphaLocked) {
@@ -1036,7 +1043,8 @@ export default function AttendancePage() {
       // dengan recorded_at sebagai waktu kejadian (server yang menghormati).
       let now = null;
       try {
-        const { data: serverNow, error: timeErr } = await supabase.rpc("get_server_time");
+        const { data: serverNow, error: timeErr } = await runSupabaseRequest((signal) =>
+          supabase.rpc("get_server_time").abortSignal(signal));
         if (timeErr) throw timeErr;
         now = new Date(serverNow);
       } catch {
@@ -1061,7 +1069,7 @@ export default function AttendancePage() {
         const queued = {
           date: getWitaDateKey(new Date(estimated)),
           recorded_at: new Date(estimated).toISOString(),
-          shift_code: shiftCode,
+          shift_code: todaySchedule?.code || null,
           latitude: freshLoc.latitude,
           longitude: freshLoc.longitude,
           accuracy: freshLoc.accuracy,
@@ -1091,7 +1099,6 @@ export default function AttendancePage() {
 
 	      const schedule = await getTodayScheduleInfo(witaDate, user.id);
 	      const shiftCode = schedule?.shift_code || null;
-
 	      if (!shiftCode) {
 	        // Tanpa jadwal: absen hanya boleh bila ada lembur DISETUJUI hari ini
 	        // (mis. lembur hari libur). Kehadiran ini yang membuat uang lembur
@@ -1201,11 +1208,12 @@ export default function AttendancePage() {
         device_name: deviceName,
       };
 
-      const { data: inserted, error } = await supabase
+      const { data: inserted, error } = await runSupabaseRequest((signal) => supabase
         .from("attendance")
         .upsert(payload, { onConflict: "user_id,date" })
         .select()
-        .single();
+        .single()
+        .abortSignal(signal));
 
       if (error) throw error;
 
@@ -1254,6 +1262,7 @@ export default function AttendancePage() {
   };
 
   const handleCheckOut = async () => {
+    if (saving) return;
     setError("");
     setSuccessMsg("");
     if (!(await passFaceGate("checkout"))) return;
@@ -1338,11 +1347,12 @@ export default function AttendancePage() {
 
       const deviceName = getDeviceInfoLite();
 
-      const { data: serverNow, error: timeErr } = await supabase.rpc("get_server_time");
+      const { data: serverNow, error: timeErr } = await runSupabaseRequest((signal) =>
+        supabase.rpc("get_server_time").abortSignal(signal));
       if (timeErr) throw timeErr;
       const now = new Date(serverNow);
 
-      const { data: updated, error } = await supabase
+      const { data: updated, error } = await runSupabaseRequest((signal) => supabase
         .from("attendance")
         .update({
           clock_out_time: now.toISOString(),
@@ -1359,7 +1369,8 @@ export default function AttendancePage() {
         })
         .eq("id", todayAttendance.id)
         .select()
-        .single();
+        .single()
+        .abortSignal(signal));
 
       if (error) throw error;
 
