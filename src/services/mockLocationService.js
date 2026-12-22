@@ -12,10 +12,19 @@ let cachedPlugin = null;
 // Plugin native bisa menggantung (WebView macet, service tidak merespons) dan
 // tidak punya timeout sendiri. Tanpa batas ini, alur absen berhenti di
 // "Menyimpan..." selamanya karena saving tidak pernah direset.
-const withTimeout = (promise, ms, label) => Promise.race([
-  promise,
-  new Promise((_, reject) => setTimeout(() => reject(new Error(`Timeout ${label} setelah ${ms}ms`)), ms)),
-]);
+// Timer di WebView bisa ditahan saat aplikasi menunggu dialog sistem, jadi
+// pembatas juga memeriksa jam dinding: yang lewat batas langsung ditolak
+// walaupun timer-nya baru menyala belakangan.
+const withTimeout = (promise, ms, label) => {
+  const started = Date.now();
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => {
+      const waited = Date.now() - started;
+      reject(new Error(`Timeout ${label} setelah ${Math.round(waited / 1000)} dtk`));
+    }, ms)),
+  ]);
+};
 
 const getPlugin = async () => {
   if (cachedPlugin) return cachedPlugin;
@@ -55,6 +64,19 @@ export async function detectMockLocation() {
   try {
     const plugin = await getPlugin();
     const res = await withTimeout(plugin.detect(), 8000, "detect mock location");
+    if (res?.locationPermissionGranted === false && !res?.isMock) {
+      // Tanpa izin lokasi deteksi berbasis fix tidak bisa berjalan; jangan
+      // diam-diam dianggap aman.
+      return {
+        supported: true,
+        isMock: false,
+        permissionMissing: true,
+        runtime: "native",
+        platform,
+        signal: { mock_detected: false, runtime: "native", platform, permission_missing: true },
+        ...res,
+      };
+    }
     const appVersionCode = await getAppVersionCode();
     const emulator = !!res.emulator;
     const rooted = !!res.rooted;

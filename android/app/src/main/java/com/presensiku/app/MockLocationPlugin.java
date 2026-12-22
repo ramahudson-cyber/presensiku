@@ -19,7 +19,6 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
-import com.getcapacitor.annotation.PermissionCallback;
 
 /**
  * Deteksi mock/fake location untuk keperluan anti-fraud absensi.
@@ -56,20 +55,18 @@ public class MockLocationPlugin extends Plugin {
 
     @PluginMethod
     public void detect(PluginCall call) {
-        if (getPermissionState("mockLocation") == PermissionState.GRANTED) {
-            startFixListener();
-            runDetection(call);
-        } else {
-            requestPermissionForAlias("mockLocation", call, "mockPermissionCallback");
-        }
+        // TIDAK PERNAH menunggu dialog izin: di Android 11 dialog bisa tidak
+        // pernah menjawab (aplikasi di latar belakang / izin "hanya sekali"),
+        // dan call yang menggantung membuat absen macet di "Memeriksa lokasi
+        // palsu...". Tanpa izin, deteksi tetap berjalan (emulator/root/setting
+        // lama) dan hasilnya jujur: fix GPS tidak bisa dibaca.
+        boolean granted = getPermissionState("mockLocation") == PermissionState.GRANTED;
+        if (granted) startFixListener();
+        JSObject result = runDetection();
+        result.put("locationPermissionGranted", granted);
+        call.resolve(result);
     }
 
-    @PermissionCallback
-    private void mockPermissionCallback(PluginCall call) {
-        // Deteksi AppOps tetap berjalan walau izin lokasi ditolak.
-        if (getPermissionState("mockLocation") == PermissionState.GRANTED) startFixListener();
-        runDetection(call);
-    }
 
     @SuppressLint("MissingPermission")
     private void startFixListener() {
@@ -100,7 +97,7 @@ public class MockLocationPlugin extends Plugin {
         };
 
     @SuppressLint("InlinedApi")
-    private void runDetection(PluginCall call) {
+    private JSObject runDetection() {
         Context ctx = getContext();
         boolean lastFixMocked = false;
         boolean hasRecentFix = false;
@@ -178,7 +175,7 @@ public class MockLocationPlugin extends Plugin {
         result.put("rooted", rooted);
         result.put("suspiciousConsistency", suspiciousConsistency);
         result.put("isMock", isMock);
-        call.resolve(result);
+        return result;
     }
 
     /**

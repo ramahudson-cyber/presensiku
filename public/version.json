@@ -1,10 +1,10 @@
 {
-  "version": "1.8.6",
-  "versionCode": 34,
-  "webVersionCode": 150,
-  "apkUrl": "https://github.com/ramahudson-cyber/presensiku/releases/download/v1.8.6/app-release.apk",
+  "version": "1.8.7",
+  "versionCode": 35,
+  "webVersionCode": 151,
+  "apkUrl": "https://github.com/ramahudson-cyber/presensiku/releases/download/v1.8.7/app-release.apk",
   "apkUrlFallback": "https://github.com/ramahudson-cyber/presensiku/releases/latest/download/app-release.apk",
-  "changelog": "Deteksi Fake GPS diperkuat: flag mock pada setiap fix lokasi yang diterima, dan APK yang tidak bisa memverifikasi lokasi ditolak.",
+  "changelog": "Perbaikan absen macet di Android: deteksi lokasi tidak lagi menunggu dialog izin, dan proses yang menggantung berhenti otomatis dengan pesan jelas.",
   "requiresNativeUpdate": true,
   "forceUpdate": false
 }
