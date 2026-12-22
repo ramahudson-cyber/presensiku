@@ -3,4 +3,8 @@
     <!-- Latar boot window: senada welcome page (#39C0DF) supaya cold-start
          tidak berkedip putih sebelum WebView memuat HTML. -->
     <color name="bootBlue">#39C0DF</color>
+    <!-- Warna aksen merek (tombol utama). Dipakai handle seleksi & caret. -->
+    <color name="brandBlue">#2F8BF8</color>
+    <!-- Sorotan seleksi teks: biru merek dengan transparansi. -->
+    <color name="brandBlueSoft">#332F8BF8</color>
 </resources>

@@ -53,6 +53,10 @@
 }
 
 /* --- BASE --- */
+/* Handle seleksi teks di WebView Android memakai warna bawaan tema HP
+   (di Samsung hijau mint). Disetel eksplisit ke biru e-Hadir. */
+::selection { background: rgba(47,139,248,0.22); color: inherit; }
+input, textarea { caret-color: #2F8BF8; accent-color: #2F8BF8; }
 html, body, #root {
   margin: 0;
   padding: 0;

@@ -15,6 +15,9 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(PlayIntegrityPlugin.class);
         registerPlugin(LocationSettingsPlugin.class);
         registerPlugin(TimeGuardPlugin.class);
+        // Latar tema transparan (lihat styles.xml: popup seleksi mewarisinya);
+        // jendela utama tetap putih.
+        getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.WHITE));
         super.onCreate(savedInstanceState);
     }
 }
