@@ -8,6 +8,14 @@
 
 import { supabase } from "../lib/supabase";
 
+// Panggilan plugin native / Edge Function bisa menggantung (Play Services
+// tidak merespons, jaringan diam). Tanpa batas ini alur absen menunggu
+// selamanya dan tombol berputar terus.
+const withTimeout = (promise, ms, label) => Promise.race([
+  promise,
+  new Promise((_, reject) => setTimeout(() => reject(new Error(`Timeout ${label} setelah ${ms}ms`)), ms)),
+]);
+
 /**
  * Minta verdict Play Integrity dari Edge Function (native Android saja).
  * Best-effort: bila gagal/tidak tersedia → null (server fail-closed bila
@@ -23,12 +31,12 @@ export async function fetchIntegrityVerdict() {
     }
     const plugin = registerPlugin("PlayIntegrityPlugin");
     const nonce = Math.random().toString(36).slice(2) + Date.now().toString(36);
-    const res = await plugin.requestToken({ nonce });
+    const res = await withTimeout(plugin.requestToken({ nonce }), 8000, "Play Integrity");
     if (!res?.available || !res?.token) return null;
 
-    const { data, error } = await supabase.functions.invoke("verify-integrity", {
+    const { data, error } = await withTimeout(supabase.functions.invoke("verify-integrity", {
       body: { integrity_token: res.token, nonce: res.nonce },
-    });
+    }), 10000, "verify-integrity");
     if (error) throw error;
     return data?.verdict || null;
   } catch (err) {

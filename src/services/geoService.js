@@ -18,12 +18,14 @@ export async function getCurrentPosition(options = {}) {
     if (!permResult.location || permResult.location === 'denied') {
       throw new Error('Izin lokasi tidak diberikan');
     }
-    const pos = await Geolocation.getCurrentPosition({
+    // timeout di opsi hanya membatasi permintaan fix GPS; fase cek/dialog
+    // pengaturan lokasi milik library native tidak punya batas, jadi dibungkus.
+    const pos = await withTimeout(Geolocation.getCurrentPosition({
       enableHighAccuracy: true,
       timeout: 15000,
       maximumAge: 0,
       ...options,
-    });
+    }), 20000, 'lokasi');
     return {
       latitude: pos.coords.latitude,
       longitude: pos.coords.longitude,

@@ -108,6 +108,9 @@ export default function AttendancePage() {
   const [successMsg, setSuccessMsg] = useState("");
   const [isFakeGPS, setIsFakeGPS] = useState(false);
   const [saving, setSaving] = useState(false);
+  // Tahap proses absen saat ini ("Mengambil lokasi GPS..." dst). Ditampilkan
+  // di layar supaya macet di HP bisa dilaporkan dengan tahap yang pasti.
+  const [saveStage, setSaveStage] = useState("");
   // M3: fetch awal status + jadwal hari ini (skeleton sampai keduanya selesai).
   const [initialLoading, setInitialLoading] = useState(true);
   // Definisi shift untuk baris absensi malam kemarin (lintas malam) —
@@ -930,8 +933,11 @@ export default function AttendancePage() {
     try {
       // Posisi segar diambil DULU: deteksi mock membaca fix yang benar-benar
       // diterima aplikasi, jadi fix mock yang baru masuk harus sudah ada.
+      setSaveStage("Mengambil lokasi GPS...");
       const freshLoc = await getCurrentPosition();
+      setSaveStage("Memeriksa lokasi palsu...");
       const mockCheck = await detectMockLocation();
+      setSaveStage("Memeriksa integritas perangkat...");
       const integrityVerdict = await fetchIntegrityVerdict();
       const integritySignal = buildIntegritySignal(mockCheck, { deviceVisitorId, integrityVerdict });
       if (mockCheck.isMock) {
@@ -962,6 +968,7 @@ export default function AttendancePage() {
       // Integritas waktu perangkat: deteksi jam HP dimundurkan/dimajukan.
       // Sinyal juga dikirim ke server (server = otoritas akhir); pemeriksaan
       // di sini hanya agar pegawai dapat pesan cepat tanpa round-trip.
+      setSaveStage("Memeriksa jam perangkat...");
       const timeSignals = await readTimeSignals();
       if (timeSignals.needsUpdate) {
         setIsFakeGPS(true);
@@ -1097,6 +1104,7 @@ export default function AttendancePage() {
       const witaDate = new Date(witaMs);
       const today = witaDate.toISOString().split("T")[0];
 
+      setSaveStage("Memuat jadwal shift...");
 	      const schedule = await getTodayScheduleInfo(witaDate, user.id);
 	      const shiftCode = schedule?.shift_code || null;
 	      if (!shiftCode) {
@@ -1208,6 +1216,7 @@ export default function AttendancePage() {
         device_name: deviceName,
       };
 
+      setSaveStage("Menyimpan absen...");
       const { data: inserted, error } = await runSupabaseRequest((signal) => supabase
         .from("attendance")
         .upsert(payload, { onConflict: "user_id,date" })
@@ -1236,10 +1245,12 @@ export default function AttendancePage() {
         setError("Lokasi belum aktif");
         setGpsSheetOpen(true);
       } else {
-        setError("Gagal absen: " + (err.message || ""));
+        // Tahap ikut ditampilkan: kalau macet, user bisa melaporkan tahapnya.
+        setError("Gagal absen: " + (err.message || "") + (saveStage ? ` (tahap: ${saveStage})` : ""));
       }
     } finally {
       setSaving(false);
+      setSaveStage("");
     }
   };
 
@@ -1270,8 +1281,11 @@ export default function AttendancePage() {
     try {
       // Posisi segar diambil DULU: deteksi mock membaca fix yang benar-benar
       // diterima aplikasi, jadi fix mock yang baru masuk harus sudah ada.
+      setSaveStage("Mengambil lokasi GPS...");
       const freshLoc = await getCurrentPosition();
+      setSaveStage("Memeriksa lokasi palsu...");
       const mockCheck = await detectMockLocation();
+      setSaveStage("Memeriksa integritas perangkat...");
       const integrityVerdict = await fetchIntegrityVerdict();
       const integritySignal = buildIntegritySignal(mockCheck, { deviceVisitorId, integrityVerdict });
       if (mockCheck.isMock) {
@@ -1352,6 +1366,7 @@ export default function AttendancePage() {
       if (timeErr) throw timeErr;
       const now = new Date(serverNow);
 
+      setSaveStage("Menyimpan absen pulang...");
       const { data: updated, error } = await runSupabaseRequest((signal) => supabase
         .from("attendance")
         .update({
@@ -1386,10 +1401,11 @@ export default function AttendancePage() {
         setError("Lokasi belum aktif");
         setGpsSheetOpen(true);
       } else {
-        setError("Gagal absen pulang: " + (err.message || ""));
+        setError("Gagal absen pulang: " + (err.message || "") + (saveStage ? ` (tahap: ${saveStage})` : ""));
       }
     } finally {
       setSaving(false);
+      setSaveStage("");
     }
   };
 
@@ -1403,6 +1419,21 @@ export default function AttendancePage() {
   return (
     <div className="fixed inset-0 z-10 top-[var(--header-h,0px)] lg:ml-[280px] overflow-hidden bg-slate-50">
       <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
+
+      {/* Tahap proses absen: kalau macet, tahap terakhir tetap terlihat. */}
+      {saving && saveStage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed left-1/2 -translate-x-1/2 z-[70] w-[calc(100%-24px)] max-w-md pointer-events-none"
+          style={{ top: "calc(env(safe-area-inset-top, 0px) + 8px)" }}
+        >
+          <div className="flex items-center gap-2 rounded-2xl px-3.5 py-2.5 bg-slate-900/90 text-white text-xs font-medium">
+            <span className="w-3 h-3 rounded-full border-2 border-white/40 border-t-white animate-spin shrink-0" />
+            {saveStage}
+          </div>
+        </div>
+      )}
 
       {/* Banner status offline: absen tetap bisa, tersimpan di perangkat */}
       {(!isOnline || offlineQueued) && (

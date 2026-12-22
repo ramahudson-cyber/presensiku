@@ -14,6 +14,13 @@
 
 let cachedPlugin = null;
 
+// Plugin native bisa menggantung tanpa merespons; batasi agar alur absen
+// tidak menunggu selamanya.
+const withTimeout = (promise, ms, label) => Promise.race([
+  promise,
+  new Promise((_, reject) => setTimeout(() => reject(new Error(`Timeout ${label} setelah ${ms}ms`)), ms)),
+]);
+
 // Pasangan acuan untuk deteksi drift sesi. Diisi setiap kali jam server
 // berhasil disinkronkan (get_server_time).
 let sessionAnchor = null; // { serverMs, wallMs, perfMs }
@@ -95,7 +102,7 @@ export async function readTimeSignals() {
 
   try {
     const plugin = await getPlugin();
-    const res = await plugin.read();
+    const res = await withTimeout(plugin.read(), 8000, "time guard");
     const wallMs = Number(res.wallMs) || null;
     const trustedWallMs = res.trustedWallMs == null ? null : Number(res.trustedWallMs);
     // Skew = selisih jam dinding perangkat dengan jam jaringan.

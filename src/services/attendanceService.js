@@ -17,7 +17,8 @@ const DEFAULT_RADIUS_METER = 200;
  */
 export async function getActiveLocations() {
   try {
-    const { data, error } = await supabase.rpc('get_active_location');
+    const { data, error } = await runSupabaseRequest((signal) =>
+      supabase.rpc('get_active_location').abortSignal(signal));
 
     if (error) throw error;
 
