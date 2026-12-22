@@ -63,6 +63,7 @@ export function buildIntegritySignal(mockCheck, extra = {}) {
     platform: mockCheck?.platform || signal.platform || null,
     app_version_code: mockCheck?.appVersionCode ?? signal.app_version_code ?? null,
     plugin_missing: !!signal.plugin_missing,
+    mock_check_timeout: !!signal.mock_check_timeout,
     integrity_verdict: extra.integrityVerdict || null,
     device_visitor_id: extra.deviceVisitorId || null,
   };

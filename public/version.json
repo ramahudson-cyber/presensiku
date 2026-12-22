@@ -1,10 +1,10 @@
 {
-  "version": "1.8.7",
-  "versionCode": 35,
-  "webVersionCode": 151,
-  "apkUrl": "https://github.com/ramahudson-cyber/presensiku/releases/download/v1.8.7/app-release.apk",
+  "version": "1.8.8",
+  "versionCode": 36,
+  "webVersionCode": 152,
+  "apkUrl": "https://github.com/ramahudson-cyber/presensiku/releases/download/v1.8.8/app-release.apk",
   "apkUrlFallback": "https://github.com/ramahudson-cyber/presensiku/releases/latest/download/app-release.apk",
-  "changelog": "Perbaikan absen macet di Android: deteksi lokasi tidak lagi menunggu dialog izin, dan proses yang menggantung berhenti otomatis dengan pesan jelas.",
+  "changelog": "Perbaikan absen macet di Android: pemeriksaan lokasi punya jaminan jawaban 5 detik dan absen tetap tercatat bila pemeriksaan tidak selesai.",
   "requiresNativeUpdate": true,
   "forceUpdate": false
 }

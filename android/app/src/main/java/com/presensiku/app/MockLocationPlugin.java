@@ -55,18 +55,47 @@ public class MockLocationPlugin extends Plugin {
 
     @PluginMethod
     public void detect(PluginCall call) {
-        // TIDAK PERNAH menunggu dialog izin: di Android 11 dialog bisa tidak
-        // pernah menjawab (aplikasi di latar belakang / izin "hanya sekali"),
-        // dan call yang menggantung membuat absen macet di "Memeriksa lokasi
-        // palsu...". Tanpa izin, deteksi tetap berjalan (emulator/root/setting
-        // lama) dan hasilnya jujur: fix GPS tidak bisa dibaca.
-        boolean granted = getPermissionState("mockLocation") == PermissionState.GRANTED;
-        if (granted) startFixListener();
-        JSObject result = runDetection();
-        result.put("locationPermissionGranted", granted);
-        call.resolve(result);
+        // Native TIDAK BOLEH pernah diam: LocationManager (binder ke system
+        // server) bisa menahan panggilan lama di sebagian HP Android 11, dan
+        // call yang menggantung membuat absen macet di "Memeriksa lokasi
+        // palsu...". Deteksi dijalankan di thread pekerja, dan ada jaminan
+        // jawaban 5 detik apa pun yang terjadi.
+        final PluginCall c = call;
+        final java.util.concurrent.atomic.AtomicBoolean done =
+                new java.util.concurrent.atomic.AtomicBoolean(false);
+
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+            if (done.compareAndSet(false, true)) {
+                JSObject fallback = new JSObject();
+                fallback.put("timedOut", true);
+                fallback.put("isMock", fixMocked); // sinyal listener tetap dipakai
+                fallback.put("emulator", false);
+                fallback.put("rooted", false);
+                c.resolve(fallback);
+            }
+        }, 5000);
+
+        worker.execute(() -> {
+            JSObject result;
+            try {
+                boolean granted = getPermissionState("mockLocation") == PermissionState.GRANTED;
+                if (granted) startFixListener();
+                result = runDetection();
+                result.put("locationPermissionGranted", granted);
+            } catch (Throwable t) {
+                result = new JSObject();
+                result.put("timedOut", true);
+                result.put("isMock", fixMocked);
+                result.put("error", String.valueOf(t.getMessage()));
+            }
+            if (done.compareAndSet(false, true)) c.resolve(result);
+        });
     }
 
+    // Satu thread pekerja untuk semua panggilan: binder lokasi tidak boleh
+    // menyentuh thread utama.
+    private static final java.util.concurrent.ExecutorService worker =
+            java.util.concurrent.Executors.newSingleThreadExecutor();
 
     @SuppressLint("MissingPermission")
     private void startFixListener() {
@@ -76,8 +105,11 @@ public class MockLocationPlugin extends Plugin {
         try {
             LocationManager lm = (LocationManager) getContext().getSystemService(Context.LOCATION_SERVICE);
             if (lm == null) return;
-            lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, locationListener);
-            lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 1000L, 0f, locationListener);
+            // Looper utama eksplisit: dipanggil dari thread pekerja tanpa Looper.
+            lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f,
+                    locationListener, android.os.Looper.getMainLooper());
+            lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 1000L, 0f,
+                    locationListener, android.os.Looper.getMainLooper());
             fixListenerStarted = true;
         } catch (Exception ignored) {
         }

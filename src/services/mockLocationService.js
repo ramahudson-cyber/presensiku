@@ -64,6 +64,19 @@ export async function detectMockLocation() {
   try {
     const plugin = await getPlugin();
     const res = await withTimeout(plugin.detect(), 8000, "detect mock location");
+    if (res?.timedOut) {
+      // Binder lokasi HP tidak merespons: tidak ada bukti lokasi palsu, jadi
+      // absen tidak diblokir. Tapi bukan "aman" juga: sinyal ditandai supaya
+      // server mencatat absen berflag dan admin bisa meninjau.
+      return {
+        supported: true,
+        isMock: !!res?.isMock,
+        timedOut: true,
+        runtime: "native",
+        platform,
+        signal: { mock_detected: false, runtime: "native", platform, mock_check_timeout: true },
+      };
+    }
     if (res?.locationPermissionGranted === false && !res?.isMock) {
       // Tanpa izin lokasi deteksi berbasis fix tidak bisa berjalan; jangan
       // diam-diam dianggap aman.
