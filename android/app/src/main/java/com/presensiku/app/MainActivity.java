@@ -6,12 +6,15 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+        // Wajib SEBELUM super.onCreate: Capacitor 8 membangun bridge di dalam
+        // onCreate induk, jadi plugin yang didaftarkan sesudahnya diabaikan
+        // ("plugin is not implemented on android").
         registerPlugin(ImeiPlugin.class);
         registerPlugin(ApkDownloadPlugin.class);
         registerPlugin(MockLocationPlugin.class);
         registerPlugin(PlayIntegrityPlugin.class);
         registerPlugin(LocationSettingsPlugin.class);
         registerPlugin(TimeGuardPlugin.class);
+        super.onCreate(savedInstanceState);
     }
 }

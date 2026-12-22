@@ -1,10 +1,10 @@
 {
-  "version": "1.8.8",
-  "versionCode": 36,
-  "webVersionCode": 152,
-  "apkUrl": "https://github.com/ramahudson-cyber/presensiku/releases/download/v1.8.8/app-release.apk",
+  "version": "1.9.0",
+  "versionCode": 38,
+  "webVersionCode": 154,
+  "apkUrl": "https://github.com/ramahudson-cyber/presensiku/releases/download/v1.9.0/app-release.apk",
   "apkUrlFallback": "https://github.com/ramahudson-cyber/presensiku/releases/latest/download/app-release.apk",
-  "changelog": "Perbaikan absen macet di Android: pemeriksaan lokasi punya jaminan jawaban 5 detik dan absen tetap tercatat bila pemeriksaan tidak selesai.",
+  "changelog": "Perbaikan Android: absen tidak macet, tombol kembali HP menavigasi di dalam aplikasi, dan pulang cepat tercatat di riwayat.",
   "requiresNativeUpdate": true,
   "forceUpdate": false
 }

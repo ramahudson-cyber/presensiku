@@ -1,3 +1,3 @@
-e-Hadir v1.8.8
+e-Hadir v1.9.0
 
-Perbaikan absen macet di Android: pemeriksaan lokasi dijalankan di latar belakang dengan jaminan jawaban 5 detik, sehingga tombol absen tidak lagi berputar terus. Bila pemeriksaan tidak selesai, absen tetap tercatat dan ditandai untuk ditinjau admin.
+Perbaikan Android: plugin aplikasi terdaftar dengan benar, absen tidak lagi macet, tombol kembali HP menavigasi di dalam aplikasi, dan pulang cepat kini tercatat di riwayat walau masuk terlambat.

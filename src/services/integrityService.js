@@ -30,7 +30,10 @@ export async function fetchIntegrityVerdict() {
       return null;
     }
     const plugin = registerPlugin("PlayIntegrityPlugin");
-    const nonce = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    // Nonce wajib >= 16 byte: Integrity API menolak yang lebih pendek (error -10).
+    const nonceBytes = new Uint8Array(24);
+    crypto.getRandomValues(nonceBytes);
+    const nonce = Array.from(nonceBytes, (b) => b.toString(16).padStart(2, "0")).join("");
     const res = await withTimeout(plugin.requestToken({ nonce }), 8000, "Play Integrity");
     if (!res?.available || !res?.token) return null;
 

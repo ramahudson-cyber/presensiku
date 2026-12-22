@@ -76,14 +76,16 @@ public class MockLocationPlugin extends Plugin {
         }, 5000);
 
         worker.execute(() -> {
-            JSObject result;
+            JSObject result = new JSObject();
             try {
                 boolean granted = getPermissionState("mockLocation") == PermissionState.GRANTED;
                 if (granted) startFixListener();
-                result = runDetection();
+                java.util.Map<String, Object> det = runDetection();
+                for (java.util.Map.Entry<String, Object> e : det.entrySet()) {
+                    result.put(e.getKey(), e.getValue());
+                }
                 result.put("locationPermissionGranted", granted);
             } catch (Throwable t) {
-                result = new JSObject();
                 result.put("timedOut", true);
                 result.put("isMock", fixMocked);
                 result.put("error", String.valueOf(t.getMessage()));
@@ -102,17 +104,18 @@ public class MockLocationPlugin extends Plugin {
         if (fixListenerStarted) return;
         if (ContextCompat.checkSelfPermission(getContext(), Manifest.permission.ACCESS_FINE_LOCATION)
                 != PackageManager.PERMISSION_GRANTED) return;
-        try {
-            LocationManager lm = (LocationManager) getContext().getSystemService(Context.LOCATION_SERVICE);
-            if (lm == null) return;
-            // Looper utama eksplisit: dipanggil dari thread pekerja tanpa Looper.
-            lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f,
-                    locationListener, android.os.Looper.getMainLooper());
-            lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 1000L, 0f,
-                    locationListener, android.os.Looper.getMainLooper());
-            fixListenerStarted = true;
-        } catch (Exception ignored) {
-        }
+        // Di thread utama: requestLocationUpdates bisa menyentuh binder lokasi
+        // yang lambat di sebagian HP, dan itu menahan jawaban detect().
+        new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+            try {
+                LocationManager lm = (LocationManager) getContext().getSystemService(Context.LOCATION_SERVICE);
+                if (lm == null) return;
+                lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, locationListener);
+                lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 1000L, 0f, locationListener);
+                fixListenerStarted = true;
+            } catch (Exception ignored) {
+            }
+        });
     }
 
     private final android.location.LocationListener locationListener =
@@ -129,7 +132,7 @@ public class MockLocationPlugin extends Plugin {
         };
 
     @SuppressLint("InlinedApi")
-    private JSObject runDetection() {
+    private java.util.Map<String, Object> runDetection() {
         Context ctx = getContext();
         boolean lastFixMocked = false;
         boolean hasRecentFix = false;
@@ -197,9 +200,11 @@ public class MockLocationPlugin extends Plugin {
         boolean isMock = lastFixMocked || legacyMockSetting
                 || emulator || suspiciousConsistency;
 
-        JSObject result = new JSObject();
+        // Map biasa, bukan JSObject: JSObject di Capacitor 8 bisa thenable dan
+        // memicu error ".then() is not implemented" saat di-await di JS.
+        java.util.Map<String, Object> result = new java.util.HashMap<>();
         result.put("mockAppDetected", false);
-        result.put("mockApps", appsArray);
+        result.put("mockApps", new org.json.JSONArray());
         result.put("lastFixMocked", lastFixMocked);
         result.put("hasRecentFix", hasRecentFix);
         result.put("legacyMockSetting", legacyMockSetting);

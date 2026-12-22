@@ -190,16 +190,23 @@ export default function EmployeeHistory() {
         ? `Terlambat ${item.late_minutes || 0} menit · lembur`
         : `Terlambat ${item.late_minutes || 0} menit`;
     }
-    else if (isHadir) {
-      if (isOvertimeOnly) {
-        // Lembur di hari libur kini dihitung hari kerja penuh, jadi
-        // labelnya "Hadir" dengan penanda lembur.
+    else if (isHadir || isLate) {
+      // Pulang cepat berlaku juga untuk yang terlambat masuk: dulu hanya
+      // dicek di cabang "hadir", jadi pulang cepat setelah telat tidak
+      // terhitung sama sekali.
+      const sched = schedList.find((s) => s.date === item.date);
+      const def = getShiftDefinition(shiftDefs, { date: item.date, shift_code: item.shift_code || sched?.shift_code });
+      const early = getEarlyLeaveInfo(item.clock_out_time, item.date, def, 0);
+      if (isLate) {
+        label = "Terlambat";
+        badge = isOvertimeOnly
+          ? `Terlambat ${item.late_minutes || 0} menit · lembur`
+          : `Terlambat ${item.late_minutes || 0} menit`;
+        if (early) badge += ` · Pulang cepat ${formatDuration(early.earlyMinutes)}`;
+      } else if (isOvertimeOnly) {
         label = "Hadir";
-        badge = "Lembur";
+        badge = early ? `Lembur · Pulang cepat ${formatDuration(early.earlyMinutes)}` : "Lembur";
       } else {
-        const sched = schedList.find((s) => s.date === item.date);
-        const def = getShiftDefinition(shiftDefs, { date: item.date, shift_code: item.shift_code || sched?.shift_code });
-        const early = getEarlyLeaveInfo(item.clock_out_time, item.date, def, 0);
         label = early ? "Pulang Cepat" : "Hadir";
         badge = early ? `Pulang cepat ${formatDuration(early.earlyMinutes)}` : "Tepat Waktu";
       }

@@ -32,6 +32,14 @@ const getPlugin = async () => {
   return cachedPlugin;
 };
 
+// JANGAN await getPlugin() lalu pakai hasilnya langsung: Proxy Capacitor
+// punya properti .then, jadi promise menganggapnya thenable dan memanggil
+// ".then()" milik plugin (error "not implemented"). Bungkus dulu.
+const withPlugin = async (fn) => {
+  const plugin = await getPlugin();
+  return fn(plugin);
+};
+
 /**
  * Simpan acuan waktu setiap kali jam server didapat.
  * @param {number} serverMs - waktu server (ms epoch)
@@ -101,8 +109,11 @@ export async function readTimeSignals() {
   }
 
   try {
-    const plugin = await getPlugin();
-    const res = await withTimeout(plugin.read(), 8000, "time guard");
+    const res = await withTimeout(
+      withPlugin((plugin) => plugin.read()),
+      8000,
+      "time guard"
+    );
     const wallMs = Number(res.wallMs) || null;
     const trustedWallMs = res.trustedWallMs == null ? null : Number(res.trustedWallMs);
     // Skew = selisih jam dinding perangkat dengan jam jaringan.
@@ -139,14 +150,17 @@ export async function readTimeSignals() {
       },
     };
   } catch (err) {
-    console.warn("⚠️ TimeGuardPlugin tidak tersedia:", err?.message);
-    // Fail-SAFE: APK native tanpa plugin = APK lama/dimodifikasi.
-    // Jangan anggap aman — tandai butuh update & kirim sinyal ke server.
+    console.warn("⚠️ TimeGuardPlugin gagal:", err?.message);
+    // Timeout/error sesaat BUKAN bukti APK lama: jangan suruh pengguna update
+    // hanya karena plugin lambat menjawab. Hanya plugin yang benar-benar tidak
+    // ada ("not implemented") yang dianggap butuh update.
+    const missing = /not implemented/i.test(err?.message || "");
     return {
       supported: false,
       runtime: "native",
       platform,
-      needsUpdate: true,
+      needsUpdate: missing,
+      checkFailed: !missing,
       wallMs: Date.now(),
       trustedWallMs: null,
       skewMs: null,
@@ -155,7 +169,8 @@ export async function readTimeSignals() {
       signal: {
         runtime: "native",
         platform,
-        plugin_missing: true,
+        plugin_missing: missing,
+        check_failed: !missing,
         session_drift_ms: drift.driftMs,
       },
     };
@@ -165,6 +180,9 @@ export async function readTimeSignals() {
 export function timeTamperMessage(signals) {
   if (signals?.needsUpdate) {
     return "Aplikasi perlu diperbarui untuk memverifikasi waktu absensi. Perbarui e-Hadir lalu coba lagi.";
+  }
+  if (signals?.checkFailed) {
+    return "Pemeriksaan waktu perangkat tidak selesai. Pastikan sinyal stabil lalu coba lagi.";
   }
   if (signals?.autoTimeOn === false) {
     return "Aktifkan 'Tanggal & waktu otomatis' di pengaturan HP, lalu coba absen lagi.";

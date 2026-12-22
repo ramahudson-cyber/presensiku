@@ -163,13 +163,19 @@ export default function EmployeeHistoryAll() {
       let label = "Alpha";
       let badge = "Alpha";
       if (isSanggah) { label = "Koreksi"; badge = "Koreksi"; }
-      else if (isLate) { label = "Terlambat"; badge = `Terlambat ${item.late_minutes || 0} menit`; }
-      else if (isHadir) {
+      else if (isHadir || isLate) {
+        // Pulang cepat juga dihitung untuk yang terlambat masuk (bukan hanya
+        // cabang "hadir") agar tidak hilang dari statistik.
         const sched = schedList.find((s) => s.date === item.date);
         const def = getShiftDefinition(shiftDefs, { date: item.date, shift_code: item.shift_code || sched?.shift_code });
         const early = getEarlyLeaveInfo(item.clock_out_time, item.date, def, 0);
-        label = early ? "Pulang Cepat" : "Hadir";
-        badge = early ? `Pulang cepat ${formatDuration(early.earlyMinutes)}` : "Tepat waktu";
+        if (isLate) {
+          label = "Terlambat";
+          badge = `Terlambat ${item.late_minutes || 0} menit${early ? ` · Pulang cepat ${formatDuration(early.earlyMinutes)}` : ""}`;
+        } else {
+          label = early ? "Pulang Cepat" : "Hadir";
+          badge = early ? `Pulang cepat ${formatDuration(early.earlyMinutes)}` : "Tepat waktu";
+        }
       } else if (st === "izin") { label = "Izin"; badge = "Izin"; }
       else if (st === "sakit") { label = "Sakit"; badge = "Sakit"; }
       else if (st === "terlambat") { label = "Terlambat"; badge = "Terlambat"; }

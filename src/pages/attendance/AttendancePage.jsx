@@ -111,6 +111,25 @@ export default function AttendancePage() {
   // Tahap proses absen saat ini ("Mengambil lokasi GPS..." dst). Ditampilkan
   // di layar supaya macet di HP bisa dilaporkan dengan tahap yang pasti.
   const [saveStage, setSaveStage] = useState("");
+  // Hasil deteksi lokasi palsu terakhir dari latar belakang. Disimpan di ref
+  // agar alur simpan tidak pernah menunggu deteksi native (di HP kelas bawah
+  // panggilan itu bisa tertahan puluhan detik karena WebView sibuk).
+  const mockCheckRef = useRef({ isMock: false, checkedAt: 0 });
+  const mockCheckRunningRef = useRef(false);
+  const refreshMockCheck = useCallback(async ({ force = false } = {}) => {
+    const MOCK_MAX_AGE_MS = 120 * 1000;
+    if (mockCheckRunningRef.current) return;
+    if (!force && Date.now() - mockCheckRef.current.checkedAt < MOCK_MAX_AGE_MS) return;
+    mockCheckRunningRef.current = true;
+    try {
+      const check = await detectMockLocation();
+      mockCheckRef.current = { ...check, checkedAt: Date.now() };
+    } catch {
+      // Gagal deteksi bukan bukti aman; biarkan data lama (maks 2 menit).
+    } finally {
+      mockCheckRunningRef.current = false;
+    }
+  }, []);
   // Detik berjalan selama menyimpan, untuk melaporkan macet dengan durasi.
   const [stageSeconds, setStageSeconds] = useState(0);
   useEffect(() => {
@@ -214,6 +233,14 @@ export default function AttendancePage() {
       if (loc) setPuskesmasLocation(loc);
     });
     const timeSync = setInterval(syncServerTime, 5 * 60 * 1000);
+    // Deteksi lokasi palsu berjalan sendiri di latar belakang (tidak pernah
+    // menahan tombol Absen). Deteksi ulang saat halaman kembali aktif.
+    refreshMockCheck({ force: true });
+    const mockCheckTimer = setInterval(() => refreshMockCheck({ force: true }), 60 * 1000);
+    const onVisibleForMock = () => {
+      if (document.visibilityState === "visible") refreshMockCheck({ force: true });
+    };
+    document.addEventListener("visibilitychange", onVisibleForMock);
     // Cek lokasi tiap 20 detik (dulu 5 detik). Setiap cek memanggil RPC
     // verifikasi ke Supabase — 5 detik berarti 720 request/jam per pegawai.
     // 20 detik tetap responsif tetapi memangkas 75% beban server.
@@ -235,8 +262,10 @@ export default function AttendancePage() {
 
     return () => {
       clearInterval(timeSync);
+      clearInterval(mockCheckTimer);
       if (locationCheck) clearInterval(locationCheck);
       document.removeEventListener("visibilitychange", onVisibility);
+      document.removeEventListener("visibilitychange", onVisibleForMock);
     };
   }, []);
 
@@ -960,7 +989,10 @@ export default function AttendancePage() {
       setSaveStage("Mengambil lokasi GPS...");
       const freshLoc = await getCurrentPosition();
       setSaveStage("Memeriksa lokasi palsu...");
-      const mockCheck = await detectMockLocation();
+      // Tidak menunggu deteksi native: pakai hasil terakhir dari latar
+      // belakang, lalu segarkan setelahnya. Server tetap otoritas akhir.
+      const mockCheck = mockCheckRef.current;
+      refreshMockCheck();
       setSaveStage("Memeriksa integritas perangkat...");
       const integrityVerdict = await fetchIntegrityVerdict();
       const integritySignal = buildIntegritySignal(mockCheck, { deviceVisitorId, integrityVerdict });
@@ -1004,6 +1036,14 @@ export default function AttendancePage() {
         });
         setSaving(false);
         return;
+      }
+      if (timeSignals.checkFailed) {
+        // Timeout sesaat bukan pelanggaran: jangan blokir absen, cukup catat.
+        logSecurityOnce("time-guard-failed", 5 * 60 * 1000, "TIME_TAMPER_REJECTED", {
+          severity: "info",
+          location: { ...(currentCoords || {}), ...timeSignals.signal },
+          violations: ["check_failed"],
+        });
       }
       if (timeSignals.skewMs !== null && Math.abs(timeSignals.skewMs) > 5 * 60 * 1000) {
         setIsFakeGPS(true);
@@ -1316,7 +1356,10 @@ export default function AttendancePage() {
       setSaveStage("Mengambil lokasi GPS...");
       const freshLoc = await getCurrentPosition();
       setSaveStage("Memeriksa lokasi palsu...");
-      const mockCheck = await detectMockLocation();
+      // Tidak menunggu deteksi native: pakai hasil terakhir dari latar
+      // belakang, lalu segarkan setelahnya. Server tetap otoritas akhir.
+      const mockCheck = mockCheckRef.current;
+      refreshMockCheck();
       setSaveStage("Memeriksa integritas perangkat...");
       const integrityVerdict = await fetchIntegrityVerdict();
       const integritySignal = buildIntegritySignal(mockCheck, { deviceVisitorId, integrityVerdict });

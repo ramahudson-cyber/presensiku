@@ -3,6 +3,7 @@ import { AuthProvider } from "./context/AuthContext";
 import AppRoutes from "./routes/AppRoutes";
 import UpdateDialog from "./components/UpdateDialog";
 import ErrorBoundary from "./components/ErrorBoundary";
+import useAndroidBackButton from "./hooks/useAndroidBackButton";
 import { ToastContainer, cssTransition } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import "./index.css";
@@ -56,6 +57,7 @@ const ChipIcon = ({ type }) => {
 };
 
 function App() {
+  useAndroidBackButton();
   useEffect(() => {
     document.body.style.overflow = "";
   }, []);

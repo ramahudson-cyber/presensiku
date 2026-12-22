@@ -33,6 +33,14 @@ const getPlugin = async () => {
   return cachedPlugin;
 };
 
+// Proxy Capacitor punya properti .then: kalau hasil async function dipakai
+// langsung, promise memanggil ".then()" milik plugin (error "not implemented").
+// Selalu bungkus pemakaiannya.
+const withPlugin = async (fn) => {
+  const plugin = await getPlugin();
+  return fn(plugin);
+};
+
 // Ambil versionCode aplikasi (dari updateService — sudah dipakai di seluruh app).
 async function getAppVersionCode() {
   try {
@@ -62,8 +70,7 @@ export async function detectMockLocation() {
   }
 
   try {
-    const plugin = await getPlugin();
-    const res = await withTimeout(plugin.detect(), 8000, "detect mock location");
+    const res = await withTimeout(withPlugin((plugin) => plugin.detect()), 8000, "detect mock location");
     if (res?.timedOut) {
       // Binder lokasi HP tidak merespons: tidak ada bukti lokasi palsu, jadi
       // absen tidak diblokir. Tapi bukan "aman" juga: sinyal ditandai supaya
@@ -116,7 +123,20 @@ export async function detectMockLocation() {
       ...res,
     };
   } catch (err) {
-    console.warn("⚠️ MockLocationPlugin tidak tersedia:", err?.message);
+    console.warn("⚠️ MockLocationPlugin gagal:", err?.message);
+    // Timeout/error sesaat BUKAN bukti APK lama. Hanya plugin yang benar-benar
+    // tidak terdaftar ("not implemented") yang dianggap butuh update.
+    const missing = /not implemented/i.test(err?.message || "");
+    if (!missing) {
+      return {
+        supported: false,
+        isMock: false,
+        checkFailed: true,
+        runtime: "native",
+        platform,
+        signal: { mock_detected: false, runtime: "native", platform, mock_check_failed: true },
+      };
+    }
     // Fail-SAFE: APK native tanpa plugin = indikasi APK lama/dimodifikasi.
     // Jangan anggap aman — tandai butuh update & kirim sinyal ke server.
     return {
