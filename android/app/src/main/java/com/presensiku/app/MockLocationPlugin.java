@@ -68,7 +68,12 @@ public class MockLocationPlugin extends Plugin {
             if (done.compareAndSet(false, true)) {
                 JSObject fallback = new JSObject();
                 fallback.put("timedOut", true);
-                fallback.put("isMock", fixMocked); // sinyal listener tetap dipakai
+                // Binder macet bukan alasan membuang bukti yang sudah ada:
+                // flag listener + fix terakhir yang masih segar ikut diperiksa.
+                boolean lastMock = lastLocation != null
+                        && System.currentTimeMillis() - lastLocation.getTime() <= MAX_FIX_AGE_MS
+                        && isMock(lastLocation);
+                fallback.put("isMock", fixMocked || lastMock);
                 fallback.put("emulator", false);
                 fallback.put("rooted", false);
                 c.resolve(fallback);
@@ -195,10 +200,18 @@ public class MockLocationPlugin extends Plugin {
         // 5) Konsistensi fix: akurasi terlalu sempurna berulang = curiga.
         boolean suspiciousConsistency = hasSuspiciousFixConsistency(ctx);
 
+        // 6) Probe satu-update: getLastKnownLocation TIDAK mengembalikan fix
+        //    mock di Android 12+ (pembatasan sistem), jadi posisi mock statis
+        //    (di-set sekali, tidak streaming) tak terlihat lewat jalur 2.
+        //    requestSingleUpdate tetap mengantarkannya, dan Location.isMock()
+        //    menandainya. Batas 3 dtk agar watchdog 5 dtk (di atas) masih
+        //    menang bila binder lokasi macet.
+        boolean singleUpdateMocked = probeSingleUpdateMock(ctx, 3000);
+
         JSArray appsArray = new JSArray();
 
         boolean isMock = lastFixMocked || legacyMockSetting
-                || emulator || suspiciousConsistency;
+                || emulator || suspiciousConsistency || singleUpdateMocked;
 
         // Map biasa, bukan JSObject: JSObject di Capacitor 8 bisa thenable dan
         // memicu error ".then() is not implemented" saat di-await di JS.
@@ -211,6 +224,7 @@ public class MockLocationPlugin extends Plugin {
         result.put("emulator", emulator);
         result.put("rooted", rooted);
         result.put("suspiciousConsistency", suspiciousConsistency);
+        result.put("singleUpdateMocked", singleUpdateMocked);
         result.put("isMock", isMock);
         return result;
     }
@@ -313,6 +327,50 @@ public class MockLocationPlugin extends Plugin {
         } catch (Exception ignored) {
         }
         return false;
+    }
+
+    /**
+     * Probe satu update untuk menangkap mock statis (lihat komentar titik
+     * pemanggilan di runDetection). Jalankan di thread pekerja, bukan
+     * main-thread: callback LocationListener dipanggil sistem di main-thread,
+     * dan kami hanya menunggu dengan latch.
+     */
+    private boolean probeSingleUpdateMock(Context ctx, long waitMs) {
+        try {
+            if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_FINE_LOCATION)
+                    != PackageManager.PERMISSION_GRANTED) {
+                return false;
+            }
+            final java.util.concurrent.CountDownLatch latch =
+                    new java.util.concurrent.CountDownLatch(1);
+            final boolean[] mocked = { false };
+            LocationManager lm = (LocationManager) ctx.getSystemService(Context.LOCATION_SERVICE);
+            if (lm == null) return false;
+            android.location.LocationListener probe = new android.location.LocationListener() {
+                @Override
+                public void onLocationChanged(Location location) {
+                    if (location != null && isMock(location)) mocked[0] = true;
+                    latch.countDown();
+                }
+                @Override public void onProviderEnabled(String provider) {}
+                @Override public void onProviderDisabled(String provider) {}
+                @Override public void onStatusChanged(String provider, int status, android.os.Bundle extras) {}
+            };
+            for (String provider : new String[]{
+                    LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER}) {
+                try {
+                    lm.requestSingleUpdate(provider, probe,
+                            android.os.Looper.getMainLooper());
+                } catch (Exception ignored) {}
+            }
+            latch.await(waitMs, java.util.concurrent.TimeUnit.MILLISECONDS);
+            try {
+                lm.removeUpdates(probe);
+            } catch (Exception ignored) {}
+            return mocked[0];
+        } catch (Exception ignored) {
+            return false;
+        }
     }
 
     /** Baca system property via refleksi (aman-aman saja). */

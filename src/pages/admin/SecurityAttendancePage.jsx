@@ -49,6 +49,21 @@ const EVENT_LABEL = {
   VELOCITY_FLAGGED: "Kecepatan tidak wajar",
   BINDING_REJECTED: "Perangkat tidak terdaftar",
   TIME_TAMPER_REJECTED: "Manipulasi jam terdeteksi",
+  TIME_CHECK_FAILED: "Pemeriksaan jam tidak selesai",
+  TIME_CHECK_PLUGIN_MISSING: "Pemeriksaan jam: modul belum ada di app",
+};
+
+// Baris lama: TIME_TAMPER_REJECTED pernah dipakai juga untuk check_failed &
+// plugin_missing (bukan manipulasi nyata). Koreksi judulnya agar admin
+// tidak salah simpul ada kecurangan; clock_skew tetap "manipulasi jam".
+const eventTitle = (e) => {
+  const base = EVENT_LABEL[e.event_type] || e.event_type;
+  if (e.event_type === "TIME_TAMPER_REJECTED") {
+    const v = e.violations || [];
+    if (v.includes("plugin_missing")) return EVENT_LABEL.TIME_CHECK_PLUGIN_MISSING;
+    if (v.includes("check_failed")) return EVENT_LABEL.TIME_CHECK_FAILED;
+  }
+  return base;
 };
 
 const EVENT_OPTIONS = [
@@ -328,7 +343,7 @@ export default function SecurityAttendancePage() {
             new Date(e.created_at),
             nameOf(e.user_id),
             positionOf(e.user_id),
-            EVENT_LABEL[e.event_type] || e.event_type,
+            eventTitle(e),
             e.severity || "info",
             e.accuracy ?? null,
             e.device_visitor_id || "–",
@@ -508,7 +523,7 @@ export default function SecurityAttendancePage() {
                       <SeverityBadge severity={e.severity} />
                     </div>
                     <p className="text-[11px] text-slate-mist mt-0.5 truncate">
-                      {EVENT_LABEL[e.event_type] || e.event_type}
+                      {eventTitle(e)}
                       {e.accuracy != null ? ` · akurasi ${Math.round(e.accuracy)} m` : ""}
                       {(e.violations || []).length ? ` · ${(e.violations || []).join(", ")}` : ""}
                     </p>
@@ -665,7 +680,7 @@ export default function SecurityAttendancePage() {
             {detail.kind === "event" ? (
               <>
                 <DetailRow label="Waktu" value={fmtDateTime(detail.data.created_at)} />
-                <DetailRow label="Jenis" value={EVENT_LABEL[detail.data.event_type] || detail.data.event_type} />
+                <DetailRow label="Jenis" value={eventTitle(detail.data)} />
                 <DetailRow label="Tingkat" value={(detail.data.severity || "info").toUpperCase()} />
                 <DetailRow label="Pegawai" value={nameOf(detail.data.user_id)} />
                 <DetailRow label="Jabatan" value={positionOf(detail.data.user_id) || "–"} />
