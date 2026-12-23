@@ -181,22 +181,16 @@ export default function EmployeeHistory() {
 
     let label = "Alpha";
     let badge = "Alpha";
+    let isEarly = false;
     if (isSanggah) { label = "Koreksi"; badge = "Koreksi"; }
-    else if (isLate) {
-      label = "Terlambat";
-      // Telat lembur tetap "Terlambat" (terhitung di statistik), dengan
-      // penanda lembur agar jelas bukan shift reguler.
-      badge = isOvertimeOnly
-        ? `Terlambat ${item.late_minutes || 0} menit · lembur`
-        : `Terlambat ${item.late_minutes || 0} menit`;
-    }
     else if (isHadir || isLate) {
-      // Pulang cepat berlaku juga untuk yang terlambat masuk: dulu hanya
-      // dicek di cabang "hadir", jadi pulang cepat setelah telat tidak
-      // terhitung sama sekali.
+      // Pulang cepat berlaku juga untuk yang terlambat masuk: cabang isLate
+      // sebelumnya menangkap baris ini lebih dulu, jadi pulang cepat setelah
+      // telat tidak pernah terhitung (dead code di bawahnya).
       const sched = schedList.find((s) => s.date === item.date);
       const def = getShiftDefinition(shiftDefs, { date: item.date, shift_code: item.shift_code || sched?.shift_code });
       const early = getEarlyLeaveInfo(item.clock_out_time, item.date, def, 0);
+      isEarly = !!early;
       if (isLate) {
         label = "Terlambat";
         badge = isOvertimeOnly
@@ -224,12 +218,12 @@ export default function EmployeeHistory() {
     return {
       key: item.id || `${item.date}-${i}`,
       date: item.date, dayShort, dateNum, monthShort,
-      label, badge, styleKey,
+      label, badge, styleKey, isEarly,
       time: `${inStr} – ${outStr}`,
     };
   }), [history, schedList, shiftDefs, scheduledDateSet]);
 
-  const earlyCount = rows.filter((r) => r.label === "Pulang Cepat").length;
+  const earlyCount = rows.filter((r) => r.isEarly).length;
   const onTimePct = totalHadir > 0 ? Math.round((hadir / totalHadir) * 100) : 0;
 
   const CARD = {
