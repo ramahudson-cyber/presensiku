@@ -1,4 +1,4 @@
-# Konfigurasi Proyek — Hadir.Kuy
+# Konfigurasi Proyek — e-Hadir
 
 ## ⚠️ Gaya Menulis Kode — WAJIB
 - **Selalu pakai skill `ponytail` saat menulis kode** (fix, refactor, fitur baru, review).
