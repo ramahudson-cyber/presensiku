@@ -3,7 +3,7 @@
   "appName": "e-Hadir",
   "webDir": "dist",
   "version": "1.9.0",
-  "versionCode": 38,
+  "versionCode": 39,
   "plugins": {
     "Geolocation": {
       "permissions": {
