@@ -65,7 +65,7 @@ jobs:
       - name: Upload APK sebagai artifact (download manual dari GitHub)
         uses: actions/upload-artifact@v4
         with:
-          name: SIAP-Puskesmas-APK
+          name: e-Hadir-APK
           path: android/app/build/outputs/apk/release/app-release.apk
 
       # Deploy lewat CLI hanya bila VERCEL_TOKEN masih valid. Vercel juga
