@@ -9,15 +9,6 @@
 
 let cachedPlugin = null;
 
-// Hasil deteksi terakhir, dibagi antar-halaman (App → Dashboard). Deteksi
-// dijalankan sedini mungkin (App mount) karena Samsung mematikan service
-// Mock Locations ±5 dtk setelah app-nya di-background.
-let lastResult = null;
-
-export function getLastMockResult() {
-  return lastResult;
-}
-
 // Plugin native bisa menggantung (WebView macet, service tidak merespons) dan
 // tidak punya timeout sendiri. Tanpa batas ini, alur absen berhenti di
 // "Menyimpan..." selamanya karena saving tidak pernah direset.
@@ -69,17 +60,7 @@ async function getAppVersionCode() {
  *             appVersionCode?: number, signal?: object }}
  */
 export async function detectMockLocation() {
-  const result = await detectMockLocationInner();
-  lastResult = result;
-  // DEBUG sementara: lihat hasil deteksi di logcat Android.
-  console.warn("[MOCKDBG] detectMockLocation =>", JSON.stringify({
-    isMock: result?.isMock, mockAppDetected: result?.mockAppDetected,
-    mockAppPackage: result?.mockAppPackage, lastFixMocked: result?.lastFixMocked,
-    emulator: result?.emulator, timedOut: result?.timedOut,
-    permissionMissing: result?.permissionMissing, checkFailed: result?.checkFailed,
-    runtime: result?.runtime, platform: result?.platform,
-  }));
-  return result;
+  return detectMockLocationInner();
 }
 
 async function detectMockLocationInner() {

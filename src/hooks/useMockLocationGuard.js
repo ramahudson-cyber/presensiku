@@ -1,0 +1,88 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { App } from "@capacitor/app";
+
+// Batas aman pengecekan: plugin native bisa menggantung (binder lokasi macet
+// di sebagian HP), dan tanpa batas ini tombol absen bisa berputar selamanya.
+const CHECK_TIMEOUT_MS = 7000;
+
+const withTimeout = (promise, ms) => Promise.race([
+  promise,
+  new Promise((_, reject) => setTimeout(
+    () => reject(new Error("Pemeriksaan lokasi melebihi batas waktu")),
+    ms
+  )),
+]);
+
+/**
+ * Guard lokasi palsu untuk Dashboard.
+ *
+ * Menjalankan deteksi mock location saat dashboard dibuka dan setiap kali
+ * aplikasi kembali ke foreground (App appStateChange / visibilitychange),
+ * dengan timeout agar tidak pernah menggantung. `recheck()` memaksa
+ * pengecekan ulang tanpa logout.
+ *
+ * Hasil tidak diambil dari cache: setiap panggilan memanggil detektor native.
+ */
+export default function useMockLocationGuard() {
+  const [checking, setChecking] = useState(true);
+  const [isMocked, setIsMocked] = useState(false);
+  const [error, setError] = useState(null);
+  const runningRef = useRef(null);
+  const mountedRef = useRef(true);
+
+  const check = useCallback(() => {
+    if (runningRef.current) return runningRef.current;
+    runningRef.current = (async () => {
+      if (mountedRef.current) { setChecking(true); setError(null); }
+      try {
+        const { detectMockLocation } = await import("../services/mockLocationService");
+        const res = await withTimeout(detectMockLocation(), CHECK_TIMEOUT_MS);
+        if (!mountedRef.current) return res;
+        // Gagal-cek bukan bukti aman, tapi juga bukan bukti palsu → jangan
+        // mengunci dashboard karena timeout semata.
+        if (res?.checkFailed || res?.timedOut) {
+          setError("Pemeriksaan lokasi tidak selesai. Coba lagi.");
+          setIsMocked(false);
+        } else {
+          setIsMocked(!!res?.isMock);
+        }
+        return res;
+      } catch (err) {
+        if (mountedRef.current) {
+          setError(err?.message || "Pemeriksaan lokasi gagal");
+          setIsMocked(false);
+        }
+        return null;
+      } finally {
+        if (mountedRef.current) setChecking(false);
+        runningRef.current = null;
+      }
+    })();
+    return runningRef.current;
+  }, []);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    check();
+
+    // Kembali ke foreground: Android resume + WebView visibility.
+    let sub;
+    (async () => {
+      try {
+        sub = await App.addListener("appStateChange", ({ isActive }) => {
+          if (isActive) check();
+        });
+      } catch { /* web: plugin tidak tersedia */ }
+    })();
+    const onVisible = () => { if (document.visibilityState === "visible") check(); };
+    document.addEventListener("visibilitychange", onVisible);
+
+    return () => {
+      mountedRef.current = false;
+      document.removeEventListener("visibilitychange", onVisible);
+      sub?.remove?.();
+    };
+  }, [check]);
+
+  return { checking, isMocked, error, recheck: check };
+}

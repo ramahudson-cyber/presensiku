@@ -16,7 +16,7 @@ import NotificationPermissionBanner from "../../components/NotificationPermissio
 import usePullToRefresh from "../../hooks/usePullToRefresh";
 import PullToRefreshIndicator from "../../components/PullToRefreshIndicator";
 import ProfileAvatarButton from "../../components/ProfileAvatarButton";
-import BottomSheet from "../../components/BottomSheet";
+import useMockLocationGuard from "../../hooks/useMockLocationGuard";
 import Skeleton from "../../components/Skeleton";
 
 function withTimeout(promise, ms, label) {
@@ -36,8 +36,7 @@ export default function EmployeeDashboard() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [loggingOut, setLoggingOut] = useState(false);
-  // Terdeteksi lokasi palsu (mock location) → popup wajib, tidak bisa ditutup.
-  const [mockBlocked, setMockBlocked] = useState(false);
+
 
   const handleLogout = async () => {
     setLoggingOut(true);
@@ -98,37 +97,15 @@ export default function EmployeeDashboard() {
     return () => clearInterval(id);
   }, []);
 
-  // Deteksi lokasi palsu juga di dashboard: sebelumnya hanya halaman Presensi
-  // yang menjalankan detectMockLocation(), jadi mock tidak pernah "terbaca"
-  // begitu pengguna masuk ke beranda.
+  // Guard lokasi palsu: cek saat dashboard dibuka & setiap kembali ke
+  // foreground (bukan hanya sekali). Non-dismissible; ada tombol cek ulang.
+  const { checking: mockChecking, isMocked, error: mockError, recheck: recheckMock } = useMockLocationGuard();
+
+  // Lock Back Android selama overlay lokasi palsu tampil.
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const { detectMockLocation, getLastMockResult } = await import("../../services/mockLocationService");
-        // Hasil deteksi sejak app dibuka (App mount) dipakai bila ada —
-        // Samsung mematikan service Mock Locations ±5 dtk setelah app-nya
-        // di-background, jadi deteksi di dashboard sendiri bisa terlambat.
-        const cached = getLastMockResult();
-        const check = cached && cached.isMock ? cached : await detectMockLocation();
-        if (cancelled) return;
-        if (check?.isMock) {
-          // Popup wajib (tidak bisa ditutup) — pengguna harus menutup
-          // aplikasi dulu sebelum absen; toast saja tidak cukup.
-          setMockBlocked(true);
-        } else if (check && !check.checkFailed && !check.timedOut) {
-          // Mock sudah mati → bersihkan "ingatan" mock di native supaya
-          // tidak terblokir terus setelah user mematikan Mock Locations.
-          try {
-            const { registerPlugin } = await import("@capacitor/core");
-            const p = registerPlugin("MockLocationPlugin");
-            await p.reset?.();
-          } catch { /* plugin tidak ada di web */ }
-        }
-      } catch { /* deteksi gagal tidak mengganggu dashboard */ }
-    })();
-    return () => { cancelled = true; };
-  }, []);
+    globalThis.__mockBlocked = isMocked;
+    return () => { globalThis.__mockBlocked = false; };
+  }, [isMocked]);
 
   // Grid menu: flag modul gaji + badge notifikasi belum dibaca
   useEffect(() => {
@@ -502,6 +479,7 @@ export default function EmployeeDashboard() {
                 {serverTime.toLocaleDateString("id-ID", { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
               </div>
               <Link to="/employee/attendance"
+                onClick={(e) => { if (isMocked) e.preventDefault(); }}
                 className="mt-3 w-full h-[42px] rounded-full flex items-center justify-center gap-1 whitespace-nowrap text-white text-[11px] font-extrabold active:scale-[0.98] transition"
                 style={{ background: 'linear-gradient(135deg, #2F8BF8 0%, #1F6FE8 100%)', boxShadow: '0 1px 2px rgba(47,139,248,0.12)', padding: '0 6px' }}>
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
@@ -834,6 +812,7 @@ export default function EmployeeDashboard() {
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-medium text-emerald-800">{r.message}</p>
                   <Link to="/employee/attendance"
+                onClick={(e) => { if (isMocked) e.preventDefault(); }}
                     className="mt-2 inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-full text-[10px] font-semibold transition-all active:scale-95">
                     Absen Sekarang <ChevronRight size={11} />
                   </Link>
@@ -857,6 +836,7 @@ export default function EmployeeDashboard() {
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-medium text-amber-800">{rEnd.message}</p>
                   <Link to="/employee/attendance"
+                onClick={(e) => { if (isMocked) e.preventDefault(); }}
                     className="mt-2 inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-full text-[10px] font-semibold transition-all active:scale-95">
                     Absen Pulang <ChevronRight size={11} />
                   </Link>
@@ -871,43 +851,57 @@ export default function EmployeeDashboard() {
         <NotificationPermissionBanner />
       </div>
 
-      {/* POPUP WAJIB: lokasi palsu terdeteksi. Tidak bisa ditutup — pengguna
-          harus menutup aplikasi lalu mematikan mock location dulu. */}
-      <BottomSheet
-        open={mockBlocked}
-        onClose={() => {}}
-        dismissible={false}
-        title="Lokasi Palsu Terdeteksi"
-        subtitle="Aplikasi tidak dapat digunakan selama lokasi palsu aktif"
-        bottomPad="24px"
-      >
-        <div className="pb-2">
-          <div className="flex flex-col items-center text-center gap-3 mb-5">
-            <div className="w-14 h-14 rounded-2xl flex items-center justify-center bg-rose-50 border border-rose-200">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e11d48" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 9v4M12 17h.01" />
-                <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
-              </svg>
+      {/* OVERLAY WAJIB: lokasi palsu terdeteksi. Layar penuh, tidak bisa
+          ditutup (klik luar/Back mati). Absen terkunci sampai user mematikan
+          Fake GPS lalu menekan "Cek Ulang Lokasi". */}
+      {isMocked && (
+        <div
+          className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+          role="alertdialog"
+          aria-modal="true"
+          aria-label="Lokasi palsu terdeteksi"
+          onContextMenu={(e) => e.preventDefault()}
+        >
+          <div className="bg-white rounded-3xl w-full max-w-sm shadow-2xl p-5">
+            <div className="flex flex-col items-center text-center gap-3 mb-5">
+              <div className="w-14 h-14 rounded-2xl flex items-center justify-center bg-rose-50 border border-rose-200">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e11d48" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 9v4M12 17h.01" />
+                  <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+                </svg>
+              </div>
+              <h3 className="text-base font-bold text-rose-600">Lokasi Palsu Terdeteksi</h3>
+              <p className="text-sm text-gray-600 leading-relaxed max-w-[320px]">
+                Aplikasi <b>Fake GPS / Mock Location</b> aktif di perangkat ini.
+                Absensi diblokir. Matikan aplikasi tersebut (dan pilihan
+                <b> "Select mock location app"</b> di Opsi pengembang), lalu tekan
+                <b> Cek Ulang Lokasi</b>.
+              </p>
+              {mockError && (
+                <p className="text-xs text-amber-600">{mockError}</p>
+              )}
             </div>
-            <p className="text-sm text-gray-600 leading-relaxed max-w-[320px]">
-              Terdeteksi <b>lokasi palsu (Fake GPS)</b> di perangkat ini.
-              Matikan aplikasi <b>Mock Locations</b> di pengaturan HP, lalu
-              <b> tutup aplikasi ini</b> dan buka lagi untuk melanjutkan.
-            </p>
+            <button
+              onClick={recheckMock}
+              disabled={mockChecking}
+              className="w-full py-3 rounded-full text-white text-sm font-semibold transition-all active:scale-95 bg-rose-600 hover:bg-rose-700 disabled:opacity-60"
+            >
+              {mockChecking ? "Memeriksa lokasi..." : "Cek Ulang Lokasi"}
+            </button>
+            <button
+              onClick={async () => {
+                try {
+                  const { App } = await import("@capacitor/app");
+                  await App.exitApp();
+                } catch { /* web: exitApp tidak tersedia */ }
+              }}
+              className="w-full mt-2 py-2.5 rounded-full text-rose-600 text-xs font-semibold border border-rose-200 hover:bg-rose-50"
+            >
+              Tutup Aplikasi
+            </button>
           </div>
-          <button
-            onClick={async () => {
-              try {
-                const { App } = await import("@capacitor/app");
-                await App.exitApp();
-              } catch { /* web: exitApp tidak tersedia */ }
-            }}
-            className="w-full py-3 rounded-full text-white text-sm font-semibold transition-all active:scale-95 bg-rose-600 hover:bg-rose-700"
-          >
-            Tutup Aplikasi
-          </button>
         </div>
-      </BottomSheet>
+      )}
     </div>
   );
 }

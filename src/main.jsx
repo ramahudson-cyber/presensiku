@@ -32,7 +32,15 @@ setTimeout(() => {
 // updateViaCache: "none" memastikan cek /sw.js tidak kena HTTP cache browser,
 // jadi SW baru terdeteksi segera setiap cold-open. Retry sekali bila gagal
 // (jaringan lemah) supaya registrasi tidak diam-diam hilang.
-if ("serviceWorker" in navigator) {
+//
+// DI APK: service worker DIMATIKAN. Aset APK sudah dibundel di dalam APK, dan
+// SW yang masih tersimpan dari versi lama menyajikan bundle JS lama dari cache
+// — perubahan aplikasi (termasuk deteksi mock location) tidak pernah termuat
+// walau APK baru dipasang.
+const isNativeApp = typeof window !== "undefined"
+  && window.Capacitor?.isNativePlatform?.() === true;
+
+if (!isNativeApp && "serviceWorker" in navigator) {
   const registerSW = () =>
     navigator.serviceWorker.register("/sw.js", {
       scope: "/",
@@ -41,6 +49,15 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     registerSW().catch(() => setTimeout(() => registerSW().catch(() => {}), 5000));
   });
+}
+
+if (isNativeApp && "serviceWorker" in navigator) {
+  navigator.serviceWorker.getRegistrations()
+    .then((regs) => Promise.all(regs.map((r) => r.unregister().catch(() => {}))))
+    .catch(() => {});
+  if (typeof caches !== "undefined" && caches.keys) {
+    caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k).catch(() => {})))).catch(() => {});
+  }
 }
 
 ReactDOM.createRoot(document.getElementById("root")).render(

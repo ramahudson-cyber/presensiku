@@ -57,8 +57,12 @@ export async function fetchIntegrityVerdict() {
  */
 export function buildIntegritySignal(mockCheck, extra = {}) {
   const signal = mockCheck?.signal || {};
+  const isMocked = !!(mockCheck?.isMock ?? signal.mock_detected);
   return {
-    mock_detected: !!(mockCheck?.isMock ?? signal.mock_detected),
+    mock_detected: isMocked,
+    // Alias eksplisit yang dibaca server (parse_client_integrity) — kontrak API
+    // absensi: is_mocked=true → backend menolak request.
+    is_mocked: isMocked,
     mock_apps: signal.mock_apps || null,
     emulator: !!(mockCheck?.emulator ?? signal.emulator),
     rooted: !!(mockCheck?.rooted ?? signal.rooted),

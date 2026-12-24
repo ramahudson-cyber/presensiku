@@ -9,6 +9,9 @@ export default function useAndroidBackButton() {
     let handler;
     const setup = async () => {
       handler = await App.addListener("backButton", () => {
+        // Modal wajib (mis. lokasi palsu terdeteksi) mengunci navigasi:
+        // Back tidak boleh menutup modal atau meminimalkan aplikasi.
+        if (globalThis.__mockBlocked === true) return;
         const path = window.location.hash.replace(/^#/, "") || "/";
         const isHome = path === "/" || path === "/admin" || path === "/employee";
         if (isHome) {
