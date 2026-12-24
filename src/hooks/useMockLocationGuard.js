@@ -35,7 +35,18 @@ export default function useMockLocationGuard() {
     runningRef.current = (async () => {
       if (mountedRef.current) { setChecking(true); setError(null); }
       try {
-        const { detectMockLocation } = await import("../services/mockLocationService");
+        const [{ detectMockLocation }, { getCurrentPosition }] = await Promise.all([
+          import("../services/mockLocationService"),
+          import("../services/geoService"),
+        ]);
+        // Samakan urutan dengan tombol Absen (jalur yang terbukti mendeteksi):
+        // ambil fix dulu — ini memicu permintaan izin lokasi & membuat provider
+        // menyajikan fix, sehingga plugin punya data untuk diperiksa. Gagal
+        // ambil fix (izin ditolak/GPS mati) tidak boleh memblokir dashboard;
+        // deteksi tetap dijalankan.
+        try {
+          await withTimeout(getCurrentPosition(), CHECK_TIMEOUT_MS);
+        } catch { /* lanjut ke deteksi */ }
         const res = await withTimeout(detectMockLocation(), CHECK_TIMEOUT_MS);
         if (!mountedRef.current) return res;
         // Gagal-cek bukan bukti aman, tapi juga bukan bukti palsu → jangan
