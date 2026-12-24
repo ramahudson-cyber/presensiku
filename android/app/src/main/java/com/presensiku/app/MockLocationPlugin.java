@@ -62,6 +62,7 @@ public class MockLocationPlugin extends Plugin {
 
     @PluginMethod
     public void detect(PluginCall call) {
+        android.util.Log.w("MOCKDBG", "detect() dipanggil");
         // Native TIDAK BOLEH pernah diam: LocationManager (binder ke system
         // server) bisa menahan panggilan lama di sebagian HP Android 11, dan
         // call yang menggantung membuat absen macet di "Memeriksa lokasi
@@ -243,6 +244,7 @@ public class MockLocationPlugin extends Plugin {
 
         JSArray appsArray = new JSArray();
 
+        android.util.Log.w("MOCKDBG", "hasil: mockAppRegistered=" + mockAppRegistered + " mockLocationApp=" + mockLocationApp + " fixMocked=" + fixMocked + " lastFixMocked=" + lastFixMocked + " singleUpdate=" + singleUpdateMocked);
         boolean isMock = lastFixMocked || legacyMockSetting
                 || emulator || suspiciousConsistency || singleUpdateMocked
                 || mockAppRegistered;
