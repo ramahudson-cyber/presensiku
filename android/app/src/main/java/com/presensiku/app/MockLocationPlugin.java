@@ -285,11 +285,23 @@ public class MockLocationPlugin extends Plugin {
      */
     @PluginMethod
     public void writeDebug(PluginCall call) {
+        String data = call.getString("data", "");
         try {
             java.io.File f = new java.io.File(getContext().getFilesDir(), "mock_debug.txt");
             java.io.FileWriter w = new java.io.FileWriter(f, false);
-            w.write(call.getString("data", ""));
+            w.write(data);
             w.close();
+            // Salinan ke storage eksternal app-specific: terbaca lewat adb
+            // walau build release (tidak debuggable). Diagnostik saja.
+            try {
+                java.io.File ext = getContext().getExternalFilesDir(null);
+                if (ext != null) {
+                    java.io.File e2 = new java.io.File(ext, "mock_debug.txt");
+                    java.io.FileWriter w2 = new java.io.FileWriter(e2, false);
+                    w2.write(data);
+                    w2.close();
+                }
+            } catch (Exception ignored) { }
             call.resolve();
         } catch (Exception e) {
             call.reject("gagal menulis: " + e.getMessage());
