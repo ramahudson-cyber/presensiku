@@ -3,6 +3,8 @@ import { AuthProvider } from "./context/AuthContext";
 import AppRoutes from "./routes/AppRoutes";
 import UpdateDialog from "./components/UpdateDialog";
 import ErrorBoundary from "./components/ErrorBoundary";
+import MockLocationOverlay from "./components/MockLocationOverlay";
+import useMockLocationGuard from "./hooks/useMockLocationGuard";
 import useAndroidBackButton from "./hooks/useAndroidBackButton";
 import { ToastContainer, cssTransition } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -62,14 +64,22 @@ function App() {
     document.body.style.overflow = "";
   }, []);
 
-  // Deteksi lokasi palsu tidak lagi di sini: dashboard menjalankan
-  // useMockLocationGuard() (mount + setiap kembali ke foreground), satu
-  // sumber kebenaran agar tidak ada panggilan plugin ganda saat start.
+  // Guard lokasi palsu di level aplikasi: berjalan sejak app dibuka (sebelum
+  // login — deteksi lokal, tidak butuh jaringan) dan mengunci seluruh layar.
+  // Dulu dipasang di AdminLayout, yang baru ter-mount setelah login berhasil.
+  const { checking, isMocked, error, recheck } = useMockLocationGuard();
+
   return (
     <ErrorBoundary>
       <AuthProvider>
         <UpdateDialog />
         <AppRoutes />
+        <MockLocationOverlay
+          open={isMocked}
+          checking={checking}
+          error={error}
+          onRecheck={recheck}
+        />
         <ToastContainer
           position="top-right"
           autoClose={3000}
