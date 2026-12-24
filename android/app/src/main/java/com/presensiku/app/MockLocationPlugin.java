@@ -247,6 +247,15 @@ public class MockLocationPlugin extends Plugin {
                 || emulator || suspiciousConsistency || singleUpdateMocked
                 || mockAppRegistered;
 
+        // DEBUG sementara — logcat Java selalu terbaca (console JS tidak).
+        android.util.Log.w("MOCKDBG", "isMock=" + isMock
+                + " lastFixMocked=" + lastFixMocked
+                + " mockAppRegistered=" + mockAppRegistered
+                + " mockLocationApp=" + mockLocationApp
+                + " emulator=" + emulator
+                + " suspicious=" + suspiciousConsistency
+                + " singleUpdate=" + singleUpdateMocked);
+
         // Map biasa, bukan JSObject: JSObject di Capacitor 8 bisa thenable dan
         // memicu error ".then() is not implemented" saat di-await di JS.
         java.util.Map<String, Object> result = new java.util.HashMap<>();
