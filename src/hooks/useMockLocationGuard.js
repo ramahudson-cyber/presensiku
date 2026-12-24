@@ -34,6 +34,18 @@ export default function useMockLocationGuard() {
     if (runningRef.current) return runningRef.current;
     runningRef.current = (async () => {
       if (mountedRef.current) { setChecking(true); setError(null); }
+      // Jejak diagnostik ke penyimpanan native (Preferences) — bisa dibaca
+      // lewat adb, tidak bergantung console/logcat yang tidak tampil di HP.
+      const dbg = async (stage, extra = "") => {
+        try {
+          const { Preferences } = await import("@capacitor/preferences");
+          await Preferences.set({
+            key: "mockdbg",
+            value: `${new Date().toISOString()} | ${stage} | ${extra}`,
+          });
+        } catch { /* web / plugin tidak ada */ }
+      };
+      await dbg("check-start");
       try {
         const [{ detectMockLocation }, { getCurrentPosition }] = await Promise.all([
           import("../services/mockLocationService"),
@@ -49,6 +61,11 @@ export default function useMockLocationGuard() {
         } catch { /* lanjut ke deteksi */ }
         const res = await withTimeout(detectMockLocation(), CHECK_TIMEOUT_MS);
         if (!mountedRef.current) return res;
+        await dbg("detect-done",
+          `isMock=${!!res?.isMock} mockApp=${res?.mockAppPackage || "-"}`
+          + ` checkFailed=${!!res?.checkFailed} timedOut=${!!res?.timedOut}`
+          + ` lastFixMocked=${!!res?.lastFixMocked} mockAppDetected=${!!res?.mockAppDetected}`
+          + ` runtime=${res?.runtime || "-"}`);
         // Jejak audit: catat hasil pemeriksaan Dashboard supaya admin (dan
         // pengembang) bisa melihat apakah guard berjalan dan apa hasilnya.
         // Best-effort — kegagalan logging tidak mengubah alur.
@@ -74,6 +91,7 @@ export default function useMockLocationGuard() {
         }
         return res;
       } catch (err) {
+        await dbg("check-error", String(err?.message || err).slice(0, 200));
         if (mountedRef.current) {
           setError(err?.message || "Pemeriksaan lokasi gagal");
           setIsMocked(false);
