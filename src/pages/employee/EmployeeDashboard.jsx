@@ -16,6 +16,7 @@ import NotificationPermissionBanner from "../../components/NotificationPermissio
 import usePullToRefresh from "../../hooks/usePullToRefresh";
 import PullToRefreshIndicator from "../../components/PullToRefreshIndicator";
 import ProfileAvatarButton from "../../components/ProfileAvatarButton";
+import BottomSheet from "../../components/BottomSheet";
 import Skeleton from "../../components/Skeleton";
 
 function withTimeout(promise, ms, label) {
@@ -35,6 +36,8 @@ export default function EmployeeDashboard() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [loggingOut, setLoggingOut] = useState(false);
+  // Terdeteksi lokasi palsu (mock location) → popup wajib, tidak bisa ditutup.
+  const [mockBlocked, setMockBlocked] = useState(false);
 
   const handleLogout = async () => {
     setLoggingOut(true);
@@ -106,9 +109,9 @@ export default function EmployeeDashboard() {
         const check = await detectMockLocation();
         if (cancelled) return;
         if (check?.isMock) {
-          toast.error("Terdeteksi lokasi palsu (Fake GPS). Matikan aplikasi mock location lalu muat ulang halaman.", {
-            toastId: "mock-location-dashboard",
-          });
+          // Popup wajib (tidak bisa ditutup) — pengguna harus menutup
+          // aplikasi dulu sebelum absen; toast saja tidak cukup.
+          setMockBlocked(true);
         }
       } catch { /* deteksi gagal tidak mengganggu dashboard */ }
     })();
@@ -855,6 +858,44 @@ export default function EmployeeDashboard() {
         {/* BANNER IZIN NOTIFIKASI — iOS menuntut tap nyata untuk prompt */}
         <NotificationPermissionBanner />
       </div>
+
+      {/* POPUP WAJIB: lokasi palsu terdeteksi. Tidak bisa ditutup — pengguna
+          harus menutup aplikasi lalu mematikan mock location dulu. */}
+      <BottomSheet
+        open={mockBlocked}
+        onClose={() => {}}
+        dismissible={false}
+        title="Lokasi Palsu Terdeteksi"
+        subtitle="Aplikasi tidak dapat digunakan selama lokasi palsu aktif"
+        bottomPad="24px"
+      >
+        <div className="pb-2">
+          <div className="flex flex-col items-center text-center gap-3 mb-5">
+            <div className="w-14 h-14 rounded-2xl flex items-center justify-center bg-rose-50 border border-rose-200">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e11d48" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 9v4M12 17h.01" />
+                <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+              </svg>
+            </div>
+            <p className="text-sm text-gray-600 leading-relaxed max-w-[320px]">
+              Terdeteksi <b>lokasi palsu (Fake GPS)</b> di perangkat ini.
+              Matikan aplikasi <b>Mock Locations</b> di pengaturan HP, lalu
+              <b> tutup aplikasi ini</b> dan buka lagi untuk melanjutkan.
+            </p>
+          </div>
+          <button
+            onClick={async () => {
+              try {
+                const { App } = await import("@capacitor/app");
+                await App.exitApp();
+              } catch { /* web: exitApp tidak tersedia */ }
+            }}
+            className="w-full py-3 rounded-full text-white text-sm font-semibold transition-all active:scale-95 bg-rose-600 hover:bg-rose-700"
+          >
+            Tutup Aplikasi
+          </button>
+        </div>
+      </BottomSheet>
     </div>
   );
 }
