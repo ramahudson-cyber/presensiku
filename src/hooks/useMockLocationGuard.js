@@ -34,14 +34,13 @@ export default function useMockLocationGuard() {
     if (runningRef.current) return runningRef.current;
     runningRef.current = (async () => {
       if (mountedRef.current) { setChecking(true); setError(null); }
-      // Jejak diagnostik ke penyimpanan native (Preferences) — bisa dibaca
-      // lewat adb, tidak bergantung console/logcat yang tidak tampil di HP.
+      // Jejak diagnostik ke berkas internal app (dibaca lewat adb shell) —
+      // logcat HP uji tidak menampilkan log proses aplikasi.
       const dbg = async (stage, extra = "") => {
         try {
-          const { Preferences } = await import("@capacitor/preferences");
-          await Preferences.set({
-            key: "mockdbg",
-            value: `${new Date().toISOString()} | ${stage} | ${extra}`,
+          const { registerPlugin } = await import("@capacitor/core");
+          await registerPlugin("MockLocationPlugin").writeDebug({
+            data: `${new Date().toISOString()} | ${stage} | ${extra}`,
           });
         } catch { /* web / plugin tidak ada */ }
       };

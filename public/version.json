@@ -1,7 +1,7 @@
 {
   "version": "1.9.0",
   "versionCode": 40,
-  "webVersionCode": 166,
+  "webVersionCode": 167,
   "apkUrl": "https://github.com/ramahudson-cyber/presensiku/releases/download/v1.9.0/app-release.apk",
   "apkUrlFallback": "https://github.com/ramahudson-cyber/presensiku/releases/latest/download/app-release.apk",
   "changelog": "Perbaikan Android: tombol back tidak lagi keluar aplikasi, posisi mock GPS statis kini ikut terperiksa, dan pemeriksaan jam yang tidak selesai tidak lagi dicap 'manipulasi jam'.",

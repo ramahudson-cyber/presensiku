@@ -278,6 +278,25 @@ public class MockLocationPlugin extends Plugin {
     }
 
     /**
+     * Diagnostik: tulis teks ke berkas di storage internal aplikasi supaya
+     * bisa diperiksa lewat `adb shell` (logcat HP uji tidak menampilkan log
+     * proses aplikasi, dan release build tidak debuggable). Tidak dikirim
+     * ke server.
+     */
+    @PluginMethod
+    public void writeDebug(PluginCall call) {
+        try {
+            java.io.File f = new java.io.File(getContext().getFilesDir(), "mock_debug.txt");
+            java.io.FileWriter w = new java.io.FileWriter(f, false);
+            w.write(call.getString("data", ""));
+            w.close();
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("gagal menulis: " + e.getMessage());
+        }
+    }
+
+    /**
      * Deteksi emulator lewat properti build & QEMU. Tidak sempurna, tetapi
      * menaikkan biaya serangan (fake GPS paling mudah di emulator).
      */
