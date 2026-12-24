@@ -127,6 +127,14 @@ export default function AttendancePage() {
       try {
         const check = await detectMockLocation();
         mockCheckRef.current = { ...check, checkedAt: Date.now() };
+        // Status di layar mengikuti hasil deteksi latar: begitu mock
+        // terdeteksi (isMock), penanda "Fake GPS" langsung tampil — bukan
+        // hanya saat tombol absen ditekan. Dua arah: mock dimatikan (isMock
+        // false) harus melepas kunci, kalau tidak tombol absen tertahan.
+        // Hasil gagal-cek (checkFailed/timedOut) tidak mengubah status.
+        if (check && !check.checkFailed && !check.timedOut) {
+          setIsFakeGPS(!!check.isMock);
+        }
         return check;
       } catch {
         // Gagal deteksi bukan bukti aman; biarkan data lama (maks 2 menit).
@@ -396,7 +404,9 @@ export default function AttendancePage() {
 
   const getLocation = async () => {
     setLocationStatus("checking");
-    setIsFakeGPS(false);
+    // Jangan reset isFakeGPS di sini: flag ini diisi deteksi mock latar
+    // (refreshMockCheck). Mereset tiap poll 20 dtk membuat status "Fake GPS"
+    // yang baru terdeteksi langsung hilang dari layar.
     setRefreshing(true);
     setTimeout(() => setRefreshing(false), 5000);
     try {

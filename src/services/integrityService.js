@@ -68,6 +68,7 @@ export function buildIntegritySignal(mockCheck, extra = {}) {
     plugin_missing: !!signal.plugin_missing,
     mock_check_timeout: !!signal.mock_check_timeout,
     mock_check_failed: !!signal.mock_check_failed,
+    permission_missing: !!signal.permission_missing,
     integrity_verdict: extra.integrityVerdict || null,
     device_visitor_id: extra.deviceVisitorId || null,
   };
