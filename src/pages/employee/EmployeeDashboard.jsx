@@ -76,8 +76,7 @@ export default function EmployeeDashboard() {
     if (!user?.id) return;
     requestNotificationPermission().then((granted) => {
       if (granted) registerPushNotifications(user.id);
-    });
-    // Realtime pengumuman DIHAPUS: pengumuman frekuensi rendah dan jalur push
+    });    // Realtime pengumuman DIHAPUS: pengumuman frekuensi rendah dan jalur push
     // FCM/web sudah mengirim notifikasi instan (send-push saat admin publish).
     // Satu WebSocket per pegawai per buka dashboard membebani kuota realtime
     // tanpa manfaat nyata — data tetap segar lewat fetch saat mount.
@@ -94,6 +93,26 @@ export default function EmployeeDashboard() {
       setServerTime(prev => new Date(prev.getTime() + 1000));
     }, 1000);
     return () => clearInterval(id);
+  }, []);
+
+  // Deteksi lokasi palsu juga di dashboard: sebelumnya hanya halaman Presensi
+  // yang menjalankan detectMockLocation(), jadi mock tidak pernah "terbaca"
+  // begitu pengguna masuk ke beranda.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const { detectMockLocation } = await import("../../services/mockLocationService");
+        const check = await detectMockLocation();
+        if (cancelled) return;
+        if (check?.isMock) {
+          toast.error("Terdeteksi lokasi palsu (Fake GPS). Matikan aplikasi mock location lalu muat ulang halaman.", {
+            toastId: "mock-location-dashboard",
+          });
+        }
+      } catch { /* deteksi gagal tidak mengganggu dashboard */ }
+    })();
+    return () => { cancelled = true; };
   }, []);
 
   // Grid menu: flag modul gaji + badge notifikasi belum dibaca
