@@ -62,7 +62,7 @@ public class MockLocationPlugin extends Plugin {
 
     @PluginMethod
     public void detect(PluginCall call) {
-        android.util.Log.w("MOCKDBG", "detect() dipanggil");
+        writeDebugFile("native-detect-masuk");
         // Native TIDAK BOLEH pernah diam: LocationManager (binder ke system
         // server) bisa menahan panggilan lama di sebagian HP Android 11, dan
         // call yang menggantung membuat absen macet di "Memeriksa lokasi
@@ -86,6 +86,8 @@ public class MockLocationPlugin extends Plugin {
                 fallback.put("isMock", fixMocked || lastMock || recentlyMocked);
                 fallback.put("emulator", false);
                 fallback.put("rooted", false);
+                writeDebugFile("native-watchdog-timeout isMock="
+                        + (fixMocked || lastMock || recentlyMocked));
                 c.resolve(fallback);
             }
         }, 5000);
@@ -105,6 +107,7 @@ public class MockLocationPlugin extends Plugin {
                 result.put("isMock", fixMocked);
                 result.put("error", String.valueOf(t.getMessage()));
             }
+            writeDebugFile("native-hasil isMock=" + result.get("isMock") + " mockApp=" + result.get("mockAppPackage"));
             if (done.compareAndSet(false, true)) c.resolve(result);
         });
     }
@@ -275,6 +278,30 @@ public class MockLocationPlugin extends Plugin {
         fixMockedAt = 0L;
         lastLocation = null;
         call.resolve();
+    }
+
+    /**
+     * Tulis satu baris jejak ke berkas internal + external files (yang bisa
+     * dibaca lewat adb walau release build tidak debuggable). Diagnostik.
+     */
+    private void writeDebugFile(String text) {
+        String line = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", java.util.Locale.US)
+                .format(new java.util.Date()) + " | " + text;
+        try {
+            java.io.File f = new java.io.File(getContext().getFilesDir(), "mock_debug.txt");
+            java.io.FileWriter w = new java.io.FileWriter(f, false);
+            w.write(line);
+            w.close();
+        } catch (Exception ignored) { }
+        try {
+            java.io.File ext = getContext().getExternalFilesDir(null);
+            if (ext != null) {
+                java.io.File e2 = new java.io.File(ext, "mock_debug.txt");
+                java.io.FileWriter w2 = new java.io.FileWriter(e2, false);
+                w2.write(line);
+                w2.close();
+            }
+        } catch (Exception ignored) { }
     }
 
     /**
