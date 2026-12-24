@@ -52,6 +52,13 @@ public class MockLocationPlugin extends Plugin {
     private static volatile boolean fixMocked = false;
     private static volatile boolean fixListenerStarted = false;
     private static Location lastLocation;
+    // Kapan terakhir fix mock terlihat. Dipertahankan sesaat sesudah stream
+    // mati (Samsung mematikan service mock ±5 dtk setelah app-nya di-background)
+    // supaya detect() yang dipanggil tepat setelah pindah app tetap melihat
+    // jejaknya. Kedaluwarsa sendiri (MOCK_MEMORY_MS) agar user yang sudah
+    // mematikan mock tidak terblokir selamanya.
+    private static volatile long fixMockedAt = 0L;
+    private static final long MOCK_MEMORY_MS = 2L * 60 * 1000;
 
     @PluginMethod
     public void detect(PluginCall call) {
@@ -73,7 +80,9 @@ public class MockLocationPlugin extends Plugin {
                 boolean lastMock = lastLocation != null
                         && System.currentTimeMillis() - lastLocation.getTime() <= MAX_FIX_AGE_MS
                         && isMock(lastLocation);
-                fallback.put("isMock", fixMocked || lastMock);
+                boolean recentlyMocked = fixMockedAt > 0
+                        && System.currentTimeMillis() - fixMockedAt <= MOCK_MEMORY_MS;
+                fallback.put("isMock", fixMocked || lastMock || recentlyMocked);
                 fallback.put("emulator", false);
                 fallback.put("rooted", false);
                 c.resolve(fallback);
@@ -129,7 +138,10 @@ public class MockLocationPlugin extends Plugin {
             public void onLocationChanged(Location location) {
                 if (location == null) return;
                 lastLocation = location;
-                if (isMock(location)) fixMocked = true;
+                if (isMock(location)) {
+                    fixMocked = true;
+                    fixMockedAt = System.currentTimeMillis();
+                }
             }
             @Override public void onProviderEnabled(String provider) {}
             @Override public void onProviderDisabled(String provider) {}
@@ -150,6 +162,12 @@ public class MockLocationPlugin extends Plugin {
         // 2) Flag mock: dari listener (semua fix yang diterima sejak halaman
         //    dibuka) atau fix terakhir yang masih segar.
         lastFixMocked = fixMocked;
+        if (!lastFixMocked && fixMockedAt > 0
+                && System.currentTimeMillis() - fixMockedAt <= MOCK_MEMORY_MS) {
+            // Stream mock sudah mati (Samsung membunuh service app-nya saat
+            // di-background) tapi baru saja terlihat → masih jejaknya.
+            lastFixMocked = true;
+        }
         if (!lastFixMocked && lastLocation != null
                 && System.currentTimeMillis() - lastLocation.getTime() <= MAX_FIX_AGE_MS
                 && isMock(lastLocation)) {
@@ -227,6 +245,17 @@ public class MockLocationPlugin extends Plugin {
         result.put("singleUpdateMocked", singleUpdateMocked);
         result.put("isMock", isMock);
         return result;
+    }
+
+    // Dipanggil klien saat aplikasi dibuka / setelah user menutup app lalu
+    // membukanya lagi — menghapus "ingatan" mock supaya user yang sudah
+    // mematikan Mock Locations tidak terblokir selamanya.
+    @PluginMethod
+    public void reset(PluginCall call) {
+        fixMocked = false;
+        fixMockedAt = 0L;
+        lastLocation = null;
+        call.resolve();
     }
 
     /**

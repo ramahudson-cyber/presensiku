@@ -62,6 +62,18 @@ function App() {
     document.body.style.overflow = "";
   }, []);
 
+  // Deteksi lokasi palsu sejak aplikasi dibuka (bukan menunggu dashboard):
+  // Samsung mematikan service Mock Locations ±5 dtk setelah app-nya
+  // di-background, jadi deteksi harus berjalan paling awal agar sempat
+  // menangkap fix mock. Hasilnya dibaca dashboard untuk popup wajib.
+  useEffect(() => {
+    (async () => {
+      try {
+        const { detectMockLocation } = await import("./services/mockLocationService");
+        await detectMockLocation();
+      } catch { /* native-only; abaikan di web */ }
+    })();
+  }, []);
   return (
     <ErrorBoundary>
       <AuthProvider>

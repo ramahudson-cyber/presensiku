@@ -105,13 +105,25 @@ export default function EmployeeDashboard() {
     let cancelled = false;
     (async () => {
       try {
-        const { detectMockLocation } = await import("../../services/mockLocationService");
-        const check = await detectMockLocation();
+        const { detectMockLocation, getLastMockResult } = await import("../../services/mockLocationService");
+        // Hasil deteksi sejak app dibuka (App mount) dipakai bila ada —
+        // Samsung mematikan service Mock Locations ±5 dtk setelah app-nya
+        // di-background, jadi deteksi di dashboard sendiri bisa terlambat.
+        const cached = getLastMockResult();
+        const check = cached && cached.isMock ? cached : await detectMockLocation();
         if (cancelled) return;
         if (check?.isMock) {
           // Popup wajib (tidak bisa ditutup) — pengguna harus menutup
           // aplikasi dulu sebelum absen; toast saja tidak cukup.
           setMockBlocked(true);
+        } else if (check && !check.checkFailed && !check.timedOut) {
+          // Mock sudah mati → bersihkan "ingatan" mock di native supaya
+          // tidak terblokir terus setelah user mematikan Mock Locations.
+          try {
+            const { registerPlugin } = await import("@capacitor/core");
+            const p = registerPlugin("MockLocationPlugin");
+            await p.reset?.();
+          } catch { /* plugin tidak ada di web */ }
         }
       } catch { /* deteksi gagal tidak mengganggu dashboard */ }
     })();
