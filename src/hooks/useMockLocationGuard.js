@@ -46,15 +46,11 @@ export default function useMockLocationGuard() {
       };
       await dbg("check-start");
       try {
-        const [{ detectMockLocation }, { getCurrentPosition }] = await Promise.all([
-          import("../services/mockLocationService"),
-          import("../services/geoService"),
-        ]);
-        // Picu pengambilan fix (meminta izin lokasi & membuat provider
-        // menyajikan data) TANPA menunggunya selesai — menunggu fix lalu
-        // deteksi membuat total waktu melewati batas dan guard selalu
-        // berakhir timeout. Gagal ambil fix tidak memblokir deteksi.
-        getCurrentPosition().catch(() => {});
+        const { detectMockLocation } = await import("../services/mockLocationService");
+        // Deteksi mock berbasis setting sistem (mock_location_app) + flag fix;
+        // tidak butuh fix GPS baru. Memanggil getCurrentPosition() lebih dulu
+        // membuat antrean plugin tersumbat sehingga detect() tidak pernah
+        // menjawab (terbukti: jejak 'Pemeriksaan lokasi melebihi batas waktu').
         const res = await withTimeout(detectMockLocation(), CHECK_TIMEOUT_MS);
         if (!mountedRef.current) return res;
         await dbg("detect-done",
