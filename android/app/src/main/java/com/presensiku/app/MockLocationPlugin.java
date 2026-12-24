@@ -107,7 +107,10 @@ public class MockLocationPlugin extends Plugin {
                 result.put("isMock", fixMocked);
                 result.put("error", String.valueOf(t.getMessage()));
             }
-            writeDebugFile("native-hasil isMock=" + result.get("isMock") + " mockApp=" + result.get("mockAppPackage"));
+            try {
+                writeDebugFile("native-hasil isMock=" + result.get("isMock")
+                        + " mockApp=" + result.get("mockAppPackage"));
+            } catch (Throwable ignored) { }
             if (done.compareAndSet(false, true)) c.resolve(result);
         });
     }
