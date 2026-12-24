@@ -84,9 +84,11 @@ export function checkSessionDrift(maxSkewMs = 5 * 60 * 1000) {
  *             sessionDriftMs: number|null, signal: object }}
  */
 export async function readTimeSignals() {
-  const { isNativePlatform, getDeviceType } = await import("../lib/devicePlatform");
+  const { isNativePlatform, getIntegrityPlatform } = await import("../lib/devicePlatform");
   const native = isNativePlatform();
-  const platform = getDeviceType();
+  // Platform OS nyata utk server ('android'), bukan 'native' — sinyal ini
+  // disebar ke location_in dan dibaca parse_client_integrity.
+  const platform = getIntegrityPlatform();
   const drift = checkSessionDrift();
 
   if (!native) {

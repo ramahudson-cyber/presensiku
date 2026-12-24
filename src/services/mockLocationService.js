@@ -60,9 +60,11 @@ async function getAppVersionCode() {
  *             appVersionCode?: number, signal?: object }}
  */
 export async function detectMockLocation() {
-  const { isNativePlatform, getDeviceType } = await import("../lib/devicePlatform");
+  const { isNativePlatform, getIntegrityPlatform } = await import("../lib/devicePlatform");
   const native = isNativePlatform();
-  const platform = getDeviceType();
+  // Platform OS nyata utk server ('android'), bukan 'native' — server
+  // memeriksa COALESCE(platform,'')='android' untuk semua penjagaan mock.
+  const platform = getIntegrityPlatform();
 
   if (!native) {
     // Web/PWA: tidak ada deteksi client-side. Server yang memvalidasi.

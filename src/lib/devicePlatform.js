@@ -28,6 +28,18 @@ export function getDeviceType() {
 }
 
 /**
+ * Platform OS untuk sinyal integritas yang dibaca server. `getDeviceType()`
+ * mengembalikan 'native' di APK, sedangkan server memeriksa platform
+ * 'android' (plugin_missing, mock_check_timeout, mock_check_failed,
+ * permission_missing, require_native) — tanpa pemetaan ini semua penjagaan
+ * Android mati dan absen ber-mock lolos tanpa flag.
+ */
+export function getIntegrityPlatform() {
+  if (isNativePlatform()) return Capacitor.getPlatform();
+  return getDeviceType();
+}
+
+/**
  * Only regular employees are platform-bound. Admin and supervisory roles
  * remain usable from web or native clients as required by operations.
  *
