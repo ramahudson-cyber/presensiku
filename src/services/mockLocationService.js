@@ -101,7 +101,23 @@ async function detectMockLocationInner() {
         signal: { mock_detected: false, runtime: "native", platform, mock_check_timeout: true },
       };
     }
-    if (res?.locationPermissionGranted === false && !res?.isMock) {
+    // App mock yang terdaftar di sistem = sinyal mock, tidak bergantung pada
+    // stream fix (yang bisa mati ±2 dtk setelah app mock di-background).
+    if (res?.mockAppDetected || res?.isMock) {
+      const mockApps = Array.isArray(res.mockApps) && res.mockApps.length
+        ? res.mockApps
+        : (res.mockAppPackage ? [res.mockAppPackage] : []);
+      return {
+        ...res,
+        supported: true,
+        isMock: true,
+        mockAppDetected: !!res.mockAppDetected,
+        runtime: "native",
+        platform,
+        signal: { mock_detected: true, runtime: "native", platform, mock_apps: mockApps.join(", ") || null },
+      };
+    }
+    if (res?.locationPermissionGranted === false) {
       // Tanpa izin lokasi deteksi berbasis fix tidak bisa berjalan; jangan
       // diam-diam dianggap aman.
       return {
@@ -118,9 +134,14 @@ async function detectMockLocationInner() {
     const emulator = !!res.emulator;
     const rooted = !!res.rooted;
     const isMock = !!res.isMock || emulator;
+    // Package app mock yang terdaftar di sistem (mock_location_app) — dipakai
+    // untuk pesan spesifik ("matikan aplikasi X") dan sinyal mock_apps.
+    const mockApps = Array.isArray(res.mockApps) && res.mockApps.length
+      ? res.mockApps
+      : (res.mockAppPackage ? [res.mockAppPackage] : []);
     const signal = {
       mock_detected: isMock,
-      mock_apps: Array.isArray(res.mockApps) ? res.mockApps.join(", ") : (res.mockApps || null),
+      mock_apps: mockApps.length ? mockApps.join(", ") : null,
       emulator,
       rooted,
       runtime: "native",

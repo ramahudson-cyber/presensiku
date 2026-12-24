@@ -211,6 +211,21 @@ public class MockLocationPlugin extends Plugin {
         } catch (Exception ignored) {
         }
 
+        // 3b) App mock yang TERDAFTAR di sistem (Settings.Secure.mock_location_app,
+        //     diisi saat user memilih "Select mock location app" di Opsi
+        //     pengembang). Ini sinyal yang TIDAK bergantung pada stream fix:
+        //     Samsung mematikan service app mock ±2 dtk setelah app-nya
+        //     di-background, jadi deteksi berbasis fix bisa kehilangan jejak
+        //     padahal user jelas memakai lokasi palsu. Selama setting ini
+        //     terisi, HP berada dalam kondisi lokasi bisa dipalsukan.
+        String mockLocationApp = null;
+        try {
+            mockLocationApp = Settings.Secure.getString(
+                ctx.getContentResolver(), "mock_location_app");
+        } catch (Exception ignored) {
+        }
+        boolean mockAppRegistered = mockLocationApp != null && !mockLocationApp.isEmpty();
+
         // 4) Emulator / root (indikasi lingkungan tidak tepercaya).
         boolean emulator = isProbablyEmulator();
         boolean rooted = isProbablyRooted();
@@ -229,12 +244,14 @@ public class MockLocationPlugin extends Plugin {
         JSArray appsArray = new JSArray();
 
         boolean isMock = lastFixMocked || legacyMockSetting
-                || emulator || suspiciousConsistency || singleUpdateMocked;
+                || emulator || suspiciousConsistency || singleUpdateMocked
+                || mockAppRegistered;
 
         // Map biasa, bukan JSObject: JSObject di Capacitor 8 bisa thenable dan
         // memicu error ".then() is not implemented" saat di-await di JS.
         java.util.Map<String, Object> result = new java.util.HashMap<>();
-        result.put("mockAppDetected", false);
+        result.put("mockAppDetected", mockAppRegistered);
+        result.put("mockAppPackage", mockLocationApp);
         result.put("mockApps", new org.json.JSONArray());
         result.put("lastFixMocked", lastFixMocked);
         result.put("hasRecentFix", hasRecentFix);
