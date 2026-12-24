@@ -72,7 +72,7 @@ export async function detectMockLocation() {
   const result = await detectMockLocationInner();
   lastResult = result;
   // DEBUG sementara: lihat hasil deteksi di logcat Android.
-  console.log("[MOCKDBG] detectMockLocation =>", JSON.stringify({
+  console.warn("[MOCKDBG] detectMockLocation =>", JSON.stringify({
     isMock: result?.isMock, mockAppDetected: result?.mockAppDetected,
     mockAppPackage: result?.mockAppPackage, lastFixMocked: result?.lastFixMocked,
     emulator: result?.emulator, timedOut: result?.timedOut,
