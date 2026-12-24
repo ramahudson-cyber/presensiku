@@ -3,7 +3,7 @@ import { App } from "@capacitor/app";
 
 // Batas aman pengecekan: plugin native bisa menggantung (binder lokasi macet
 // di sebagian HP), dan tanpa batas ini tombol absen bisa berputar selamanya.
-const CHECK_TIMEOUT_MS = 7000;
+const CHECK_TIMEOUT_MS = 8000;
 
 const withTimeout = (promise, ms) => Promise.race([
   promise,
@@ -50,14 +50,11 @@ export default function useMockLocationGuard() {
           import("../services/mockLocationService"),
           import("../services/geoService"),
         ]);
-        // Samakan urutan dengan tombol Absen (jalur yang terbukti mendeteksi):
-        // ambil fix dulu — ini memicu permintaan izin lokasi & membuat provider
-        // menyajikan fix, sehingga plugin punya data untuk diperiksa. Gagal
-        // ambil fix (izin ditolak/GPS mati) tidak boleh memblokir dashboard;
-        // deteksi tetap dijalankan.
-        try {
-          await withTimeout(getCurrentPosition(), CHECK_TIMEOUT_MS);
-        } catch { /* lanjut ke deteksi */ }
+        // Picu pengambilan fix (meminta izin lokasi & membuat provider
+        // menyajikan data) TANPA menunggunya selesai — menunggu fix lalu
+        // deteksi membuat total waktu melewati batas dan guard selalu
+        // berakhir timeout. Gagal ambil fix tidak memblokir deteksi.
+        getCurrentPosition().catch(() => {});
         const res = await withTimeout(detectMockLocation(), CHECK_TIMEOUT_MS);
         if (!mountedRef.current) return res;
         await dbg("detect-done",
