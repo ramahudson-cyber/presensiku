@@ -49,6 +49,21 @@ export default function useMockLocationGuard() {
         } catch { /* lanjut ke deteksi */ }
         const res = await withTimeout(detectMockLocation(), CHECK_TIMEOUT_MS);
         if (!mountedRef.current) return res;
+        // Jejak audit: catat hasil pemeriksaan Dashboard supaya admin (dan
+        // pengembang) bisa melihat apakah guard berjalan dan apa hasilnya.
+        // Best-effort — kegagalan logging tidak mengubah alur.
+        import("../services/integrityService")
+          .then(({ logSecurityEvent }) => logSecurityEvent("MOCK_DASHBOARD_CHECK", {
+            severity: res?.isMock ? "warning" : "info",
+            violations: [
+              res?.isMock ? "mock_location" : "clean",
+              `isMock=${!!res?.isMock}`,
+              `mockApp=${res?.mockAppPackage || "-"}`,
+              `checkFailed=${!!res?.checkFailed}`,
+            ],
+            location: res?.signal || null,
+          }))
+          .catch(() => {});
         // Gagal-cek bukan bukti aman, tapi juga bukan bukti palsu → jangan
         // mengunci dashboard karena timeout semata.
         if (res?.checkFailed || res?.timedOut) {
