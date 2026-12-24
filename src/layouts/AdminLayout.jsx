@@ -1,6 +1,8 @@
 import Sidebar from "../components/Sidebar";
 import Header from "../components/Header";
 import BottomNav from "../components/BottomNav";
+import MockLocationOverlay from "../components/MockLocationOverlay";
+import useMockLocationGuard from "../hooks/useMockLocationGuard";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../context/AuthContext";
@@ -44,6 +46,10 @@ function OrgSwitchBanner({ isAttendancePath }) {
 function AdminLayout() {
   const location = useLocation();
   const layoutRef = useRef(null);
+  // Guard lokasi palsu dipasang di layout (induk /admin & /employee) supaya
+  // berlaku untuk beranda pegawai DAN dashboard admin — sebelumnya hanya di
+  // EmployeeDashboard, sehingga akun admin tidak pernah diperiksa.
+  const { checking: mockChecking, isMocked, error: mockError, recheck: recheckMock } = useMockLocationGuard();
   // Drawer sidebar admin (di bawah xl): dibuka lewat hamburger di Header,
   // ditutup lewat tombol X / backdrop / pindah menu. Pegawai: selalu tertutup.
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -113,6 +119,13 @@ function AdminLayout() {
           punya app bar sendiri dengan panah kembali, jadi bar bawah tidak
           diperlukan dan justru menutupi konten. */}
       <BottomNav hidden={isAttendancePath || (isEmployeePath && location.pathname !== "/employee")} />
+
+      <MockLocationOverlay
+        open={isMocked}
+        checking={mockChecking}
+        error={mockError}
+        onRecheck={recheckMock}
+      />
     </div>
   );
 }
