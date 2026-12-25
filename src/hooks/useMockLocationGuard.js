@@ -4,6 +4,10 @@ import { App } from "@capacitor/app";
 // Batas aman pengecekan: plugin native bisa menggantung (binder lokasi macet
 // di sebagian HP), dan tanpa batas ini tombol absen bisa berputar selamanya.
 const CHECK_TIMEOUT_MS = 8000;
+// Ulang otomatis saat jembatan plugin belum siap (detect menggantung di
+// panggilan pertama setelah aplikasi dibuka).
+const MAX_RETRY = 3;
+const RETRY_DELAY_MS = 1500;
 
 const withTimeout = (promise, ms) => Promise.race([
   promise,
@@ -29,6 +33,8 @@ export default function useMockLocationGuard() {
   const [error, setError] = useState(null);
   const runningRef = useRef(null);
   const mountedRef = useRef(true);
+  const retryRef = useRef(0);
+  const checkRef = useRef(null);
 
   const check = useCallback(() => {
     if (runningRef.current) return runningRef.current;
@@ -81,6 +87,7 @@ export default function useMockLocationGuard() {
           setError("Pemeriksaan lokasi tidak selesai. Coba lagi.");
           setIsMocked(false);
         } else {
+          retryRef.current = 0;
           setIsMocked(!!res?.isMock);
         }
         return res;
@@ -89,6 +96,13 @@ export default function useMockLocationGuard() {
         if (mountedRef.current) {
           setError(err?.message || "Pemeriksaan lokasi gagal");
           setIsMocked(false);
+        }
+        // Jembatan plugin belum siap (umum di panggilan pertama saat aplikasi
+        // baru dibuka): detect() menggantung tanpa sampai ke native. Ulangi
+        // otomatis setelah jeda — maksimal beberapa kali, bukan tanpa batas.
+        if (retryRef.current < MAX_RETRY) {
+          retryRef.current += 1;
+          setTimeout(() => { if (mountedRef.current) checkRef.current?.(); }, RETRY_DELAY_MS);
         }
         return null;
       } finally {
@@ -99,8 +113,10 @@ export default function useMockLocationGuard() {
     return runningRef.current;
   }, []);
 
+
   useEffect(() => {
     mountedRef.current = true;
+    checkRef.current = check;
     check();
 
     // Kembali ke foreground: Android resume + WebView visibility.
