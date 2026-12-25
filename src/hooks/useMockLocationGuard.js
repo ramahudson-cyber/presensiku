@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { App } from "@capacitor/app";
+import { detectMockLocation } from "../services/mockLocationService";
 
 // Batas aman pengecekan: plugin native bisa menggantung (binder lokasi macet
 // di sebagian HP), dan tanpa batas ini tombol absen bisa berputar selamanya.
@@ -54,7 +55,6 @@ export default function useMockLocationGuard() {
       // Jejak tahap JS di service deteksi (untuk tahu di mana ia berhenti).
       globalThis.__mockTrace = (stage) => { dbg(stage); };
       try {
-        const { detectMockLocation } = await import("../services/mockLocationService");
         // Deteksi mock berbasis setting sistem (mock_location_app) + flag fix;
         // tidak butuh fix GPS baru. Memanggil getCurrentPosition() lebih dulu
         // membuat antrean plugin tersumbat sehingga detect() tidak pernah
