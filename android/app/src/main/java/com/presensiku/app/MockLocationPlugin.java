@@ -61,7 +61,7 @@ public class MockLocationPlugin extends Plugin {
     private static final long MOCK_MEMORY_MS = 2L * 60 * 1000;
 
     @PluginMethod
-    public void detect(PluginCall call) {
+    public void detect(PluginCall call) {
         // Native TIDAK BOLEH pernah diam: LocationManager (binder ke system
         // server) bisa menahan panggilan lama di sebagian HP Android 11, dan
         // call yang menggantung membuat absen macet di "Memeriksa lokasi
@@ -85,7 +85,6 @@ public class MockLocationPlugin extends Plugin {
                 fallback.put("isMock", fixMocked || lastMock || recentlyMocked);
                 fallback.put("emulator", false);
                 fallback.put("rooted", false);
-                        + (fixMocked || lastMock || recentlyMocked));
                 c.resolve(fallback);
             }
         }, 5000);
