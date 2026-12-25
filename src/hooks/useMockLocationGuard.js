@@ -56,6 +56,7 @@ export default function useMockLocationGuard() {
             violations: [
               mocked ? "mock_location" : "clean",
               `mockApp=${flag?.mockLocationApp || "-"}`,
+              `opMode=${flag?.mockOpMode || "-"}`,
             ],
           }))
           .catch(() => {});

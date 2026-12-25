@@ -224,7 +224,10 @@ public class MockLocationPlugin extends Plugin {
                 ctx.getContentResolver(), "mock_location_app");
         } catch (Exception ignored) {
         }
-        boolean mockAppRegistered = mockLocationApp != null && !mockLocationApp.isEmpty();
+        // String setting bisa tersisa walau user sudah memilih "None" di
+        // Opsi pengembang (izin AppOps-nya deny) — pastikan izinnya ALLOWED.
+        boolean mockAppRegistered = mockLocationApp != null && !mockLocationApp.isEmpty()
+                && "allowed".equals(mockOpMode(mockLocationApp));
 
         // 4) Emulator / root (indikasi lingkungan tidak tepercaya).
         boolean emulator = isProbablyEmulator();
@@ -277,25 +280,56 @@ public class MockLocationPlugin extends Plugin {
     }
 
     /**
-     * Deteksi cepat tanpa LocationManager: hanya membaca setting sistem
-     * `mock_location_app` (diisi saat user memilih "Select mock location app"
-     * di Opsi pengembang) dan ALLOW_MOCK_LOCATION lama. Dipakai guard dashboard
-     * karena detect() bisa menggantung pada panggilan pertama.
-     * Mengembalikan {mockAppRegistered, mockLocationApp}.
+     * Deteksi cepat tanpa LocationManager: membaca setting sistem
+     * `mock_location_app` DAN memastikan izin AppOps MOCK_LOCATION-nya masih
+     * ALLOWED. Setting string bisa tersisa walau user sudah memilih "None"
+     * di Opsi pengembang (izinnya sudah deny) — mengecek string saja
+     * menghasilkan false positive. Dipakai guard dashboard karena detect()
+     * bisa menggantung pada panggilan pertama.
+     * Mengembalikan {mockAppRegistered, mockLocationApp, mockOpMode}.
      */
     @PluginMethod
     public void readMockFlag(PluginCall call) {
         JSObject ret = new JSObject();
         String app = null;
         boolean registered = false;
+        String opMode = null;
         try {
             app = Settings.Secure.getString(
                 getContext().getContentResolver(), "mock_location_app");
-            registered = app != null && !app.isEmpty();
+            if (app != null && !app.isEmpty()) {
+                opMode = mockOpMode(app);
+                registered = "allowed".equals(opMode);
+            }
         } catch (Exception ignored) { }
         ret.put("mockAppRegistered", registered);
         ret.put("mockLocationApp", app);
+        ret.put("mockOpMode", opMode);
         call.resolve(ret);
+    }
+
+    /**
+     * Mode AppOps MOCK_LOCATION untuk paket `app`: "allowed" | "deny" |
+     * "default" | "unknown". Tanpa izin khusus (AppOps dapat dibaca aplikasi
+     * biasa untuk paket lain).
+     */
+    @SuppressLint("InlinedApi")
+    private String mockOpMode(String app) {
+        try {
+            android.content.pm.PackageManager pm = getContext().getPackageManager();
+            int uid = pm.getApplicationInfo(app, 0).uid;
+            android.app.AppOpsManager aom = (android.app.AppOpsManager)
+                    getContext().getSystemService(Context.APP_OPS_SERVICE);
+            if (aom == null) return "unknown";
+            int mode = aom.unsafeCheckOpNoThrow(
+                    android.app.AppOpsManager.OPSTR_MOCK_LOCATION, uid, app);
+            if (mode == android.app.AppOpsManager.MODE_ALLOWED) return "allowed";
+            if (mode == android.app.AppOpsManager.MODE_IGNORED) return "deny";
+            if (mode == android.app.AppOpsManager.MODE_ERRORED) return "deny";
+            return "default";
+        } catch (Exception e) {
+            return "unknown";
+        }
     }
 
     /**
