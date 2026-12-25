@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { App } from "@capacitor/app";
-import { detectMockLocation } from "../services/mockLocationService";
 
 // Batas aman pengecekan: plugin native bisa menggantung (binder lokasi macet
 // di sebagian HP), dan tanpa batas ini tombol absen bisa berputar selamanya.
@@ -52,15 +51,24 @@ export default function useMockLocationGuard() {
         } catch { /* web / plugin tidak ada */ }
       };
       await dbg("check-start");
-      // Jejak tahap JS di service deteksi (untuk tahu di mana ia berhenti).
-      globalThis.__mockTrace = (stage) => { dbg(stage); };
       try {
-        // Deteksi mock berbasis setting sistem (mock_location_app) + flag fix;
-        // tidak butuh fix GPS baru. Memanggil getCurrentPosition() lebih dulu
-        // membuat antrean plugin tersumbat sehingga detect() tidak pernah
-        // menjawab (terbukti: jejak 'Pemeriksaan lokasi melebihi batas waktu').
-        const res = await withTimeout(detectMockLocation(), CHECK_TIMEOUT_MS);
-        if (!mountedRef.current) return res;
+        // Baca flag mock langsung dari plugin lewat method ringan readMockFlag
+        // (hanya membaca Settings.Secure.mock_location_app, tanpa
+        // LocationManager). detect() yang berat bisa menggantung pada
+        // panggilan pertama setelah aplikasi dibuka.
+        const { registerPlugin } = await import("@capacitor/core");
+        const plugin = registerPlugin("MockLocationPlugin");
+        const flag = await withTimeout(plugin.readMockFlag(), CHECK_TIMEOUT_MS);
+        if (!mountedRef.current) return flag;
+        await dbg("readMockFlag-done",
+          `registered=${!!flag?.mockAppRegistered} app=${flag?.mockLocationApp || "-"}`);
+        const res = {
+          isMock: !!flag?.mockAppRegistered,
+          mockAppDetected: !!flag?.mockAppRegistered,
+          mockAppPackage: flag?.mockLocationApp || null,
+          runtime: "native",
+          platform: "android",
+        };
         await dbg("detect-done",
           `isMock=${!!res?.isMock} mockApp=${res?.mockAppPackage || "-"}`
           + ` checkFailed=${!!res?.checkFailed} timedOut=${!!res?.timedOut}`

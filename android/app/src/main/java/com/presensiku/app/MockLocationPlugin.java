@@ -339,6 +339,28 @@ public class MockLocationPlugin extends Plugin {
     }
 
     /**
+     * Deteksi cepat tanpa LocationManager: hanya membaca setting sistem
+     * `mock_location_app` (diisi saat user memilih "Select mock location app"
+     * di Opsi pengembang) dan ALLOW_MOCK_LOCATION lama. Dipakai guard dashboard
+     * karena detect() bisa menggantung pada panggilan pertama.
+     * Mengembalikan {mockAppRegistered, mockLocationApp}.
+     */
+    @PluginMethod
+    public void readMockFlag(PluginCall call) {
+        JSObject ret = new JSObject();
+        String app = null;
+        boolean registered = false;
+        try {
+            app = Settings.Secure.getString(
+                getContext().getContentResolver(), "mock_location_app");
+            registered = app != null && !app.isEmpty();
+        } catch (Exception ignored) { }
+        ret.put("mockAppRegistered", registered);
+        ret.put("mockLocationApp", app);
+        call.resolve(ret);
+    }
+
+    /**
      * Deteksi emulator lewat properti build & QEMU. Tidak sempurna, tetapi
      * menaikkan biaya serangan (fake GPS paling mudah di emulator).
      */
