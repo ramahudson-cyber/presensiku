@@ -61,8 +61,7 @@ public class MockLocationPlugin extends Plugin {
     private static final long MOCK_MEMORY_MS = 2L * 60 * 1000;
 
     @PluginMethod
-    public void detect(PluginCall call) {
-        writeDebugFile("native-detect-masuk");
+    public void detect(PluginCall call) {
         // Native TIDAK BOLEH pernah diam: LocationManager (binder ke system
         // server) bisa menahan panggilan lama di sebagian HP Android 11, dan
         // call yang menggantung membuat absen macet di "Memeriksa lokasi
@@ -86,7 +85,6 @@ public class MockLocationPlugin extends Plugin {
                 fallback.put("isMock", fixMocked || lastMock || recentlyMocked);
                 fallback.put("emulator", false);
                 fallback.put("rooted", false);
-                writeDebugFile("native-watchdog-timeout isMock="
                         + (fixMocked || lastMock || recentlyMocked));
                 c.resolve(fallback);
             }
@@ -107,10 +105,6 @@ public class MockLocationPlugin extends Plugin {
                 result.put("isMock", fixMocked);
                 result.put("error", String.valueOf(t.getMessage()));
             }
-            try {
-                writeDebugFile("native-hasil isMock=" + result.get("isMock")
-                        + " mockApp=" + result.get("mockAppPackage"));
-            } catch (Throwable ignored) { }
             if (done.compareAndSet(false, true)) c.resolve(result);
         });
     }
@@ -281,61 +275,6 @@ public class MockLocationPlugin extends Plugin {
         fixMockedAt = 0L;
         lastLocation = null;
         call.resolve();
-    }
-
-    /**
-     * Tulis satu baris jejak ke berkas internal + external files (yang bisa
-     * dibaca lewat adb walau release build tidak debuggable). Diagnostik.
-     */
-    private void writeDebugFile(String text) {
-        String line = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", java.util.Locale.US)
-                .format(new java.util.Date()) + " | " + text;
-        try {
-            java.io.File f = new java.io.File(getContext().getFilesDir(), "mock_debug.txt");
-            java.io.FileWriter w = new java.io.FileWriter(f, false);
-            w.write(line);
-            w.close();
-        } catch (Exception ignored) { }
-        try {
-            java.io.File ext = getContext().getExternalFilesDir(null);
-            if (ext != null) {
-                java.io.File e2 = new java.io.File(ext, "mock_debug.txt");
-                java.io.FileWriter w2 = new java.io.FileWriter(e2, false);
-                w2.write(line);
-                w2.close();
-            }
-        } catch (Exception ignored) { }
-    }
-
-    /**
-     * Diagnostik: tulis teks ke berkas di storage internal aplikasi supaya
-     * bisa diperiksa lewat `adb shell` (logcat HP uji tidak menampilkan log
-     * proses aplikasi, dan release build tidak debuggable). Tidak dikirim
-     * ke server.
-     */
-    @PluginMethod
-    public void writeDebug(PluginCall call) {
-        String data = call.getString("data", "");
-        try {
-            java.io.File f = new java.io.File(getContext().getFilesDir(), "mock_debug.txt");
-            java.io.FileWriter w = new java.io.FileWriter(f, false);
-            w.write(data);
-            w.close();
-            // Salinan ke storage eksternal app-specific: terbaca lewat adb
-            // walau build release (tidak debuggable). Diagnostik saja.
-            try {
-                java.io.File ext = getContext().getExternalFilesDir(null);
-                if (ext != null) {
-                    java.io.File e2 = new java.io.File(ext, "mock_debug.txt");
-                    java.io.FileWriter w2 = new java.io.FileWriter(e2, false);
-                    w2.write(data);
-                    w2.close();
-                }
-            } catch (Exception ignored) { }
-            call.resolve();
-        } catch (Exception e) {
-            call.reject("gagal menulis: " + e.getMessage());
-        }
     }
 
     /**

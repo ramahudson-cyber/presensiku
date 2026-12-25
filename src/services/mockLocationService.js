@@ -64,9 +64,7 @@ export async function detectMockLocation() {
 }
 
 async function detectMockLocationInner() {
-  globalThis.__mockTrace?.("js-mulai");
   const { isNativePlatform, getIntegrityPlatform } = await import("../lib/devicePlatform");
-  globalThis.__mockTrace?.("js-devicePlatform-ok");
   const native = isNativePlatform();
   // Platform OS nyata utk server ('android'), bukan 'native' — server
   // memeriksa COALESCE(platform,'')='android' untuk semua penjagaan mock.
@@ -78,9 +76,7 @@ async function detectMockLocationInner() {
   }
 
   try {
-    globalThis.__mockTrace?.("js-panggil-plugin");
     const res = await withTimeout(withPlugin((plugin) => plugin.detect()), 8000, "detect mock location");
-    globalThis.__mockTrace?.("js-plugin-jawab");
     if (res?.timedOut) {
       // Binder lokasi HP tidak merespons: tidak ada bukti lokasi palsu, jadi
       // absen tidak diblokir. Tapi bukan "aman" juga: sinyal ditandai supaya
