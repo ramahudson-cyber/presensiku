@@ -45,6 +45,8 @@ export default function useMockLocationGuard() {
         } catch { /* web / plugin tidak ada */ }
       };
       await dbg("check-start");
+      // Jejak tahap JS di service deteksi (untuk tahu di mana ia berhenti).
+      globalThis.__mockTrace = (stage) => { dbg(stage); };
       try {
         const { detectMockLocation } = await import("../services/mockLocationService");
         // Deteksi mock berbasis setting sistem (mock_location_app) + flag fix;
