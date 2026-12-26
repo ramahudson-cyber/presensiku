@@ -51,6 +51,9 @@ public class MockLocationPlugin extends Plugin {
     // masuk setelah snapshot diambil, dan provider bisa mengembalikan fix lama.
     private static volatile boolean fixMocked = false;
     private static volatile boolean fixListenerStarted = false;
+    // Ada minimal satu provider yang benar-benar mendengarkan fix. Tanpa ini
+    // fixMocked selalu false — "tidak terdeteksi" bukan berarti "aman".
+    private static volatile boolean listenerActive = false;
     private static Location lastLocation;
     // Kapan terakhir fix mock terlihat. Dipertahankan sesaat sesudah stream
     // mati (Samsung mematikan service mock ±5 dtk setelah app-nya di-background)
@@ -113,7 +116,7 @@ public class MockLocationPlugin extends Plugin {
     private static final java.util.concurrent.ExecutorService worker =
             java.util.concurrent.Executors.newSingleThreadExecutor();
 
-    @SuppressLint("MissingPermission")
+    @SuppressLint({"MissingPermission", "InlinedApi"})
     private void startFixListener() {
         if (fixListenerStarted) return;
         if (ContextCompat.checkSelfPermission(getContext(), Manifest.permission.ACCESS_FINE_LOCATION)
@@ -121,14 +124,28 @@ public class MockLocationPlugin extends Plugin {
         // Di thread utama: requestLocationUpdates bisa menyentuh binder lokasi
         // yang lambat di sebagian HP, dan itu menahan jawaban detect().
         new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
-            try {
-                LocationManager lm = (LocationManager) getContext().getSystemService(Context.LOCATION_SERVICE);
-                if (lm == null) return;
-                lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, locationListener);
-                lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 1000L, 0f, locationListener);
-                fixListenerStarted = true;
-            } catch (Exception ignored) {
+            LocationManager lm = (LocationManager) getContext().getSystemService(Context.LOCATION_SERVICE);
+            if (lm == null) return;
+            // Tiap provider didaftarkan terpisah: satu provider gagal tidak
+            // boleh membatalkan yang lain (provider mati beda-beda per HP).
+            for (String p : new String[]{LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER}) {
+                try {
+                    lm.requestLocationUpdates(p, 1000L, 0f, locationListener);
+                    listenerActive = true;
+                } catch (Exception ignored) {
+                }
             }
+            // API 31+: sebagian HP mengalirkan lokasi palsu lewat provider fused.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                try {
+                    lm.requestLocationUpdates(LocationManager.FUSED_PROVIDER, 1000L, 0f, locationListener);
+                    listenerActive = true;
+                } catch (Exception ignored) {
+                }
+            }
+            // Hanya tandai selesai bila ada provider yang benar-benar terdaftar,
+            // supaya percobaan berikutnya (izin baru diberikan) bisa mengulang.
+            fixListenerStarted = listenerActive;
         });
     }
 
@@ -309,11 +326,17 @@ public class MockLocationPlugin extends Plugin {
                 && System.currentTimeMillis() - fixMockedAt <= MOCK_MEMORY_MS);
         // Mulai listener fix supaya fixMocked bisa terisi walau detect()
         // menggantung. Aman dipanggil berulang (guard: start + foreground).
-        if (getPermissionState("mockLocation") == PermissionState.GRANTED) startFixListener();
+        boolean permissionGranted = getPermissionState("mockLocation") == PermissionState.GRANTED;
+        if (permissionGranted) startFixListener();
         ret.put("mockAppRegistered", registered);
         ret.put("mockLocationApp", app);
         ret.put("mockOpMode", opMode);
         ret.put("fixMocked", fixMockedNow);
+        // Dipakai JS membedakan "sudah diperiksa dan bersih" dari "tidak bisa
+        // diperiksa" (izin ditolak / tidak ada provider). Keduanya bukan aman.
+        ret.put("listenerActive", listenerActive);
+        ret.put("locationPermissionGranted", permissionGranted);
+        ret.put("androidSdk", Build.VERSION.SDK_INT);
         call.resolve(ret);
     }
 

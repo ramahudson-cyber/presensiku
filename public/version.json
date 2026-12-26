@@ -1,10 +1,10 @@
 {
-  "version": "1.9.1",
-  "versionCode": 41,
-  "webVersionCode": 179,
-  "apkUrl": "https://github.com/ramahudson-cyber/presensiku/releases/download/v1.9.1/app-release.apk",
+  "version": "1.9.2",
+  "versionCode": 42,
+  "webVersionCode": 180,
+  "apkUrl": "https://github.com/ramahudson-cyber/presensiku/releases/download/v1.9.2/app-release.apk",
   "apkUrlFallback": "https://github.com/ramahudson-cyber/presensiku/releases/latest/download/app-release.apk",
-  "changelog": "Perbaikan deteksi lokasi palsu: Fake GPS yang sedang aktif kembali terblokir sejak halaman awal, sedangkan aplikasi mock yang hanya terpilih (tidak dijalankan) tidak lagi menghalangi pegawai.",
+  "changelog": "Deteksi lokasi palsu disamakan di semua versi Android: pemeriksaan tetap jalan walau satu sumber GPS gagal, ikut memantau jalur lokasi gabungan (Android 12+), dan izin lokasi yang ditolak ditandai perlu diperiksa — bukan dianggap aman.",
   "requiresNativeUpdate": true,
   "forceUpdate": false
 }

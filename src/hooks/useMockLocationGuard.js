@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { App } from "@capacitor/app";
+import { decideMockGuard, shouldAwaitFix } from "../lib/mockGuardDecision";
 
 // Batas aman pengecekan: plugin native bisa menggantung (binder lokasi macet
 // di sebagian HP), dan tanpa batas ini tombol absen bisa berputar selamanya.
@@ -57,7 +58,7 @@ export default function useMockLocationGuard() {
         // readMockFlag memulai listener fix. Bila app mock terpilih tapi belum
         // ada fix mock yang masuk, tunggu sekali lagi: app yang cuma terpilih
         // (tidak dijalankan) memang tidak boleh memblokir pegawai.
-        if (flag?.mockAppRegistered && !flag.fixMocked) {
+        if (shouldAwaitFix(flag)) {
           await new Promise((r) => setTimeout(r, FIX_GRACE_MS));
           try {
             flag = await withTimeout(plugin.readMockFlag(), CHECK_TIMEOUT_MS);
@@ -68,12 +69,12 @@ export default function useMockLocationGuard() {
         if (!mountedRef.current) return flag;
         retryRef.current = 0;
         // HANYA fix mock yang benar-benar diterima (Location.isMock()) yang
-        // memblokir. App mock yang sekadar terpilih di Opsi Pengembang bukan
-        // bukti lokasi palsu sedang dipakai — absensi tetap memeriksanya.
-        const mocked = !!flag?.fixMocked;
-        const checkFailed = !flag;
+        // memblokir; "tidak bisa diperiksa" dicatat terpisah, bukan "bersih".
+        const { isMock: mocked, checkFailed, reason } = decideMockGuard(flag);
         const error = checkFailed
-          ? "Pemeriksaan lokasi tidak selesai. Coba lagi."
+          ? reason === "permission_missing"
+            ? "Izin lokasi diperlukan untuk memeriksa lokasi palsu."
+            : "Pemeriksaan lokasi tidak selesai. Coba lagi."
           : null;
         setError(error);
         setIsMocked(mocked);
@@ -82,15 +83,17 @@ export default function useMockLocationGuard() {
           .then(({ logSecurityEvent }) => logSecurityEvent("MOCK_DASHBOARD_CHECK", {
             severity: mocked || checkFailed ? "warning" : "info",
             violations: [
-              mocked ? "mock_location" : checkFailed ? "check_failed" : "clean",
+              reason,
               `mockApp=${flag?.mockLocationApp || "-"}`,
               `opMode=${flag?.mockOpMode || "-"}`,
               `fixMocked=${!!flag?.fixMocked}`,
+              `listener=${flag?.listenerActive ? "active" : "inactive"}`,
+              `sdk=${flag?.androidSdk ?? "-"}`,
               ...(flagError ? [`fastCheckError=${flagError?.message || "unknown"}`] : []),
             ],
           }))
           .catch(() => {});
-        return { isMock: mocked, mockAppPackage: flag?.mockLocationApp || null, checkFailed };
+        return { isMock: mocked, mockAppPackage: flag?.mockLocationApp || null, checkFailed, reason };
       } catch (err) {
         if (mountedRef.current) {
           setError(err?.message || "Pemeriksaan lokasi gagal");

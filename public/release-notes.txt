@@ -1,3 +1,3 @@
-e-Hadir v1.9.1
+e-Hadir v1.9.2
 
-Perbaikan deteksi lokasi palsu. Fake GPS yang sedang aktif kembali diblokir sejak halaman awal (sebelumnya lolos karena pemeriksaan lokasi di perangkat menggantung lalu dianggap aman). Aplikasi mock yang hanya terpilih di Opsi Pengembang tetapi tidak dijalankan tidak lagi menghalangi pegawai. Pemeriksaan AppOps mock location juga tidak lagi mematikan sinyal deteksi pada mode yang ambigu, dan aman di Android 7-9.
+Deteksi lokasi palsu disamakan di semua versi Android (7.0 sampai terbaru). Pemeriksaan lokasi kini tetap berjalan walau salah satu sumber GPS gagal, ikut memantau jalur lokasi gabungan (Android 12+), dan pegawai yang menolak izin lokasi ditandai "perlu diperiksa" alih-alih dianggap aman. Fake GPS yang benar-benar aktif tetap diblokir; aplikasi mock yang hanya terpilih tetapi tidak dijalankan tidak menghalangi pegawai.
