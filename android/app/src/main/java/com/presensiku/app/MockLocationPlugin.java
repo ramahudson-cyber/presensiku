@@ -225,9 +225,10 @@ public class MockLocationPlugin extends Plugin {
         } catch (Exception ignored) {
         }
         // String setting bisa tersisa walau user sudah memilih "None" di
-        // Opsi pengembang (izin AppOps-nya deny) — pastikan izinnya ALLOWED.
+        // Opsi pengembang. Hanya AppOps yang eksplisit menolak yang membatalkan flag.
+        String mockOp = mockLocationApp == null ? null : mockOpMode(mockLocationApp);
         boolean mockAppRegistered = mockLocationApp != null && !mockLocationApp.isEmpty()
-                && "allowed".equals(mockOpMode(mockLocationApp));
+                && !"deny".equals(mockOp);
 
         // 4) Emulator / root (indikasi lingkungan tidak tepercaya).
         boolean emulator = isProbablyEmulator();
@@ -280,13 +281,15 @@ public class MockLocationPlugin extends Plugin {
     }
 
     /**
-     * Deteksi cepat tanpa LocationManager: membaca setting sistem
-     * `mock_location_app` DAN memastikan izin AppOps MOCK_LOCATION-nya masih
-     * ALLOWED. Setting string bisa tersisa walau user sudah memilih "None"
-     * di Opsi pengembang (izinnya sudah deny) — mengecek string saja
-     * menghasilkan false positive. Dipakai guard dashboard karena detect()
-     * bisa menggantung pada panggilan pertama.
-     * Mengembalikan {mockAppRegistered, mockLocationApp, mockOpMode}.
+     * Deteksi cepat tanpa LocationManager (detect() bisa menggantung di
+     * sebagian HP). Dua sinyal:
+     *  - mockAppRegistered: setting `mock_location_app`; AppOps hanya veto
+     *    bila eksplisit menolak (string setting bisa tersisa setelah user
+     *    memilih "None", mode ambiguous/unknown tidak membatalkan).
+     *  - fixMocked: listener menerima fix dengan Location.isMock() — lokasi
+     *    palsu BENAR-BENAR sedang dipancarkan. Ini yang dipakai guard untuk
+     *    memblokir; app mock yang cuma terpilih belum membuktikan apa-apa.
+     * Mengembalikan {mockAppRegistered, mockLocationApp, mockOpMode, fixMocked}.
      */
     @PluginMethod
     public void readMockFlag(PluginCall call) {
@@ -299,22 +302,28 @@ public class MockLocationPlugin extends Plugin {
                 getContext().getContentResolver(), "mock_location_app");
             if (app != null && !app.isEmpty()) {
                 opMode = mockOpMode(app);
-                registered = "allowed".equals(opMode);
+                registered = !"deny".equals(opMode);
             }
-        } catch (Exception ignored) { }
+        } catch (Throwable ignored) { }
+        boolean fixMockedNow = fixMocked || (fixMockedAt > 0
+                && System.currentTimeMillis() - fixMockedAt <= MOCK_MEMORY_MS);
+        // Mulai listener fix supaya fixMocked bisa terisi walau detect()
+        // menggantung. Aman dipanggil berulang (guard: start + foreground).
+        if (getPermissionState("mockLocation") == PermissionState.GRANTED) startFixListener();
         ret.put("mockAppRegistered", registered);
         ret.put("mockLocationApp", app);
         ret.put("mockOpMode", opMode);
+        ret.put("fixMocked", fixMockedNow);
         call.resolve(ret);
     }
 
     /**
      * Mode AppOps MOCK_LOCATION untuk paket `app`: "allowed" | "deny" |
-     * "default" | "unknown". Tanpa izin khusus (AppOps dapat dibaca aplikasi
-     * biasa untuk paket lain).
+     * "default" | "unknown". unsafeCheckOpNoThrow baru ada di API 29 —
+     * di bawahnya kembalikan "unknown" agar setting tetap dipakai.
      */
-    @SuppressLint("InlinedApi")
     private String mockOpMode(String app) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return "unknown";
         try {
             android.content.pm.PackageManager pm = getContext().getPackageManager();
             int uid = pm.getApplicationInfo(app, 0).uid;
@@ -327,7 +336,7 @@ public class MockLocationPlugin extends Plugin {
             if (mode == android.app.AppOpsManager.MODE_IGNORED) return "deny";
             if (mode == android.app.AppOpsManager.MODE_ERRORED) return "deny";
             return "default";
-        } catch (Exception e) {
+        } catch (Throwable e) {
             return "unknown";
         }
     }

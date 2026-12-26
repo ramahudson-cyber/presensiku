@@ -34,9 +34,9 @@ export default function MockLocationOverlay({ open, checking, error, onRecheck }
           </div>
           <h3 className="text-base font-bold text-rose-600">Lokasi Palsu Terdeteksi</h3>
           <p className="text-sm text-gray-600 leading-relaxed max-w-[320px]">
-            Aplikasi <b>Fake GPS / Mock Location</b> aktif di perangkat ini.
-            Absensi diblokir. Matikan aplikasi tersebut (dan pilihan
-            <b> &quot;Select mock location app&quot;</b> di Opsi pengembang), lalu tekan
+            Aplikasi <b>Fake GPS / Mock Location</b> sedang berjalan di
+            perangkat ini. Absensi diblokir. Matikan aplikasi tersebut
+            (hentikan pemancaran lokasi palsunya), lalu tekan
             <b> Cek Ulang Lokasi</b>.
           </p>
           {error && <p className="text-xs text-amber-600">{error}</p>}

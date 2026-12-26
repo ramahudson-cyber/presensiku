@@ -7,6 +7,9 @@ const CHECK_TIMEOUT_MS = 8000;
 // Ulang otomatis bila jembatan plugin belum siap / gagal sesaat.
 const MAX_RETRY = 3;
 const RETRY_DELAY_MS = 1500;
+// Listener fix baru dimulai oleh readMockFlag; fake GPS mengirim fix tiap ±1 dtk,
+// jadi tunggu sebentar agar fix mock benar-benar sempat masuk sebelum dinyatakan aman.
+const FIX_GRACE_MS = 3500;
 
 const withTimeout = (promise, ms) => Promise.race([
   promise,
@@ -44,28 +47,61 @@ export default function useMockLocationGuard() {
       try {
         const { registerPlugin } = await import("@capacitor/core");
         const plugin = registerPlugin("MockLocationPlugin");
-        const flag = await withTimeout(plugin.readMockFlag(), CHECK_TIMEOUT_MS);
+        let flag = null;
+        let flagError = null;
+        try {
+          flag = await withTimeout(plugin.readMockFlag(), CHECK_TIMEOUT_MS);
+        } catch (err) {
+          flagError = err;
+        }
+        // readMockFlag memulai listener fix. Bila app mock terpilih tapi belum
+        // ada fix mock yang masuk, tunggu sekali lagi: app yang cuma terpilih
+        // (tidak dijalankan) memang tidak boleh memblokir pegawai.
+        if (flag?.mockAppRegistered && !flag.fixMocked) {
+          await new Promise((r) => setTimeout(r, FIX_GRACE_MS));
+          try {
+            flag = await withTimeout(plugin.readMockFlag(), CHECK_TIMEOUT_MS);
+          } catch (err) {
+            flagError = err;
+          }
+        }
         if (!mountedRef.current) return flag;
         retryRef.current = 0;
-        const mocked = !!flag?.mockAppRegistered;
+        // HANYA fix mock yang benar-benar diterima (Location.isMock()) yang
+        // memblokir. App mock yang sekadar terpilih di Opsi Pengembang bukan
+        // bukti lokasi palsu sedang dipakai — absensi tetap memeriksanya.
+        const mocked = !!flag?.fixMocked;
+        const checkFailed = !flag;
+        const error = checkFailed
+          ? "Pemeriksaan lokasi tidak selesai. Coba lagi."
+          : null;
+        setError(error);
         setIsMocked(mocked);
         // Jejak audit: catat hasil pemeriksaan Dashboard (best-effort).
         import("../services/integrityService")
           .then(({ logSecurityEvent }) => logSecurityEvent("MOCK_DASHBOARD_CHECK", {
-            severity: mocked ? "warning" : "info",
+            severity: mocked || checkFailed ? "warning" : "info",
             violations: [
-              mocked ? "mock_location" : "clean",
+              mocked ? "mock_location" : checkFailed ? "check_failed" : "clean",
               `mockApp=${flag?.mockLocationApp || "-"}`,
               `opMode=${flag?.mockOpMode || "-"}`,
+              `fixMocked=${!!flag?.fixMocked}`,
+              ...(flagError ? [`fastCheckError=${flagError?.message || "unknown"}`] : []),
             ],
           }))
           .catch(() => {});
-        return { isMock: mocked, mockAppPackage: flag?.mockLocationApp || null };
+        return { isMock: mocked, mockAppPackage: flag?.mockLocationApp || null, checkFailed };
       } catch (err) {
         if (mountedRef.current) {
           setError(err?.message || "Pemeriksaan lokasi gagal");
           setIsMocked(false);
         }
+        import("../services/integrityService")
+          .then(({ logSecurityEvent }) => logSecurityEvent("MOCK_DASHBOARD_CHECK", {
+            severity: "warning",
+            violations: ["check_failed", `error=${err?.message || "unknown"}`],
+          }))
+          .catch(() => {});
         if (retryRef.current < MAX_RETRY) {
           retryRef.current += 1;
           setTimeout(() => { if (mountedRef.current) checkRef.current?.(); }, RETRY_DELAY_MS);
