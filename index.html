@@ -17,6 +17,10 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     
     <script>if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark')</script>
+    <!-- globalThis baru ada di Chrome 71; WebView Android 7-9 (minSdk 24) belum
+         punya. Tanpa polyfill ini aplikasi putih kosong ("globalThis is not
+         defined") — esbuild tidak bisa menurunkannya karena ini API runtime. -->
+    <script>window.globalThis||(window.globalThis=window);</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Urbanist:wght@400;500;600&display=swap" rel="stylesheet">

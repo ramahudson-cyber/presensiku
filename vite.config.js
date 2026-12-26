@@ -104,6 +104,10 @@ export default defineConfig({
     }),
   ],
   build: {
+    // minSdk 24 (Android 7+). Tanpa target ini Vite mengeluarkan sintaks
+    // modern (?. dan ??) yang membuat WebView Android 7-9 gagal total dengan
+    // "SyntaxError: Unexpected token ?" — aplikasi putih kosong.
+    target: ["es2019", "chrome70", "safari13"],
     rollupOptions: {
       output: {
         entryFileNames: "assets/[name].[hash].js",

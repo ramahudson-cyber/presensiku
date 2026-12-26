@@ -1,3 +1,5 @@
-e-Hadir v1.9.2
+e-Hadir v1.9.3
 
-Deteksi lokasi palsu disamakan di semua versi Android (7.0 sampai terbaru). Pemeriksaan lokasi kini tetap berjalan walau salah satu sumber GPS gagal, ikut memantau jalur lokasi gabungan (Android 12+), dan pegawai yang menolak izin lokasi ditandai "perlu diperiksa" alih-alih dianggap aman. Fake GPS yang benar-benar aktif tetap diblokir; aplikasi mock yang hanya terpilih tetapi tidak dijalankan tidak menghalangi pegawai.
+Aplikasi kini bisa dibuka di Android 7 sampai 9. Sebelumnya perangkat tersebut hanya menampilkan layar putih karena versi kode yang dipakai lebih baru daripada kemampuan WebView-nya.
+
+Catatan keamanan absensi juga kembali masuk ke server, termasuk percobaan lokasi palsu yang terjadi sebelum pegawai login.
