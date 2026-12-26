@@ -564,7 +564,7 @@ export default function SignInPage() {
                         type="text"
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
-                        placeholder="nama@email.com"
+                        placeholder="username atau email"
                         required
                         disabled={loading}
                         className="flex-1 min-w-0 min-h-12 py-3 bg-transparent text-base font-normal outline-none disabled:opacity-40"

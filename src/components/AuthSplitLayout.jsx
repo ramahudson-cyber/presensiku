@@ -18,7 +18,7 @@ export default function AuthSplitLayout({ children }) {
           <h1 className="auth-split-title">Selamat datang di</h1>
           <LogoEHadir variant="dark" className="auth-split-logo" />
           <p className="auth-split-tag">
-            Absen anti ribet, kerja makin greget. Presensi tepat waktu, langsung dari HP Anda.
+            Absen anti ribet, kerja makin greget.
           </p>
         </div>
       </section>
@@ -47,12 +47,12 @@ const AUTH_SPLIT_CSS = `
     position: absolute; inset: 0;
     background:
       linear-gradient(90deg,
-        rgba(6,10,18,0.62) 0%,
-        rgba(6,10,18,0.42) 30%,
-        rgba(6,10,18,0.14) 56%,
-        rgba(6,10,18,0) 78%),
+        rgba(6,10,18,0.72) 0%,
+        rgba(6,10,18,0.55) 28%,
+        rgba(6,10,18,0.22) 58%,
+        rgba(6,10,18,0) 85%),
       linear-gradient(to top,
-        rgba(6,10,18,0.36) 0%,
+        rgba(6,10,18,0.42) 0%,
         rgba(6,10,18,0) 34%);
   }
   .auth-split-panel {
@@ -70,18 +70,24 @@ const AUTH_SPLIT_CSS = `
     letter-spacing: -0.02em;
     color: #FFFFFF;
     text-wrap: balance;
+    text-shadow: 0 2px 18px rgba(0,0,0,0.45);
   }
   .auth-split-logo {
     margin-top: 14px;
     height: clamp(64px, 6vw, 92px); width: auto;
     display: block;
+    /* Tanpa ini flex stretch membuat kotak SVG selebar panel dan
+       preserveAspectRatio memusatkan gambarnya → logo tidak sejajar judul. */
+    align-self: flex-start;
+    filter: drop-shadow(0 2px 12px rgba(0,0,0,0.4));
   }
   .auth-split-tag {
     margin: 20px 0 0;
     max-width: 44ch;
     font-size: 18px; line-height: 1.65;
-    color: rgba(255,255,255,0.76);
+    color: rgba(255,255,255,0.92);
     text-wrap: pretty;
+    text-shadow: 0 1px 10px rgba(0,0,0,0.4);
   }
 
   /* ── Layer kanan: konten (form login) di atas kanvas abu muda ── */
