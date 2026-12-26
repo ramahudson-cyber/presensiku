@@ -137,7 +137,7 @@ BEGIN
     'suspicious_accuracy', false
   );
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.verify_attendance_location_impl(p_latitude double precision, p_longitude double precision, p_accuracy double precision DEFAULT NULL::double precision)
  RETURNS jsonb
@@ -206,4 +206,4 @@ BEGIN
     'suspicious_accuracy', false
   );
 END;
-$function$
+$function$;
