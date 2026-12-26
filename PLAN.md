@@ -5,6 +5,39 @@
 
 ---
 
+## ⏭️ PEKERJAAN TERTUNDA (per 26 Des 2026) — lanjutkan di rumah
+
+Repo sudah sinkron: cukup `git pull` di laptop rumah. Release terakhir **v1.9.3** (versionCode 43, webVersionCode 181).
+
+### T1. Uji guard mock location di Android yang belum diuji
+Sudah terbukti jalan: Android 9 (API 28), 11 (API 30, HP fisik), 14 (API 34).
+**Belum pernah dijalankan sama sekali**: Android 7 (API 24), 8 (API 26), 10 (API 29), 12 (API 31), 13 (API 33).
+
+Risiko utama di Android 7-8: polyfill di `index.html` saat ini **hanya `globalThis`**. WebView lama yang belum ter-update via Play Store bisa kekurangan API runtime lain (`Object.fromEntries`, `Array.flat`, `String.padStart`). Kalau layar putih lagi, baca `adb logcat | grep Capacitor/Console` lalu tambahkan polyfill yang kurang.
+
+Langkah:
+```bash
+# JAVA_HOME & ANDROID_HOME wajib (lihat AI-NOTES.md bagian Emulator)
+sdkmanager "system-images;android-24;google_apis;x86_64" "system-images;android-31;google_apis;x86_64"
+avdmanager create avd -n a24 -k "system-images;android-24;google_apis;x86_64" -d pixel_5
+emulator -avd a24
+# ubah abiFilters ke x86_64 sementara, build, KEMBALIKAN ke arm64-v8a
+```
+
+### T2. Buktikan jalur BLOKIR (`fixMocked=true`) di emulator
+**`adb emu geo fix` TIDAK menandai lokasi sebagai mock** → `Location.isMock()` tetap `false`, jadi overlay blokir tidak pernah terpicu di emulator. Yang teruji di emulator baru "lolos saat app cuma terpilih", belum "blokir saat aktif". Blokir hanya terbukti di HP fisik Samsung Android 11.
+
+Perlu APK mock kecil yang memanggil `LocationManager.setTestProviderLocation()`:
+1. `adb shell appops set <pkg-mock> MOCK_LOCATION allow`
+2. `adb shell settings put secure mock_location_app <pkg-mock>`
+3. Jalankan aplikasinya → ia memancarkan lokasi palsu
+4. Buka e-Hadir → harus muncul overlay "Lokasi Palsu Terdeteksi"
+
+### T3. Uji penuh di HP setelah v1.9.3
+v1.9.3 sudah terpasang di SM-A207F dan Welcome tampil normal (26 Des). Belum diuji login + absen penuh.
+
+---
+
 ## Task 1: ~~Face Recognition (Pencocokan Wajah di Absensi)~~ — **DIHAPUS**
 
 Tidak jadi pakai face recognition. Cukup device binding + Android ID.

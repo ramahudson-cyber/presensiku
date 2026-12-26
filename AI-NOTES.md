@@ -2,6 +2,64 @@
 
 > File ini di-update otomatis. Setiap selesai tugas → bilang **"catat progress"** untuk update.
 
+## 🚨 Android 7-9 TIDAK BISA BUKA APLIKASI (26 Des 2026) — ✅ FIXED v1.9.3
+Ditemukan saat uji guard mock location di emulator Android 9 (API 28): **layar putih kosong, aplikasi tidak jalan sama sekali** di Android 7-9.
+- **Penyebab 1** — `SyntaxError: Unexpected token ?`: `vite.config.js` tidak punya `build.target`, jadi Vite mengeluarkan `?.` dan `??` yang tidak dikenal WebView Android 7-9 (Chrome <80). Fix: `build.target = ["es2019","chrome70","safari13"]`.
+- **Penyebab 2** — `ReferenceError: globalThis is not defined`: `globalThis` baru ada di Chrome 71, dan ini API runtime sehingga **esbuild tidak bisa menurunkannya**. Fix: polyfill inline `<script>window.globalThis||(window.globalThis=window);</script>` di `index.html` — WAJIB ada sebelum bundle dimuat.
+- **Verifikasi**: API 28 (Android 9) & API 34 (Android 14) emulator kini menampilkan Welcome normal. Bundle dicek bersih dari operator `?.`/`??` (sisa 4 match di `SchedulingPage` adalah nama fungsi Excel `PRANGES??`, bukan operator).
+- ⚠️ **Belum diuji**: Android 7 & 8 (API 24-27) belum pernah dijalankan. WebView lama yang belum ter-update via Play Store bisa kekurangan API runtime lain (`Object.fromEntries`, `Array.flat`) — polyfill saat ini HANYA `globalThis`.
+
+## 🛡️ Guard Lokasi Palsu Lintas Versi Android (26 Des 2026) — ✅ LIVE v1.9.3
+Guard di layar awal (sebelum login) sekarang berfungsi di semua versi Android.
+- **Akar masalah lama**: `detect()` **menggantung** 8 dtk di HP uji, lalu guard menyimpulkan "aman". Jalur ringan `readMockFlag()` juga hanya melihat app mock terpilih + AppOps, tidak melihat fix GPS.
+- **Fix**: `readMockFlag` kini memulai listener fix dan mengembalikan `fixMocked` (`Location.isMock()` dari listener) + `listenerActive` + `locationPermissionGranted` + `androidSdk`. Guard memblokir **HANYA** bila `fixMocked` (lokasi palsu BENAR-BENAR dipancarkan).
+- **Aturan pemilik aplikasi**: app mock yang **sekadar terpilih** di Opsi Pengembang (tidak dijalankan) **TIDAK** boleh memblokir pegawai. Absensi tetap memeriksa app terpilih lewat `detectMockLocation()`.
+- **Titik rawan per versi yang ditutup**: (1) `startFixListener` mendaftarkan tiap provider terpisah — dulu satu provider gagal membatalkan GPS+network sekaligus; (2) API 31+ ikut pantau `FUSED_PROVIDER`; (3) AppOps hanya veto bila eksplisit `deny` (mode `default`/`unknown` tidak mematikan sinyal) — regresi `7f666b6`; (4) `unsafeCheckOpNoThrow` baru ada API 29, di bawahnya kembalikan `unknown` (tanpa ini `NoSuchMethodError` di Android 7-9 karena `catch (Exception)` tidak menangkap `Error`).
+- **Keputusan** dipindah ke fungsi murni `src/lib/mockGuardDecision.js` + 10 uji matriks API 24-36 di `src/lib/__tests__/mockGuardDecision.test.js`.
+- **Status uji**:
+  | Versi | App terbuka | Guard jalan | Blokir saat aktif | Lolos saat cuma terpilih |
+  |---|---|---|---|---|
+  | 7-8 (API 24-27) | belum diuji | belum | belum | belum |
+  | 9 (API 28) | ✅ emulator | ✅ (`mockOpMode: unknown`, tanpa crash) | **belum** | ✅ |
+  | 10 (API 29) | belum diuji | belum | belum | belum |
+  | 11 (API 30) | ✅ HP fisik SM-A207F | ✅ | ✅ | ✅ |
+  | 12-13 (API 31-33) | belum diuji | belum | belum | belum |
+  | 14 (API 34) | ✅ emulator | ✅ (`deny`→`allowed` ikut AppOps) | **belum** | ✅ |
+- ⚠️ **Jalur blokir BELUM terbukti di emulator**: `adb emu geo fix` tidak menandai lokasi sebagai mock, jadi `Location.isMock()` tetap `false`. Untuk menguji blokir di emulator perlu APK mock sendiri yang memakai `LocationManager.setTestProviderLocation()` (bukan `geo fix`).
+- **Catatan API 34**: `settings put secure mock_location_app` SAJA tidak cukup — AppOps juga harus `allow` (`appops set <pkg> MOCK_LOCATION allow`). Di API 28, `settings put` saja sudah terbaca.
+
+## 🔓 Audit Keamanan Tidak Tercatat Sebelum Login (26 Des 2026) — ✅ FIXED
+**Gejala**: logcat `logSecurityEvent ditolak server: permission denied for function log_attendance_security_event` setiap kali guard jalan.
+- **Akar masalah**: guard dipindah ke level App (sebelum login), jadi RPC dipanggil sebagai peran `anon` — dan grant sebelumnya hanya untuk `authenticated`. Percobaan Fake GPS di layar awal **tidak pernah tercatat** di audit.
+- **Fix**: migrasi `20261226000000_anon_log_security_event.sql` — `GRANT EXECUTE ... TO anon`. Fungsi tetap `SECURITY DEFINER`, `user_id`/`organization_id` diisi server (`NULL` untuk anonim), INSERT langsung ke tabel tetap dilarang (tidak ada policy INSERT).
+- **Verifikasi**: memanggil RPC sebagai `anon` mengembalikan UUID (data benar-benar tersimpan).
+
+## 🗄️ 5 Migrasi Tertunda ke DB Produksi (26 Des 2026) — ✅ SUDAH DITERAPKAN
+DB produksi tertinggal 5 migrasi dari git. Semua sudah di-`supabase db push` dan tercatat di `schema_migrations`:
+`20261223000000_mock_check_failed_flag`, `20261224000000_accuracy_threshold_3m`, `20261224010000_permission_missing_flag`, `20261225000000_is_mocked_alias`, `20261226000000_anon_log_security_event`.
+- ⚠️ **`20261224000000_accuracy_threshold_3m.sql` punya bug**: dua penutup `$function$` tanpa titik koma → `db push` gagal `SQLSTATE 42601` ("syntax error at or near CREATE"). Sudah diperbaiki (baris 140 & 209).
+- Pelajaran: sebelum `db push`, cek dulu jumlah `$function$` buka/tutup dan pastikan setiap penutup diikuti `;`.
+
+## 🖥️ Emulator Android Terpasang (26 Des 2026) — komputer kantor
+Dipasang untuk uji lintas versi guard mock location.
+- **Lokasi**: `C:\Users\PUSKESMAS AMPENAN\AppData\Local\Android\Sdk\emulator\emulator.exe`
+- **AVD**: `a28` (Android 9 / API 28), `a34` (Android 14 / API 34) — keduanya `google_apis;x86_64`, device profile `pixel_5`
+- **WHPX aktif & usable** (`emulator -accel-check` → `WHPX(10.0.26300) is installed and usable`) — VBS/HVCI menyala tapi tidak menghalangi
+- **Jalankan**: `emulator -avd a28` (atau `a34`). Boot pertama 3-8 menit. GPU software: `-gpu swiftshader_indirect`
+- ⚠️ **Build APK untuk emulator**: APK rilis hanya berisi `arm64-v8a` → gagal `INSTALL_FAILED_NO_MATCHING_ABIS`. Sementara ubah `abiFilters` di `android/app/build.gradle` ke `x86_64`, build, lalu **kembalikan ke `arm64-v8a`**.
+- ⚠️ **JAVA_HOME wajib**: `C:/Program Files/Android/Android Studio/jbr`, dan `ANDROID_HOME=C:/Users/PUSKESMAS AMPENAN/AppData/Local/Android/Sdk` untuk Gradle.
+- ⚠️ Kalau build gagal `Could not read workspace metadata from .gradle/caches/.../transforms`: `gradlew --stop` lalu hapus folder `transforms` di cache.
+- **Emulator ini HANYA di komputer kantor**, tidak ada di laptop rumah.
+
+## ⚙️ Konvensi Rilis yang Terbukti (26 Des 2026)
+Bump **TIGA** tempat sekaligus, kalau tidak pegawai tidak dapat popup update:
+1. `android/app/build.gradle` → `versionCode` + `versionName`
+2. `public/version.json` → `version`, `versionCode`, `webVersionCode`, `apkUrl` (harus tag versi baru), `changelog`
+3. `src/services/updateService.js` → `CURRENT_VERSION`, `CURRENT_VERSION_CODE`, `CURRENT_WEB_VERSION_CODE`
+- CI membaca tag rilis dari `public/version.json` (`.github/workflows/build.yml` baris ~91) → tag harus ada di `apkUrl`.
+- `webVersionCode` WAJIB ikut naik bersama `version.json`; kalau tertinggal, bundle lama reload terus dan memotong alur login/OTP.
+- Riwayat versi terakhir: 1.9.0/40 → 1.9.1/41 → 1.9.2/42 → **1.9.3/43** (web 178 → 181).
+
 ## 🛡️ Halaman Keamanan Absensi (12 Okt 2026) — SIAP DEPLOY
 Pantauan kecurangan fake GPS untuk `super_admin` + `admin_puskesmas` di **`/admin/keamanan-absensi`**.
 - **Panel A** membaca `attendance_security_events` (jejak percobaan yang DITOLAK) — sebelumnya tabel ini hanya ditulis, tidak pernah dibaca UI.
